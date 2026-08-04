@@ -63,9 +63,15 @@ describe('credit reservation policy', () => {
     expect(estimateCreditReservation('pro', 32_000)).toBe(first * 4);
   });
 
-  it('bounds reservation inputs to valid dataset byte sizes', () => {
+  it('accepts expanded generation inputs above the raw dataset cap', () => {
+    expect(estimateCreditReservation('flash', 900_000)).toBeGreaterThan(
+      estimateCreditReservation('flash', 256 * 1_024),
+    );
+  });
+
+  it('rejects invalid reservation input sizes', () => {
     expect(() => estimateCreditReservation('flash', -1)).toThrow();
     expect(() => estimateCreditReservation('flash', 1.5)).toThrow();
-    expect(() => estimateCreditReservation('flash', 256 * 1_024 + 1)).toThrow();
+    expect(() => estimateCreditReservation('flash', Number.POSITIVE_INFINITY)).toThrow();
   });
 });

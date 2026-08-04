@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { modeSchema, type Mode } from './api.js';
-import { MAX_DATASET_BYTES } from './dataset.js';
 
 export const TOKENS_PER_CREDIT_BLOCK = 8_192;
 export const MODE_CREDIT_MULTIPLIERS = Object.freeze({ flash: 1, pro: 4 } as const);
@@ -96,10 +95,8 @@ export function estimateCreditReservationDetails(
   inputByteSize: number,
 ): CreditReservationEstimate {
   const parsedMode = modeSchema.parse(mode);
-  if (!Number.isInteger(inputByteSize) || inputByteSize < 0 || inputByteSize > MAX_DATASET_BYTES) {
-    throw new RangeError(
-      `Reservation input bytes must be an integer from 0 to ${MAX_DATASET_BYTES}`,
-    );
+  if (!Number.isSafeInteger(inputByteSize) || inputByteSize < 0) {
+    throw new RangeError('Reservation input bytes must be a nonnegative safe integer');
   }
   const estimatedInputTokensPerCall = Math.ceil(
     inputByteSize / CREDIT_RESERVATION_POLICY.estimatedBytesPerInputToken,

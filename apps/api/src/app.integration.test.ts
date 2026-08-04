@@ -1,9 +1,13 @@
 import { env } from 'cloudflare:workers';
-import { MAX_DATASET_BYTES } from '@plotlume/contracts';
+import {
+  MAX_DATASET_BYTES,
+  estimateCreditReservation,
+  normalizeDataset,
+} from '@plotlume/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { createApp, type Bindings } from './app';
-import type { ChatCompletionRequest } from './generation';
+import { measureGenerationInputBytes, type ChatCompletionRequest } from './generation';
 import { D1Repository } from './repository';
 
 const plan = JSON.stringify({
@@ -251,7 +255,7 @@ describe('API integration', () => {
     expect(response.status).toBe(201);
   });
 
-  it('accepts near-limit CSV whose JSON control-character escaping expands sixfold', async () => {
+  it('rejects expanded normalized input repeatedly before reservation or model work', async () => {
     const { app, calls } = testApp();
     const owner = await bootstrapAndKey(app, 'control-csv-owner');
     const prefix = 'month,revenue,note\nJan,1,"';
@@ -265,17 +269,102 @@ describe('API integration', () => {
     });
     expect(new TextEncoder().encode(body).byteLength).toBeGreaterThan(5 * MAX_DATASET_BYTES);
 
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const response = await app.request(
+        '/v1/charts',
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${owner.key}`, 'Content-Type': 'application/json' },
+          body,
+        },
+        environment(),
+      );
+      expect(response.status).toBe(400);
+      expect((await response.json()) as object).toMatchObject({
+        error: { code: 'VALIDATION_ERROR' },
+      });
+    }
+
+    expect(calls).toHaveLength(0);
+    expect(await new D1Repository(env.DB).getAccount(owner.accountId)).toMatchObject({
+      credits: 50,
+      reservedCredits: 0,
+    });
+    expect(
+      await env.DB.prepare('SELECT COUNT(*) AS count FROM credit_reservations WHERE account_id = ?')
+        .bind(owner.accountId)
+        .first(),
+    ).toEqual({ count: 0 });
+  });
+
+  it('reserves from expanded normalized rows and covers bounded model usage when funded', async () => {
+    const calls: ChatCompletionRequest[] = [];
+    let call = 0;
+    const encoder = new TextEncoder();
+    const app = createApp({
+      sessionVerifier: {
+        async verify(token) {
+          return { sub: token.replace('session:', '') };
+        },
+      },
+      generationClient: {
+        async complete(request) {
+          calls.push(request);
+          const promptBytes = encoder.encode(
+            request.messages.map((message) => message.content).join('\n'),
+          ).byteLength;
+          return {
+            content: call++ === 0 ? plan : card,
+            inputTokens: Math.ceil(promptBytes / 3),
+            outputTokens: request.maxTokens,
+          };
+        },
+      },
+    });
+    const owner = await bootstrapAndKey(app, 'expanded-csv-owner');
+    await env.DB.prepare('UPDATE accounts SET credits = 500 WHERE id = ?')
+      .bind(owner.accountId)
+      .run();
+    const note = '"\n'.repeat(80_000);
+    const csv = `month,revenue,note\nJan,1,"${note.replaceAll('"', '""')}"`;
+    const rawBytes = encoder.encode(csv).byteLength;
+    const normalized = normalizeDataset({ format: 'csv', content: csv });
+    const serializedRowsBytes = encoder.encode(JSON.stringify(normalized.rows)).byteLength;
+    const expectedReservation = estimateCreditReservation(
+      'flash',
+      measureGenerationInputBytes('chart', normalized.rows),
+    );
+    expect(rawBytes).toBeLessThan(MAX_DATASET_BYTES);
+    expect(serializedRowsBytes).toBeGreaterThan(rawBytes);
+
     const response = await app.request(
       '/v1/charts',
       {
         method: 'POST',
         headers: { Authorization: `Bearer ${owner.key}`, 'Content-Type': 'application/json' },
-        body,
+        body: JSON.stringify({
+          prompt: 'chart',
+          mode: 'flash',
+          data: { format: 'csv', content: csv },
+        }),
       },
       environment(),
     );
 
     expect(response.status).toBe(201);
+    const created = (await response.json()) as {
+      credits: { charged: number; balance: number };
+    };
+    const reservation = await env.DB.prepare(
+      'SELECT amount, status FROM credit_reservations WHERE account_id = ?',
+    )
+      .bind(owner.accountId)
+      .first<{ amount: number; status: string }>();
+    expect(reservation).toMatchObject({ status: 'settled' });
+    expect(reservation!.amount).toBe(expectedReservation);
+    expect(reservation!.amount).toBeGreaterThan(estimateCreditReservation('flash', rawBytes));
+    expect(created.credits.charged).toBeLessThanOrEqual(reservation!.amount);
+    expect(created.credits.balance).toBe(500 - created.credits.charged);
     expect(calls).toHaveLength(2);
   });
 

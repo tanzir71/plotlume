@@ -4,6 +4,7 @@ export const apiErrorCodeSchema = z.enum([
   'INVALID_REQUEST',
   'INVALID_DATASET',
   'INVALID_TRANSFORM',
+  'VALIDATION_ERROR',
   'INSUFFICIENT_CREDITS',
   'RATE_LIMITED',
   'GENERATION_FAILED',
@@ -33,7 +34,10 @@ export class PlotlumeValidationError extends Error {
   readonly details: readonly z.infer<typeof apiErrorDetailSchema>[];
 
   constructor(
-    code: Extract<ApiErrorCode, 'INVALID_DATASET' | 'INVALID_TRANSFORM' | 'INVALID_REQUEST'>,
+    code: Extract<
+      ApiErrorCode,
+      'INVALID_DATASET' | 'INVALID_TRANSFORM' | 'INVALID_REQUEST' | 'VALIDATION_ERROR'
+    >,
     message: string,
     details: readonly z.infer<typeof apiErrorDetailSchema>[] = [],
   ) {

@@ -232,6 +232,13 @@ describe('response and errors', () => {
       },
     };
     expect(contracts.apiErrorEnvelopeSchema.parse(error)).toEqual(error);
+    expect(
+      contracts.apiErrorEnvelopeSchema.parse({
+        error: { code: 'VALIDATION_ERROR', message: 'Generation input exceeds the safe limit' },
+      }),
+    ).toEqual({
+      error: { code: 'VALIDATION_ERROR', message: 'Generation input exceeds the safe limit' },
+    });
     expect(() =>
       contracts.apiErrorEnvelopeSchema.parse({ ...error, debuggingStack: 'secret' }),
     ).toThrow();

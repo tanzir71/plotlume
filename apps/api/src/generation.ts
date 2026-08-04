@@ -17,6 +17,57 @@ import {
 } from '@plotlume/contracts';
 import { z } from 'zod';
 
+const PLAN_SYSTEM_PROMPT =
+  'You are a declarative chart planner. JSON is mandatory and must match the supplied allowlist.';
+const PLAN_SCHEMA_DESCRIPTION =
+  '{transform: TransformPlan, chart: declarative ChartSpec fields without data}';
+const PLAN_PROMPT_PREAMBLE = [
+  'Return a strict JSON generation plan.',
+  'Allowed transform keys: filters,dateBucket,groupBy,aggregates,derived,sort,limit.',
+  'Allowed chart keys: version,type,title,description,xKey,categoryKey,valueKey,series,axis,legend,format.',
+  'Allowed chart types: kpi,table,line,area,bar,stacked-bar,pie,donut,scatter.',
+  'Never return code, expressions, raw Recharts props, callbacks, or extra fields.',
+].join('\n');
+const CARD_SYSTEM_PROMPT =
+  'You write a concise grounded chart card. Return JSON only and no unknown fields.';
+const CARD_SCHEMA_DESCRIPTION = '{title: string, summary: string, findings: string[1..5]}';
+const CARD_PROMPT_PREAMBLE =
+  'Return strict JSON with title, summary, and 1 to 5 findings grounded in the rows.';
+const REPAIR_SYSTEM_PROMPT =
+  'You repair one JSON response. Never add code, functions, or unknown fields.';
+const REPAIR_PROMPT_PREAMBLE = 'Repair this invalid response into strict JSON. Return JSON only.';
+const MAX_REPAIR_CONTEXT_CHARACTERS = 16_384;
+const MAX_CHART_CONTEXT_BYTES = 16 * 1_024;
+const REPAIR_CONTEXT_ALLOWANCE_BYTES = 32 * 1_024;
+const encoder = new TextEncoder();
+
+/**
+ * UTF-8 bytes conservatively upper-bound byte-fallback tokens. This leaves at least 100k tokens
+ * below DeepSeek's 1M context window for output and provider framing.
+ */
+export const MAX_GENERATION_INPUT_BYTES = 900_000;
+
+function planPrompt(prompt: string, serializedRows: string): string {
+  return `${PLAN_PROMPT_PREAMBLE}\nUser request: ${prompt}\nNormalized rows: ${serializedRows}`;
+}
+
+export function measureGenerationInputBytes(prompt: string, rows: readonly ScalarRow[]): number {
+  const serializedRows = JSON.stringify(rows);
+  const fixedAndPlanBytes = encoder.encode(
+    [
+      PLAN_SYSTEM_PROMPT,
+      planPrompt(prompt, serializedRows),
+      PLAN_SCHEMA_DESCRIPTION,
+      CARD_SYSTEM_PROMPT,
+      CARD_SCHEMA_DESCRIPTION,
+      CARD_PROMPT_PREAMBLE,
+      REPAIR_SYSTEM_PROMPT,
+      REPAIR_PROMPT_PREAMBLE,
+    ].join('\n'),
+  ).byteLength;
+  return fixedAndPlanBytes + MAX_CHART_CONTEXT_BYTES + REPAIR_CONTEXT_ALLOWANCE_BYTES;
+}
+
 const planSeriesSchema = z.strictObject({
   key: z.string().trim().min(1).max(64),
   label: z.string().trim().min(1).max(120),
@@ -140,8 +191,8 @@ export async function generateChart(
     repairUsed = true;
     const repair = modelRequest(
       input.mode,
-      `Repair this invalid response into strict JSON. Return JSON only.\nSchema: ${schemaDescription}\nInvalid response: ${result.content.slice(0, 16_384)}`,
-      'You repair one JSON response. Never add code, functions, or unknown fields.',
+      `${REPAIR_PROMPT_PREAMBLE}\nSchema: ${schemaDescription}\nInvalid response: ${result.content.slice(0, MAX_REPAIR_CONTEXT_CHARACTERS)}`,
+      REPAIR_SYSTEM_PROMPT,
       CREDIT_RESERVATION_POLICY.calls[2]!.outputTokens,
     );
     let repaired: ChatCompletionResult;
@@ -161,24 +212,16 @@ export async function generateChart(
     return repairedParsed.data;
   };
 
-  const planPrompt = [
-    'Return a strict JSON generation plan.',
-    'Allowed transform keys: filters,dateBucket,groupBy,aggregates,derived,sort,limit.',
-    'Allowed chart keys: version,type,title,description,xKey,categoryKey,valueKey,series,axis,legend,format.',
-    'Allowed chart types: kpi,table,line,area,bar,stacked-bar,pie,donut,scatter.',
-    'Never return code, expressions, raw Recharts props, callbacks, or extra fields.',
-    `User request: ${input.prompt}`,
-    `Normalized rows: ${JSON.stringify(input.rows)}`,
-  ].join('\n');
+  const serializedRows = JSON.stringify(input.rows);
   const plan = await callAndParse(
     modelRequest(
       input.mode,
-      planPrompt,
-      'You are a declarative chart planner. JSON is mandatory and must match the supplied allowlist.',
+      planPrompt(input.prompt, serializedRows),
+      PLAN_SYSTEM_PROMPT,
       CREDIT_RESERVATION_POLICY.calls[0]!.outputTokens,
     ),
     generationPlanSchema,
-    '{transform: TransformPlan, chart: declarative ChartSpec fields without data}',
+    PLAN_SCHEMA_DESCRIPTION,
   );
 
   let transformed: ScalarRow[];
@@ -195,7 +238,7 @@ export async function generateChart(
   if (!chartResult.success) throw failure();
   const { data: _data, ...chartContext } = chartResult.data;
   const cardPrompt = [
-    'Return strict JSON with title, summary, and 1 to 5 findings grounded in the rows.',
+    CARD_PROMPT_PREAMBLE,
     `Validated chart context: ${JSON.stringify(chartContext)}`,
     `Transformed rows: ${JSON.stringify(transformed)}`,
   ].join('\n');
@@ -203,11 +246,11 @@ export async function generateChart(
     modelRequest(
       input.mode,
       cardPrompt,
-      'You write a concise grounded chart card. Return JSON only and no unknown fields.',
+      CARD_SYSTEM_PROMPT,
       CREDIT_RESERVATION_POLICY.calls[1]!.outputTokens,
     ),
     generatedCardSchema,
-    '{title: string, summary: string, findings: string[1..5]}',
+    CARD_SCHEMA_DESCRIPTION,
   );
   return { chart: chartResult.data, card, usage };
 }

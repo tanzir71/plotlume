@@ -18,7 +18,9 @@ import { BodyTooLargeError, readLimitedBody } from './body';
 import {
   DeepSeekClient,
   GenerationError,
+  MAX_GENERATION_INPUT_BYTES,
   generateChart,
+  measureGenerationInputBytes,
   type ChatCompletionClient,
 } from './generation';
 import { D1Repository, type Account, type UsageWrite } from './repository';
@@ -328,6 +330,15 @@ export function createApp(dependencies: AppDependencies = {}) {
       }
       return errorResponse(context, 400, 'INVALID_DATASET', 'Invalid dataset');
     }
+    const generationInputBytes = measureGenerationInputBytes(parsed.data.prompt, dataset.rows);
+    if (generationInputBytes > MAX_GENERATION_INPUT_BYTES) {
+      return errorResponse(
+        context,
+        400,
+        'VALIDATION_ERROR',
+        'Generation input exceeds the safe context limit',
+      );
+    }
     const appOrigin = httpsApplicationOrigin(context.env.APP_URL);
     if (!appOrigin) {
       return errorResponse(context, 500, 'INTERNAL_ERROR', 'Invalid application configuration');
@@ -343,10 +354,7 @@ export function createApp(dependencies: AppDependencies = {}) {
       context.header('Retry-After', String(Math.max(1, 60 - Math.floor((now % 60_000) / 1_000))));
       return errorResponse(context, 429, 'RATE_LIMITED', 'Generation rate limit exceeded');
     }
-    const reservationAmount = estimateCreditReservation(
-      parsed.data.mode,
-      dataset.metadata.byteSize,
-    );
+    const reservationAmount = estimateCreditReservation(parsed.data.mode, generationInputBytes);
     const requestId = context.get('requestId');
     const reservation = await repository.reserveCredits(account.id, requestId, reservationAmount);
     if (!reservation) {
