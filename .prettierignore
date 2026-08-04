@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.wrangler
+.vercel
+playwright-report
+test-results
+pnpm-lock.yaml
+docs/concepts/*.png

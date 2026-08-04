@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "plotlume-api-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "ENVIRONMENT": "local",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "plotlume-local",
+      "database_id": "replace-with-local-d1-database-id",
+    },
+  ],
+  "env": {
+    "preview": {
+      "name": "plotlume-api-preview",
+      "vars": {
+        "ENVIRONMENT": "preview",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "plotlume-preview",
+          "database_id": "replace-with-preview-d1-database-id",
+        },
+      ],
+    },
+    "production": {
+      "name": "plotlume-api-production",
+      "vars": {
+        "ENVIRONMENT": "production",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "plotlume-production",
+          "database_id": "replace-with-production-d1-database-id",
+        },
+      ],
+    },
+  },
+}
