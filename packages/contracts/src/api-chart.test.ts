@@ -154,6 +154,18 @@ describe('ChartSpecV1', () => {
     ).toThrow();
   });
 
+  it('rejects reserved chart data keys and more than 50 distinct columns', () => {
+    const reserved = JSON.parse('{"constructor":"unsafe"}') as Record<string, unknown>;
+    expect(() =>
+      contracts.chartSpecV1Schema.parse({ ...baseSpec, type: 'table', data: [reserved] }),
+    ).toThrow(/reserved/i);
+
+    const wide = Object.fromEntries(Array.from({ length: 51 }, (_, index) => [`c${index}`, index]));
+    expect(() =>
+      contracts.chartSpecV1Schema.parse({ ...baseSpec, type: 'table', data: [wide] }),
+    ).toThrow(/50 columns/i);
+  });
+
   it('constrains serializable axes, legends, and formats', () => {
     const value = {
       ...baseSpec,

@@ -1,11 +1,12 @@
 import { inputDataSchema, type InputData } from './api.js';
 import { coerceCsvCell, parseCsvRecords } from './csv.js';
+import { isReservedRecordKey, MAX_DATASET_COLUMNS } from './data-constraints.js';
 import { PlotlumeValidationError } from './errors.js';
 import type { ScalarRow } from './scalar.js';
 
 export const MAX_DATASET_BYTES = 256 * 1_024;
 export const MAX_DATASET_ROWS = 2_000;
-export const MAX_DATASET_COLUMNS = 50;
+export { MAX_DATASET_COLUMNS } from './data-constraints.js';
 
 export interface DatasetMetadata {
   readonly rowCount: number;
@@ -55,7 +56,7 @@ function parseInput(input: unknown): InputData {
   if (!parsed.success) {
     throw new PlotlumeValidationError(
       'INVALID_DATASET',
-      'Dataset contains invalid input; cells must be scalar and numbers must be finite',
+      `Dataset contains invalid input: ${parsed.error.issues.map((issue) => issue.message).join('; ')}`,
       parsed.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
     );
   }
@@ -85,6 +86,7 @@ function normalizeCsv(input: Extract<InputData, { format: 'csv' }>): NormalizedD
   if (header.length > MAX_DATASET_COLUMNS) invalid('Dataset exceeds the maximum of 50 columns');
   const columns = header.map((cell) => cell.text);
   if (columns.some((column) => column.trim().length === 0)) invalid('CSV headers cannot be blank');
+  if (columns.some(isReservedRecordKey)) invalid('CSV headers cannot use reserved record keys');
   if (new Set(columns).size !== columns.length) invalid('CSV headers cannot contain duplicates');
 
   const dataRecords = records.slice(1);

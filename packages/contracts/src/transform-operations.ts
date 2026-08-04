@@ -1,3 +1,4 @@
+import { parseDeterministicDate } from './dates.js';
 import type { ScalarRow, ScalarValue } from './scalar.js';
 import type {
   Aggregate,
@@ -41,7 +42,8 @@ export function applyFilters(rows: ScalarRow[], filters: readonly TransformFilte
 
 function bucketDate(value: ScalarValue, unit: DateBucket['unit']): ScalarValue {
   if (value === null) return null;
-  const date = new Date(value as string | number);
+  const date = parseDeterministicDate(value as string | number);
+  if (!date) throw new TypeError('Invalid date reached the transform engine');
   if (unit === 'week') {
     const day = date.getUTCDay() || 7;
     date.setUTCDate(date.getUTCDate() - day + 1);
@@ -108,15 +110,28 @@ export function applyGrouping(
 export function applyDerived(rows: ScalarRow[], metrics: readonly DerivedMetric[]): ScalarRow[] {
   return metrics.reduce((current, metric) => {
     if (metric.operation === 'percent_of_total') {
-      const total = current.reduce(
-        (sum, row) => sum + ((row[metric.column] as number | null) ?? 0),
-        0,
+      const values = current.map((row) =>
+        typeof row[metric.column] === 'number' ? (row[metric.column] as number) : 0,
       );
+      const scale = Math.max(0, ...values.map(Math.abs));
+      let scaledTotal = 0;
+      let compensation = 0;
+      if (scale !== 0) {
+        for (const value of values) {
+          const adjusted = value / scale - compensation;
+          const next = scaledTotal + adjusted;
+          compensation = next - scaledTotal - adjusted;
+          scaledTotal = next;
+        }
+      }
       return current.map((row) => {
         const value = row[metric.column];
         return {
           ...row,
-          [metric.as]: total === 0 || typeof value !== 'number' ? null : (value * 100) / total,
+          [metric.as]:
+            scale === 0 || scaledTotal === 0 || typeof value !== 'number'
+              ? null
+              : (value / scale / scaledTotal) * 100,
         };
       });
     }

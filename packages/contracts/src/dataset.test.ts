@@ -56,6 +56,11 @@ describe('normalizeDataset JSON', () => {
       normalizeDataset({ format: 'json', rows: [{ value: 'x'.repeat(256 * 1_024) }] }),
     ).toThrow(/256 KiB/i);
   });
+
+  it.each(['__proto__', 'prototype', 'constructor'])('rejects reserved JSON row key %s', (key) => {
+    const row = JSON.parse(`{"${key}":"unsafe","value":1}`) as Record<string, unknown>;
+    expect(() => normalizeDataset({ format: 'json', rows: [row] })).toThrow(/reserved/i);
+  });
 });
 
 describe('normalizeDataset CSV', () => {
@@ -127,5 +132,11 @@ describe('normalizeDataset CSV', () => {
 
     const excessiveBytes = `value\n${'é'.repeat(131_073)}`;
     expect(() => normalizeDataset({ format: 'csv', content: excessiveBytes })).toThrow(/256 KiB/i);
+  });
+
+  it.each(['__proto__', 'prototype', 'constructor'])('rejects reserved CSV header %s', (header) => {
+    expect(() => normalizeDataset({ format: 'csv', content: `${header},value\nunsafe,1` })).toThrow(
+      /reserved/i,
+    );
   });
 });

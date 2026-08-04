@@ -1,3 +1,5 @@
+import { MAX_DATASET_COLUMNS } from './data-constraints.js';
+import { parseDeterministicDate } from './dates.js';
 import { PlotlumeValidationError } from './errors.js';
 import type { ScalarRow, ScalarValue } from './scalar.js';
 import {
@@ -23,6 +25,13 @@ function invalid(message: string, path = 'transform'): never {
 
 function requireColumn(metadata: TransformMetadata, column: string, path: string): void {
   if (!metadata.has(column)) invalid(`Unknown column: ${column}`, path);
+}
+
+function enforceColumnLimit(metadata: TransformMetadata, path: string): TransformMetadata {
+  if (metadata.size > MAX_DATASET_COLUMNS) {
+    invalid('Transform output cannot exceed 50 columns', path);
+  }
+  return metadata;
 }
 
 function compatibleTypes(
@@ -63,7 +72,7 @@ export function validateTransformInput(rows: readonly ScalarRow[]): TransformMet
   if (rows.length === 0) invalid('Transforms require at least one input row', 'rows');
   const metadata = metadataFromRows(rows);
   if (metadata.size === 0) invalid('Transforms require at least one input column', 'rows');
-  return metadata;
+  return enforceColumnLimit(metadata, 'rows');
 }
 
 export function validateFilterStage(
@@ -85,7 +94,7 @@ export function validateFilterStage(
 function validDate(value: ScalarValue): boolean {
   if (value === null) return true;
   if (typeof value !== 'string' && typeof value !== 'number') return false;
-  return Number.isFinite(new Date(value).getTime());
+  return parseDeterministicDate(value) !== undefined;
 }
 
 export function validateDateBucketStage(
@@ -106,7 +115,7 @@ export function validateDateBucketStage(
   if (alias !== bucket.column && metadata.has(alias)) {
     invalid(`Date bucket alias already exists: ${alias}`, 'dateBucket.as');
   }
-  return metadataAfterDateBucket(metadata, bucket);
+  return enforceColumnLimit(metadataAfterDateBucket(metadata, bucket), 'dateBucket.as');
 }
 
 function addAlias(metadata: TransformMetadata, alias: string, path: string): void {
@@ -133,7 +142,7 @@ export function validateGroupingStage(
     addAlias(aliases, aggregate.as, `${path}.as`);
     aliases.set(aggregate.as, new Set(['number']));
   }
-  return metadataAfterGrouping(metadata, groupBy, aggregates);
+  return enforceColumnLimit(metadataAfterGrouping(metadata, groupBy, aggregates), 'aggregates');
 }
 
 export function validateDerivedStage(
@@ -145,7 +154,7 @@ export function validateDerivedStage(
   requireColumn(metadata, metric.column, `${path}.column`);
   requireNumeric(metadata, metric.column, `${path}.column`);
   addAlias(metadata, metric.as, `${path}.as`);
-  return metadataAfterDerived(metadata, metric);
+  return enforceColumnLimit(metadataAfterDerived(metadata, metric), `${path}.as`);
 }
 
 export function validateSortStage(

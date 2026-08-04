@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { axisOptionsSchema, formatOptionsSchema, legendOptionsSchema } from './chart-options.js';
+import { distinctColumnCount, MAX_DATASET_COLUMNS } from './data-constraints.js';
 import { scalarRowsSchema, type ScalarRow } from './scalar.js';
 import { cssColorSchema, themeTokensSchema } from './theme.js';
 
@@ -32,11 +33,20 @@ export const stackedChartSeriesSchema = z.strictObject({
   stackId: z.string().trim().min(1).max(64),
 });
 
+const chartDataSchema = scalarRowsSchema
+  .min(1)
+  .max(2_000)
+  .superRefine((rows, context) => {
+    if (distinctColumnCount(rows) > MAX_DATASET_COLUMNS) {
+      context.addIssue({ code: 'custom', message: 'Chart data cannot exceed 50 columns' });
+    }
+  });
+
 const commonShape = {
   version: z.literal('1'),
   title: z.string().trim().min(1).max(160),
   description: z.string().trim().min(1).max(500),
-  data: scalarRowsSchema.min(1).max(2_000),
+  data: chartDataSchema,
   axis: axisOptionsSchema.optional(),
   legend: legendOptionsSchema.optional(),
   format: formatOptionsSchema.optional(),

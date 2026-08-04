@@ -73,6 +73,29 @@ describe('date buckets and aggregates', () => {
       { month: '2026-02-01T00:00:00.000Z', sales: 20 },
     ]);
   });
+
+  it.each([
+    ['2026-02-28', '2026-02-28T00:00:00.000Z'],
+    ['2026-01-15T01:30:00+05:30', '2026-01-14T00:00:00.000Z'],
+    [Date.UTC(2026, 0, 15, 12), '2026-01-15T00:00:00.000Z'],
+  ])('buckets deterministic date input %s in UTC', (date, expected) => {
+    expect(
+      executeTransformPlan([{ date }], {
+        dateBucket: { column: 'date', unit: 'day' },
+      })[0]?.date,
+    ).toBe(expected);
+  });
+
+  it.each(['2026-02-30', '01/02/2026', '2026-01-15T12:00:00'])(
+    'rejects ambiguous or invalid date %s',
+    (date) => {
+      expect(() =>
+        executeTransformPlan([{ date }], {
+          dateBucket: { column: 'date', unit: 'day' },
+        }),
+      ).toThrow(/date/i);
+    },
+  );
 });
 
 describe('derived metrics, sorting, and limits', () => {
@@ -94,6 +117,13 @@ describe('derived metrics, sorting, and limits', () => {
         derived: [{ operation: 'percent_of_total', column: 'value', as: 'share' }],
       }).map((row) => row.share),
     ).toEqual([null, null]);
+  });
+
+  it('computes finite percentages for very large finite values', () => {
+    const result = executeTransformPlan([{ value: 1e307 }, { value: 1e307 }], {
+      derived: [{ operation: 'percent_of_total', column: 'value', as: 'share' }],
+    });
+    expect(result.map((row) => row.share)).toEqual([50, 50]);
   });
 
   it('computes percent change and returns null for first, zero, or missing previous values', () => {
@@ -127,11 +157,59 @@ describe('derived metrics, sorting, and limits', () => {
       sort: [{ column: 'total', direction: 'asc' }],
       limit: 1,
     });
-    expect(result).toEqual([{ month: '2026-02-01T00:00:00.000Z', total: 20, share: 100 / 3 }]);
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ month: '2026-02-01T00:00:00.000Z', total: 20 });
+    expect(result[0]?.share).toBeCloseTo(100 / 3);
   });
 });
 
 describe('transform validation and purity', () => {
+  it.each(['__proto__', 'prototype', 'constructor'])(
+    'rejects reserved transform alias %s',
+    (alias) => {
+      expect(() =>
+        transformPlanSchema.parse({ aggregates: [{ operation: 'count', as: alias }] }),
+      ).toThrow(/reserved/i);
+    },
+  );
+
+  it('enforces 50 columns at input and after every output-producing stage', () => {
+    const fiftyColumns = Object.fromEntries(
+      Array.from({ length: 50 }, (_, index) => [`c${index}`, index]),
+    );
+    const fiftyOneColumns = { ...fiftyColumns, c50: 50 };
+    expect(() => executeTransformPlan([fiftyOneColumns], {})).toThrow(/50 columns/i);
+    expect(() =>
+      executeTransformPlan([fiftyColumns], {
+        dateBucket: { column: 'c0', unit: 'year', as: 'bucket' },
+      }),
+    ).toThrow(/50 columns/i);
+    expect(() =>
+      executeTransformPlan([fiftyColumns], {
+        derived: [{ operation: 'percent_of_total', column: 'c0', as: 'share' }],
+      }),
+    ).toThrow(/50 columns/i);
+    expect(() =>
+      executeTransformPlan([fiftyColumns], {
+        groupBy: Array.from({ length: 49 }, (_, index) => `c${index}`),
+        aggregates: [
+          { operation: 'count', as: 'count_one' },
+          { operation: 'count', as: 'count_two' },
+        ],
+      }),
+    ).toThrow(/50 columns/i);
+  });
+
+  it('counts an overwritten date bucket as one column', () => {
+    const fiftyColumns = Object.fromEntries(
+      Array.from({ length: 50 }, (_, index) => [`c${index}`, index]),
+    );
+    expect(
+      executeTransformPlan([fiftyColumns], {
+        dateBucket: { column: 'c0', unit: 'year' },
+      }),
+    ).toHaveLength(1);
+  });
   it('preserves numeric metadata through an empty filter and returns the empty sum identity', () => {
     expect(
       executeTransformPlan([{ amount: 1 }], {

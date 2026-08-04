@@ -42,6 +42,7 @@ export const createChartResponseSchema = z.strictObject({
 
 export type Mode = z.infer<typeof modeSchema>;
 export type InputData = z.infer<typeof inputDataSchema>;
-export type CreateChartRequest = z.infer<typeof createChartRequestSchema>;
+export type CreateChartRequest = z.input<typeof createChartRequestSchema>;
+export type ParsedCreateChartRequest = z.output<typeof createChartRequestSchema>;
 export type GeneratedCard = z.infer<typeof generatedCardSchema>;
 export type CreateChartResponse = z.infer<typeof createChartResponseSchema>;
