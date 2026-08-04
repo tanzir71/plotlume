@@ -6,6 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "ENVIRONMENT": "local",
+    "ALLOWED_ORIGINS": "http://localhost:5173",
   },
   "d1_databases": [
     {
@@ -20,6 +21,7 @@
       "name": "plotlume-api-preview",
       "vars": {
         "ENVIRONMENT": "preview",
+        "ALLOWED_ORIGINS": "https://preview.plotlume.com",
       },
       "d1_databases": [
         {
@@ -34,6 +36,7 @@
       "name": "plotlume-api-production",
       "vars": {
         "ENVIRONMENT": "production",
+        "ALLOWED_ORIGINS": "https://plotlume.com,https://www.plotlume.com",
       },
       "d1_databases": [
         {

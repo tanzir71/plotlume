@@ -12,6 +12,7 @@ function environment(): Bindings {
     ...(env as unknown as Bindings),
     ENVIRONMENT: 'local',
     APP_URL: 'https://app.plotlume.test',
+    ALLOWED_ORIGINS: 'https://app.plotlume.test',
     DEEPSEEK_API_KEY: 'test',
     CLERK_JWKS_URL: 'https://clerk.test/jwks',
     CLERK_ISSUER: 'https://clerk.test',

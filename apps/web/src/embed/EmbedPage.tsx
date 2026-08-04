@@ -3,6 +3,7 @@ import {
   generatedCardSchema,
   themeTokensSchema,
   type ChartSpecV1,
+  type ThemeTokens,
 } from '@plotlume/contracts';
 import { Check, Copy, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -13,11 +14,12 @@ import { Seo } from '../components/Seo';
 import type { RuntimeConfig } from '../config/runtime';
 import { revenueInsight, revenueSpec } from '../data/fixtures';
 import { useTheme, type ThemePreference } from '../theme/ThemeProvider';
+import { themeTokenStyle } from '../theme/themeTokens';
 
 interface EmbedContent {
   spec: ChartSpecV1;
   card: { title: string; summary: string; findings: string[] };
-  returnedTheme: 'light' | 'dark' | null;
+  returnedTheme: ThemeTokens | null;
 }
 
 function queryTheme(value: string | null): ThemePreference | null {
@@ -36,7 +38,7 @@ function parseEmbedPayload(value: unknown): EmbedContent {
   return {
     spec: chart.data,
     card: card.data,
-    returnedTheme: theme === null ? null : theme.data.mode,
+    returnedTheme: theme === null ? null : theme.data,
   };
 }
 
@@ -87,7 +89,8 @@ export function EmbedPage({ config }: { config: RuntimeConfig }) {
     return () => controller.abort();
   }, [config.apiBaseUrl, config.previewMode, opaqueId]);
 
-  const effectiveTheme: ThemePreference = themeOverride ?? content?.returnedTheme ?? productTheme;
+  const effectiveTheme: ThemePreference =
+    themeOverride ?? content?.returnedTheme?.mode ?? productTheme;
   const nextTheme: ThemePreference =
     effectiveTheme === 'light' ? 'dark' : effectiveTheme === 'dark' ? 'system' : 'light';
   const copyLink = async () => {
@@ -96,7 +99,12 @@ export function EmbedPage({ config }: { config: RuntimeConfig }) {
   };
 
   return (
-    <main className="embed-page" data-testid="embed-root" data-theme={effectiveTheme}>
+    <main
+      className="embed-page"
+      data-testid="embed-root"
+      data-theme={effectiveTheme}
+      style={themeTokenStyle(content?.returnedTheme)}
+    >
       <Seo
         title={content?.card.title ?? 'Plotlume chart'}
         description={content?.spec.description ?? 'Hosted Plotlume chart'}
@@ -143,6 +151,7 @@ export function EmbedPage({ config }: { config: RuntimeConfig }) {
           title={content.card.title}
           summary={content.card.summary}
           findings={content.card.findings.map((body) => ({ body }))}
+          theme={content.returnedTheme}
         />
       ) : null}
     </main>

@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ApiKeysPage, BillingPage, ChartsPage, UsagePage } from './app/AccountPages';
 import { DashboardShell } from './app/DashboardShell';
 import { PlaygroundPage } from './app/PlaygroundPage';
+import { AuthRuntimeProvider, ProtectedApp } from './auth/AuthRuntime';
 import { runtimeConfig, type RuntimeConfig } from './config/runtime';
 import { EmbedPage } from './embed/EmbedPage';
 import { DocsPage } from './pages/DocsPage';
@@ -21,7 +22,9 @@ export interface AppProps {
 
 function AppRoutes({ config }: { config: RuntimeConfig }) {
   const dashboard = (content: ReactNode) => (
-    <DashboardShell config={config}>{content}</DashboardShell>
+    <ProtectedApp>
+      <DashboardShell config={config}>{content}</DashboardShell>
+    </ProtectedApp>
   );
   return (
     <Routes>
@@ -59,8 +62,17 @@ export function App({ config = runtimeConfig }: AppProps = {}) {
             <Suspense fallback={<div className="page-loading">Loading account…</div>}>
               <ClerkRuntime publishableKey={config.clerkPublishableKey}>{content}</ClerkRuntime>
             </Suspense>
+          ) : config.previewMode === 'fixture' ? (
+            <AuthRuntimeProvider
+              value={{
+                status: 'fixture',
+                user: { displayName: 'Amina Rahman', initials: 'AR' },
+              }}
+            >
+              {content}
+            </AuthRuntimeProvider>
           ) : (
-            content
+            <AuthRuntimeProvider value={{ status: 'unconfigured' }}>{content}</AuthRuntimeProvider>
           )}
         </BrowserRouter>
       </ThemeProvider>

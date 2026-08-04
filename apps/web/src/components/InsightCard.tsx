@@ -1,8 +1,9 @@
-import type { ChartSpecV1 } from '@plotlume/contracts';
+import type { ChartSpecV1, ThemeTokens } from '@plotlume/contracts';
 import type { ReactNode } from 'react';
 
 import { FindingMark, Wordmark } from './Brand';
 import { ChartRenderer } from './ChartRenderer';
+import { themeTokenStyle } from '../theme/themeTokens';
 
 export interface Finding {
   title?: string;
@@ -17,6 +18,7 @@ interface InsightCardProps {
   source?: string;
   actions?: ReactNode;
   compact?: boolean;
+  theme?: ThemeTokens | null;
 }
 
 export function InsightCard({
@@ -27,9 +29,13 @@ export function InsightCard({
   source = 'customer data',
   actions,
   compact = false,
+  theme,
 }: InsightCardProps) {
   return (
-    <article className={`insight-card ${compact ? 'is-compact' : ''}`}>
+    <article
+      className={`insight-card ${compact ? 'is-compact' : ''}`}
+      style={themeTokenStyle(theme)}
+    >
       <header className="insight-header">
         <h2>{title ?? spec.title}</h2>
         {actions ? <div className="insight-actions">{actions}</div> : null}

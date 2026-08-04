@@ -34,7 +34,7 @@ const payload = {
     background: '#1a1d1f',
     foreground: '#f4f4f5',
     grid: '#333333',
-    palette: ['#19b8c2'],
+    palette: ['#19b8c2', '#ff7a59'],
     font: 'geist',
     radius: 6,
   },
@@ -76,6 +76,15 @@ describe('live public embed', () => {
     expect(screen.getByText('Public summary.')).toBeTruthy();
     expect(screen.getByText('Public finding one.')).toBeTruthy();
     expect(screen.getByTestId('embed-root').getAttribute('data-theme')).toBe('dark');
+    const card = screen.getByRole('heading', { name: 'Public card title' }).closest('article');
+    expect(card?.style.getPropertyValue('--primary')).toBe('#19b8c2');
+    expect(card?.style.getPropertyValue('--background')).toBe('#1a1d1f');
+    expect(card?.style.getPropertyValue('--foreground')).toBe('#f4f4f5');
+    expect(card?.style.getPropertyValue('--chart-grid')).toBe('#333333');
+    expect(card?.style.getPropertyValue('--chart-1')).toBe('#19b8c2');
+    expect(card?.style.getPropertyValue('--chart-2')).toBe('#ff7a59');
+    expect(card?.style.getPropertyValue('--font-family')).toContain('Geist');
+    expect(card?.style.getPropertyValue('--radius')).toBe('6px');
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
       'noindex,nofollow',
     );
@@ -91,6 +100,9 @@ describe('live public embed', () => {
     renderEmbed('/e/opaque?theme=system');
     expect(await screen.findByRole('heading', { name: 'Public card title' })).toBeTruthy();
     expect(screen.getByTestId('embed-root').getAttribute('data-theme')).toBe('system');
+    const card = screen.getByRole('heading', { name: 'Public card title' }).closest('article');
+    expect(card?.style.getPropertyValue('--background')).toBe('#1a1d1f');
+    expect(card?.style.getPropertyValue('--chart-2')).toBe('#ff7a59');
   });
 
   it.each([

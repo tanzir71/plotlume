@@ -34,6 +34,7 @@ export interface Bindings {
   DB: D1Database;
   ENVIRONMENT: 'local' | 'preview' | 'production';
   APP_URL: string;
+  ALLOWED_ORIGINS: string;
   DEEPSEEK_API_KEY: string;
   DEEPSEEK_BASE_URL?: string;
   CLERK_JWKS_URL: string;
@@ -117,6 +118,39 @@ function httpsApplicationOrigin(value: string): string | null {
   }
 }
 
+function browserApplicationOrigin(value: string): string | null {
+  try {
+    const url = new URL(value);
+    const localHttp =
+      url.protocol === 'http:' &&
+      (url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]');
+    if (
+      (url.protocol !== 'https:' && !localHttp) ||
+      url.username !== '' ||
+      url.password !== '' ||
+      url.pathname !== '/' ||
+      url.search !== '' ||
+      url.hash !== ''
+    ) {
+      return null;
+    }
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function allowedApplicationOrigins(value: string): ReadonlySet<string> | null {
+  const entries = value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+  if (entries.length === 0) return null;
+  const origins = entries.map(browserApplicationOrigin);
+  if (origins.some((origin) => origin === null)) return null;
+  return new Set(origins as string[]);
+}
+
 function usageFromCalls(
   mode: 'flash' | 'pro',
   calls: ReadonlyArray<{ inputTokens: number; outputTokens: number }>,
@@ -157,6 +191,30 @@ export function createApp(dependencies: AppDependencies = {}) {
     const requestId = crypto.randomUUID();
     context.set('requestId', requestId);
     context.header('X-Request-Id', requestId);
+    await next();
+  });
+
+  app.use('*', async (context, next) => {
+    const requestOrigin = context.req.header('Origin');
+    if (!requestOrigin) {
+      await next();
+      return;
+    }
+
+    context.header('Vary', 'Origin');
+    const origin = browserApplicationOrigin(requestOrigin);
+    const allowlist = allowedApplicationOrigins(context.env.ALLOWED_ORIGINS);
+    if (!origin || !allowlist?.has(origin)) {
+      return errorResponse(context, 403, 'INVALID_REQUEST', 'Origin is not allowed');
+    }
+
+    context.header('Access-Control-Allow-Origin', origin);
+    if (context.req.method === 'OPTIONS') {
+      context.header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+      context.header('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+      context.header('Access-Control-Max-Age', '86400');
+      return context.body(null, 204);
+    }
     await next();
   });
 

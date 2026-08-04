@@ -1,6 +1,7 @@
 # Copy to .dev.vars for local development. Never commit the real file.
 ENVIRONMENT=local
 APP_URL=https://localhost:5173
+ALLOWED_ORIGINS=http://localhost:5173
 DEEPSEEK_BASE_URL=https://api.deepseek.com
 
 # Local placeholders only. Use `wrangler secret put` in hosted environments.

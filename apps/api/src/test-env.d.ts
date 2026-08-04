@@ -4,5 +4,6 @@ declare namespace Cloudflare {
     TEST_MIGRATIONS: import('cloudflare:test').D1Migration[];
     ENVIRONMENT: string;
     APP_URL: string;
+    ALLOWED_ORIGINS: string;
   }
 }

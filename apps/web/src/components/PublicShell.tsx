@@ -1,11 +1,28 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 
+import { useAuthRuntime } from '../auth/AuthRuntime';
 import { ThemeControl, useTheme } from '../theme/ThemeProvider';
 import { Wordmark } from './Brand';
 
 export function PublicShell({ children, docs = false }: { children: ReactNode; docs?: boolean }) {
   const { resolvedTheme } = useTheme();
+  const auth = useAuthRuntime();
+  const getKey =
+    auth.status === 'fixture' || auth.status === 'signed-in' ? (
+      <NavLink to="/app/api-keys" className="button primary small">
+        Get API key
+      </NavLink>
+    ) : (
+      <button
+        type="button"
+        className="button primary small"
+        onClick={auth.openSignIn}
+        disabled={auth.status !== 'signed-out'}
+      >
+        Get API key
+      </button>
+    );
   return (
     <div className="public-shell" data-theme={resolvedTheme}>
       <header className={`public-header ${docs ? 'docs-header' : ''}`}>
@@ -33,14 +50,25 @@ export function PublicShell({ children, docs = false }: { children: ReactNode; d
             <span className="doc-search">
               ⌕&nbsp; Search docs… <kbd>/</kbd>
             </span>
-          ) : (
+          ) : auth.status === 'fixture' ? (
             <NavLink to="/app/playground" className="text-link">
               Sign in
             </NavLink>
+          ) : auth.status === 'signed-in' ? (
+            <NavLink to="/app/playground" className="text-link">
+              Dashboard
+            </NavLink>
+          ) : (
+            <button
+              type="button"
+              className="text-link auth-text-button"
+              onClick={auth.openSignIn}
+              disabled={auth.status !== 'signed-out'}
+            >
+              Sign in
+            </button>
           )}
-          <NavLink to="/app/api-keys" className="button primary small">
-            Get API key
-          </NavLink>
+          {getKey}
         </div>
       </header>
       {children}

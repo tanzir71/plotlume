@@ -13,6 +13,7 @@ export default defineConfig({
           bindings: {
             ENVIRONMENT: 'local',
             APP_URL: 'https://app.plotlume.test',
+            ALLOWED_ORIGINS: 'https://app.plotlume.test',
             TEST_MIGRATIONS: migrations,
           },
         },

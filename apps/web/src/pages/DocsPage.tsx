@@ -10,17 +10,38 @@ const examples = {
   cURL: `curl https://api.plotlume.com/v1/charts \\
   -H "Authorization: Bearer $PLOTLUME_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"prompt":"Show revenue growth","mode":"flash","data":{"format":"json","rows":[]}}'`,
-  TypeScript: `const chart = await plotlume.charts.create({
-  prompt: "Show revenue growth",
-  mode: "flash",
-  data: { format: "json", rows }
-});`,
-  Python: `chart = plotlume.charts.create(
-    prompt="Show revenue growth",
-    mode="flash",
-    data={"format": "json", "rows": rows},
-)`,
+  -d '{"prompt":"Show revenue growth","mode":"flash","data":{"format":"json","rows":[{"year":2024,"revenue":64},{"year":2025,"revenue":78},{"year":2026,"revenue":93}]}}'`,
+  TypeScript: `const response = await fetch("https://api.plotlume.com/v1/charts", {
+  method: "POST",
+  headers: {
+    Authorization: \`Bearer \${process.env.PLOTLUME_API_KEY}\`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    prompt: "Show revenue growth",
+    mode: "flash",
+    data: { format: "json", rows: [{ year: 2024, revenue: 64 }, { year: 2025, revenue: 78 }] }
+  })
+});
+if (!response.ok) throw new Error("Plotlume request failed");
+const chart = await response.json();`,
+  Python: `import os
+import requests
+
+response = requests.post(
+    "https://api.plotlume.com/v1/charts",
+    headers={
+        "Authorization": f"Bearer {os.environ['PLOTLUME_API_KEY']}",
+        "Content-Type": "application/json",
+    },
+    json={
+        "prompt": "Show revenue growth",
+        "mode": "flash",
+        "data": {"format": "json", "rows": [{"year": 2024, "revenue": 64}, {"year": 2025, "revenue": 78}]},
+    },
+)
+response.raise_for_status()
+chart = response.json()`,
 };
 
 const iframeCode = `<iframe
@@ -161,7 +182,7 @@ export function DocsPage() {
               </button>
             ))}
           </div>
-          <pre>{examples[language]}</pre>
+          <pre data-testid="request-example">{examples[language]}</pre>
           <div className="response-errors">
             <h2>Responses and errors</h2>
             <pre>{`{ "id": "chart_01HZX…", "status": "ready", "embed_url": "https://plotlume.com/e/7xk9p2r4" }`}</pre>

@@ -10,14 +10,32 @@ const requestCode = `curl https://api.plotlume.com/v1/charts \\
   -H "Content-Type: application/json" \\
   -d '{
     "prompt": "Show revenue growth",
-    "data": { "type": "json", "rows": [...] }
+    "mode": "flash",
+    "data": {
+      "format": "json",
+      "rows": [{ "year": 2024, "revenue": 64 }, { "year": 2025, "revenue": 78 }, { "year": 2026, "revenue": 93 }]
+    }
   }'`;
 
 const responseCode = `{
-  "id": "chart_01HZX…",
+  "id": "chart_01HZX",
+  "status": "ready",
+  "chart": {
+    "version": "1",
+    "type": "area",
+    "title": "Revenue grew 45%",
+    "description": "Annual revenue from 2024 to 2026.",
+    "data": [{ "year": 2024, "revenue": 64 }, { "year": 2025, "revenue": 78 }, { "year": 2026, "revenue": 93 }],
+    "xKey": "year",
+    "series": [{ "key": "revenue", "label": "Revenue" }]
+  },
+  "card": {
+    "title": "Revenue grew 45%",
+    "summary": "Revenue rose from 64 to 93.",
+    "findings": ["Revenue reached a new high in 2026."]
+  },
   "embed_url": "https://plotlume.com/e/7xk9p2r4",
-  "chart": { "type": "area", "title": "Revenue grew 38%…" },
-  "findings": ["Revenue reached a new high in 2026."]
+  "credits": { "charged": 1, "balance": 49 }
 }`;
 
 export function HomePage() {
@@ -83,7 +101,7 @@ export function HomePage() {
               </div>
             </li>
           </ol>
-          <div className="code-rail">
+          <div className="code-rail" data-testid="home-api-examples">
             <div className="code-panel">
               <div className="code-tabs">
                 <strong>cURL</strong>
@@ -96,9 +114,9 @@ export function HomePage() {
             <div className="code-panel">
               <div className="code-tabs">
                 <strong>Response</strong>
-                <span className="status">Status&nbsp; 200</span>
+                <span className="status">Status&nbsp; 201</span>
               </div>
-              <pre>{responseCode}</pre>
+              <pre data-testid="home-response-example">{responseCode}</pre>
             </div>
           </div>
         </section>

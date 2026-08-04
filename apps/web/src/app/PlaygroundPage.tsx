@@ -46,7 +46,9 @@ export function PlaygroundPage({ config }: { config: RuntimeConfig }) {
   );
   const [data, setData] = useState({ json: fixtureJson, csv: fixtureCsv });
   const [resultTab, setResultTab] = useState<ResultTab>('spec');
-  const [result, setResult] = useState<PlaygroundResult | null>(fixtureResult);
+  const [result, setResult] = useState<PlaygroundResult | null>(() =>
+    config.previewMode === 'fixture' ? fixtureResult : null,
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -64,21 +66,27 @@ export function PlaygroundPage({ config }: { config: RuntimeConfig }) {
       setResult(null);
       return;
     }
+    if (config.previewMode === 'live' && !config.apiBaseUrl) {
+      setError('The live API is not configured for this deployment.');
+      setResult(null);
+      return;
+    }
     if (config.previewMode === 'live' && !apiKey.trim()) {
       setError('Add an API key or keep one for this browser session.');
+      setResult(null);
       return;
     }
     setError(null);
     setLoading(true);
     try {
-      if (config.previewMode === 'live' && config.apiBaseUrl) {
+      if (config.previewMode === 'live') {
         const request = {
           prompt: prompt.trim(),
           mode: model,
           data: parseChartInput(format, data[format]),
         };
         const response = await createChart(
-          { apiBaseUrl: config.apiBaseUrl, apiKey: apiKey.trim() },
+          { apiBaseUrl: config.apiBaseUrl!, apiKey: apiKey.trim() },
           request,
         );
         if (rememberSession) sessionStorage.setItem('plotlume-api-key', apiKey.trim());

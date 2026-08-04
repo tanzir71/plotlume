@@ -71,4 +71,43 @@ describe('PlaygroundPage live mode', () => {
     expect(history).not.toContain('pl_live_session');
     expect(history).not.toContain('Live finding');
   });
+
+  it('starts empty and fails closed when live API configuration is missing', async () => {
+    sessionStorage.setItem('plotlume-api-key', 'pl_live_session');
+    const fetcher = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetcher);
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlaygroundPage config={{ ...config, apiBaseUrl: null }} />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.queryByRole('heading', { name: 'Monthly revenue gained momentum in Q2' }),
+    ).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Your chart will appear here' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Generate chart' }));
+    expect(screen.getByRole('alert').textContent).toContain('API is not configured');
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('heading', { name: 'Monthly revenue gained momentum in Q2' }),
+    ).toBeNull();
+  });
+
+  it('does not reveal fixture output when a live API key is missing', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetcher);
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlaygroundPage config={config} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Your chart will appear here' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Generate chart' }));
+    expect(screen.getByRole('alert').textContent).toContain('API key');
+    expect(fetcher).not.toHaveBeenCalled();
+  });
 });

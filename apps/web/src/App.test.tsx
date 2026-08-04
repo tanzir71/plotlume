@@ -1,3 +1,4 @@
+import { createChartResponseSchema } from '@plotlume/contracts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -49,6 +50,22 @@ describe('public routes', () => {
     );
     await waitFor(() => expect(document.title).toBe('Plotlume — AI Chart API for JSON & CSV'));
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toContain('/');
+    const examples = screen.getByTestId('home-api-examples').textContent ?? '';
+    expect(examples).toContain('"mode": "flash"');
+    expect(examples).toContain('"format": "json"');
+    expect(examples).toContain('"rows": [{');
+    expect(examples).toContain('"card": {');
+    expect(examples).toContain('Status  201');
+    expect(examples).not.toContain('"type": "json"');
+    const response = JSON.parse(
+      screen.getByTestId('home-response-example').textContent ?? '{}',
+    ) as {
+      card?: { findings?: string[] };
+      findings?: string[];
+    };
+    expect(response.findings).toBeUndefined();
+    expect(response.card?.findings).toEqual(['Revenue reached a new high in 2026.']);
+    expect(createChartResponseSchema.safeParse(response).success).toBe(true);
   });
 
   it.each([
@@ -70,7 +87,8 @@ describe('public routes', () => {
     expect(screen.queryByText(/month/i)).toBeNull();
   });
 
-  it('documents API endpoints and embed themes with real examples', () => {
+  it('documents API endpoints and embed themes with real shipped examples', async () => {
+    const user = userEvent.setup();
     renderRoute('/docs');
     expect(
       screen.getByRole('heading', { name: 'Create clear charts from one API call' }),
@@ -86,6 +104,15 @@ describe('public routes', () => {
     ).toBeTruthy();
     expect(screen.getByText(/"format":"json"/)).toBeTruthy();
     expect(screen.queryByText(/"type":"json"/)).toBeNull();
+    const example = () => screen.getByTestId('request-example').textContent ?? '';
+    expect(example()).toContain('"rows":[{');
+    expect(example()).not.toContain('"rows":[]');
+    await user.click(screen.getByRole('tab', { name: 'TypeScript' }));
+    expect(example()).toContain('fetch(');
+    expect(example()).not.toContain('plotlume.charts.create');
+    await user.click(screen.getByRole('tab', { name: 'Python' }));
+    expect(example()).toContain('requests.post(');
+    expect(example()).not.toContain('plotlume.charts.create');
   });
 
   it('applies the shared system theme preference to the public product', async () => {
@@ -106,6 +133,23 @@ describe('public routes', () => {
 });
 
 describe('dashboard product', () => {
+  it('fails safely when live authentication is not configured', async () => {
+    window.history.pushState({}, '', '/app/playground');
+    render(
+      <App
+        config={{
+          ...fixtureConfig,
+          previewMode: 'live',
+          apiBaseUrl: 'https://api.example',
+        }}
+      />,
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Authentication is not configured' }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Create a chart' })).toBeNull();
+  });
+
   it('redirects /app to the fixture-safe playground', async () => {
     renderRoute('/app');
     expect(await screen.findByRole('heading', { name: 'Create a chart' })).toBeTruthy();

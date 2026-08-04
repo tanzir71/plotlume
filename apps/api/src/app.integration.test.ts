@@ -53,6 +53,7 @@ function environment(): Bindings {
     ...(env as unknown as Bindings),
     ENVIRONMENT: 'local',
     APP_URL: 'https://app.plotlume.test',
+    ALLOWED_ORIGINS: 'https://app.plotlume.test',
     DEEPSEEK_API_KEY: 'test',
     CLERK_JWKS_URL: 'https://clerk.test/jwks',
     CLERK_ISSUER: 'https://clerk.test',
@@ -90,6 +91,58 @@ async function bootstrapAndKey(
 }
 
 describe('API integration', () => {
+  it('allows configured browser origins and rejects unlisted CORS requests', async () => {
+    const { app } = testApp();
+    const corsEnvironment = {
+      ...environment(),
+      ALLOWED_ORIGINS:
+        'https://app.plotlume.test, https://preview.plotlume.test, http://localhost:5173',
+    } as Bindings;
+
+    const preflight = await app.request(
+      '/v1/public/charts/shared-id',
+      {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://preview.plotlume.test',
+          'Access-Control-Request-Method': 'GET',
+          'Access-Control-Request-Headers': 'authorization, content-type',
+        },
+      },
+      corsEnvironment,
+    );
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('access-control-allow-origin')).toBe(
+      'https://preview.plotlume.test',
+    );
+    expect(preflight.headers.get('access-control-allow-methods')).toBe(
+      'GET, POST, DELETE, OPTIONS',
+    );
+    expect(preflight.headers.get('access-control-allow-headers')).toBe(
+      'Authorization, Content-Type',
+    );
+    expect(preflight.headers.get('vary')).toContain('Origin');
+    expect(preflight.headers.get('access-control-allow-credentials')).toBeNull();
+
+    const allowed = await app.request(
+      '/health',
+      { headers: { Origin: 'http://localhost:5173' } },
+      corsEnvironment,
+    );
+    expect(allowed.status).toBe(200);
+    expect(allowed.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
+    expect(allowed.headers.get('access-control-allow-origin')).not.toBe('*');
+    expect(allowed.headers.get('vary')).toContain('Origin');
+
+    const rejected = await app.request(
+      '/health',
+      { headers: { Origin: 'https://attacker.example' } },
+      corsEnvironment,
+    );
+    expect(rejected.status).toBe(403);
+    expect(rejected.headers.get('access-control-allow-origin')).toBeNull();
+  });
+
   it('bootstraps Clerk accounts and only returns raw API keys at creation', async () => {
     const { app } = testApp();
     const created = await bootstrapAndKey(app, 'dashboard-user');
@@ -164,10 +217,13 @@ describe('API integration', () => {
     ).toBe(200);
     const publicResponse = await app.request(
       `/v1/public/charts/${opaqueId}`,
-      undefined,
+      { headers: { Origin: 'https://app.plotlume.test' } },
       environment(),
     );
     expect(publicResponse.status).toBe(200);
+    expect(publicResponse.headers.get('access-control-allow-origin')).toBe(
+      'https://app.plotlume.test',
+    );
     expect(publicResponse.headers.get('cache-control')).toBe('no-store');
     expect(publicResponse.headers.get('x-robots-tag')).toBe('noindex');
     expect(Object.keys((await publicResponse.json()) as object).sort()).toEqual([

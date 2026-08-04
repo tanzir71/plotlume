@@ -21,7 +21,16 @@ import {
 
 import { chartAnimationActive } from './chartPresentation';
 
-const palette = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'];
+const palette = [
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+  'var(--chart-6)',
+  'var(--chart-7)',
+  'var(--chart-8)',
+];
 
 function colorAt(index: number): string {
   return palette[index % palette.length] ?? 'var(--chart-1)';
@@ -189,8 +198,21 @@ export default function GraphicalChartRenderer({ spec }: { spec: ChartSpecV1 }) 
       <ResponsiveContainer {...common}>
         <ScatterChart margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
           <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
-          <XAxis type="number" dataKey={spec.xKey} tickLine={false} />
-          <YAxis type="number" dataKey={firstSeries.key} tickLine={false} width={38} />
+          <XAxis
+            type="number"
+            dataKey={spec.xKey}
+            tickLine={false}
+            axisLine={{ stroke: 'var(--chart-axis)' }}
+            tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+          />
+          <YAxis
+            type="number"
+            dataKey={firstSeries.key}
+            tickLine={false}
+            width={38}
+            axisLine={{ stroke: 'var(--chart-axis)' }}
+            tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
+          />
           <Tooltip content={<ChartTooltip />} />
           <Scatter
             name={firstSeries.label}
