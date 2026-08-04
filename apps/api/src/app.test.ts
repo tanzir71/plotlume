@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { app } from './app';
+import { createApp } from './app';
 
 describe('API app', () => {
-  it('responds to the bootstrap health route', async () => {
-    const response = await app.request('/');
+  it('serves the public health endpoint with a request id', async () => {
+    const response = await createApp().request('/health');
 
     expect(response.status).toBe(200);
+    expect(response.headers.get('x-request-id')).toMatch(/^[0-9a-f-]{36}$/);
     await expect(response.json()).resolves.toEqual({
       service: 'plotlume-api',
       status: 'ok',

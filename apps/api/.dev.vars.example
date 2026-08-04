@@ -1,2 +1,16 @@
-# Local-only, non-secret Worker values.
+# Copy to .dev.vars for local development. Never commit the real file.
 ENVIRONMENT=local
+APP_URL=https://localhost:5173
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+
+# Local placeholders only. Use `wrangler secret put` in hosted environments.
+DEEPSEEK_API_KEY=replace-with-deepseek-key
+CLERK_JWKS_URL=https://replace-with-clerk-domain/.well-known/jwks.json
+CLERK_ISSUER=https://replace-with-clerk-domain
+CLERK_AUDIENCE=plotlume
+LEMON_SIGNING_SECRET=replace-with-webhook-signing-secret
+
+# Safe product identifiers; values must match the configured Lemon Squeezy variants.
+LEMON_VARIANT_1000=replace-with-1000-credit-variant-id
+LEMON_VARIANT_4000=replace-with-4000-credit-variant-id
+LEMON_VARIANT_12000=replace-with-12000-credit-variant-id

@@ -1,15 +1,419 @@
-import { Hono } from 'hono';
+import {
+  MAX_DATASET_BYTES,
+  PlotlumeValidationError,
+  calculateCreditCharge,
+  calculateWeightedTokens,
+  createChartRequestSchema,
+  createChartResponseSchema,
+  estimateCreditReservation,
+  normalizeDataset,
+  type ApiErrorCode,
+} from '@plotlume/contracts';
+import { Hono, type Context, type Next } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { z } from 'zod';
+
+import { ApiKeyService, ClerkJwtVerifier, type SessionVerifier } from './auth';
+import {
+  DeepSeekClient,
+  GenerationError,
+  generateChart,
+  type ChatCompletionClient,
+} from './generation';
+import { D1Repository, type Account, type UsageWrite } from './repository';
+import { processLemonWebhook, verifyLemonSignature } from './webhook';
+
+const MAX_REQUEST_BYTES = MAX_DATASET_BYTES;
 
 export interface Bindings {
   DB: D1Database;
   ENVIRONMENT: 'local' | 'preview' | 'production';
+  APP_URL: string;
+  DEEPSEEK_API_KEY: string;
+  DEEPSEEK_BASE_URL?: string;
+  CLERK_JWKS_URL: string;
+  CLERK_ISSUER: string;
+  CLERK_AUDIENCE: string;
+  LEMON_SIGNING_SECRET: string;
+  LEMON_VARIANT_1000: string;
+  LEMON_VARIANT_4000: string;
+  LEMON_VARIANT_12000: string;
 }
 
-export const app = new Hono<{ Bindings: Bindings }>();
+interface Variables {
+  requestId: string;
+  account: Account;
+  clerkSub: string;
+}
 
-app.get('/', (context) =>
-  context.json({
-    service: 'plotlume-api',
-    status: 'ok',
-  }),
-);
+type AppContext = Context<{ Bindings: Bindings; Variables: Variables }>;
+
+export interface AppDependencies {
+  sessionVerifier?: SessionVerifier;
+  generationClient?: ChatCompletionClient;
+  now?: () => number;
+}
+
+function errorResponse(
+  context: AppContext,
+  status: ContentfulStatusCode,
+  code: ApiErrorCode,
+  message: string,
+  details?: Array<{ path: string; message: string }>,
+) {
+  return context.json(
+    {
+      error: {
+        code,
+        message,
+        requestId: context.get('requestId'),
+        ...(details && details.length > 0 ? { details } : {}),
+      },
+    },
+    status,
+  );
+}
+
+function bearerToken(context: AppContext): string | null {
+  const authorization = context.req.header('Authorization');
+  if (!authorization?.startsWith('Bearer ')) return null;
+  const token = authorization.slice(7);
+  return token.length > 0 ? token : null;
+}
+
+function opaqueId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+function usageFromCalls(
+  mode: 'flash' | 'pro',
+  calls: ReadonlyArray<{ inputTokens: number; outputTokens: number }>,
+  durationMs: number,
+): UsageWrite {
+  return {
+    mode,
+    inputTokens: calls.reduce((sum, call) => sum + call.inputTokens, 0),
+    outputTokens: calls.reduce((sum, call) => sum + call.outputTokens, 0),
+    weightedTokens: calculateWeightedTokens(calls),
+    durationMs,
+  };
+}
+
+export function createApp(dependencies: AppDependencies = {}) {
+  const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
+  const clock = dependencies.now ?? Date.now;
+
+  app.use('*', async (context, next) => {
+    const requestId = crypto.randomUUID();
+    context.set('requestId', requestId);
+    context.header('X-Request-Id', requestId);
+    await next();
+  });
+
+  app.get('/health', (context) =>
+    context.json({
+      service: 'plotlume-api',
+      status: 'ok',
+    }),
+  );
+
+  app.post('/webhooks/lemon-squeezy', async (context) => {
+    const rawBody = await context.req.text();
+    const signature = context.req.header('X-Signature') ?? '';
+    if (!(await verifyLemonSignature(rawBody, signature, context.env.LEMON_SIGNING_SECRET))) {
+      return errorResponse(context, 401, 'INVALID_REQUEST', 'Invalid webhook signature');
+    }
+    try {
+      const eventHeader = context.req.header('X-Event-Name');
+      if (eventHeader) {
+        const parsedHeaderPayload = JSON.parse(rawBody) as { meta?: { event_name?: unknown } };
+        if (parsedHeaderPayload.meta?.event_name !== eventHeader) {
+          return errorResponse(context, 400, 'INVALID_REQUEST', 'Webhook event name mismatch');
+        }
+      }
+      const result = await processLemonWebhook(
+        new D1Repository(context.env.DB, clock),
+        context.env,
+        rawBody,
+      );
+      return context.json({ received: true, duplicate: result.duplicate });
+    } catch {
+      return errorResponse(context, 400, 'INVALID_REQUEST', 'Invalid webhook payload');
+    }
+  });
+
+  const requireSession = async (context: AppContext, next: Next) => {
+    const token = bearerToken(context);
+    if (!token) return errorResponse(context, 401, 'INVALID_REQUEST', 'Authentication required');
+    try {
+      const verifier =
+        dependencies.sessionVerifier ??
+        new ClerkJwtVerifier(
+          context.env.CLERK_JWKS_URL,
+          context.env.CLERK_ISSUER,
+          context.env.CLERK_AUDIENCE,
+        );
+      const verified = await verifier.verify(token);
+      context.set('clerkSub', verified.sub);
+      await next();
+    } catch {
+      return errorResponse(context, 401, 'INVALID_REQUEST', 'Authentication failed');
+    }
+  };
+
+  const requireApiKey = async (context: AppContext, next: Next) => {
+    const token = bearerToken(context);
+    if (!token) return errorResponse(context, 401, 'INVALID_REQUEST', 'Authentication required');
+    const repository = new D1Repository(context.env.DB, clock);
+    const account = await new ApiKeyService(repository).authenticate(token);
+    if (!account) return errorResponse(context, 401, 'INVALID_REQUEST', 'Authentication failed');
+    context.set('account', account);
+    await next();
+  };
+
+  app.use('/internal/*', requireSession);
+  app.post('/internal/bootstrap', async (context) => {
+    const account = await new D1Repository(context.env.DB, clock).bootstrapAccount(
+      context.get('clerkSub'),
+    );
+    return context.json(account);
+  });
+
+  async function internalAccount(context: AppContext): Promise<Account | null> {
+    return new D1Repository(context.env.DB, clock).getAccountByClerkUserId(context.get('clerkSub'));
+  }
+
+  app.get('/internal/api-keys', async (context) => {
+    const account = await internalAccount(context);
+    if (!account) return errorResponse(context, 404, 'NOT_FOUND', 'Account not found');
+    const keys = await new ApiKeyService(new D1Repository(context.env.DB, clock)).list(account.id);
+    return context.json({ keys });
+  });
+
+  app.post('/internal/api-keys', async (context) => {
+    const account = await internalAccount(context);
+    if (!account) return errorResponse(context, 404, 'NOT_FOUND', 'Account not found');
+    let body: unknown;
+    try {
+      body = await context.req.json();
+    } catch {
+      return errorResponse(context, 400, 'INVALID_REQUEST', 'Invalid JSON body');
+    }
+    const parsed = z.strictObject({ label: z.string().trim().min(1).max(80) }).safeParse(body);
+    if (!parsed.success) {
+      return errorResponse(
+        context,
+        400,
+        'INVALID_REQUEST',
+        'Invalid API key request',
+        parsed.error.issues.map((issue) => ({
+          path: issue.path.join('.'),
+          message: issue.message,
+        })),
+      );
+    }
+    const created = await new ApiKeyService(new D1Repository(context.env.DB, clock)).create(
+      account.id,
+      parsed.data.label,
+    );
+    return context.json(created, 201);
+  });
+
+  app.delete('/internal/api-keys/:id', async (context) => {
+    const account = await internalAccount(context);
+    if (!account) return errorResponse(context, 404, 'NOT_FOUND', 'Account not found');
+    const revoked = await new ApiKeyService(new D1Repository(context.env.DB, clock)).revoke(
+      account.id,
+      context.req.param('id'),
+    );
+    return revoked
+      ? context.body(null, 204)
+      : errorResponse(context, 404, 'NOT_FOUND', 'API key not found');
+  });
+
+  app.use('/v1/charts', requireApiKey);
+  app.use('/v1/charts/*', requireApiKey);
+  app.use('/v1/usage', requireApiKey);
+
+  app.post('/v1/charts', async (context) => {
+    const declaredLength = Number(context.req.header('Content-Length'));
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_BYTES) {
+      return errorResponse(context, 400, 'INVALID_REQUEST', 'Request body exceeds 256 KiB');
+    }
+    const rawBody = await context.req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_REQUEST_BYTES) {
+      return errorResponse(context, 400, 'INVALID_REQUEST', 'Request body exceeds 256 KiB');
+    }
+    let body: unknown;
+    try {
+      body = JSON.parse(rawBody) as unknown;
+    } catch {
+      return errorResponse(context, 400, 'INVALID_REQUEST', 'Invalid JSON body');
+    }
+    const parsed = createChartRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return errorResponse(
+        context,
+        400,
+        'INVALID_REQUEST',
+        'Invalid chart request',
+        parsed.error.issues.map((issue) => ({
+          path: issue.path.join('.'),
+          message: issue.message,
+        })),
+      );
+    }
+    let dataset;
+    try {
+      dataset = normalizeDataset(parsed.data.data);
+    } catch (error) {
+      if (error instanceof PlotlumeValidationError) {
+        return errorResponse(context, 400, error.code, error.message, [...error.details]);
+      }
+      return errorResponse(context, 400, 'INVALID_DATASET', 'Invalid dataset');
+    }
+    const repository = new D1Repository(context.env.DB, clock);
+    const account = context.get('account');
+    const now = clock();
+    const rate = await repository.consumeGenerationRateLimit(account.id, Math.floor(now / 60_000));
+    if (!rate.allowed) {
+      context.header('Retry-After', String(Math.max(1, 60 - Math.floor((now % 60_000) / 1_000))));
+      return errorResponse(context, 429, 'RATE_LIMITED', 'Generation rate limit exceeded');
+    }
+    const reservationAmount = estimateCreditReservation(
+      parsed.data.mode,
+      dataset.metadata.byteSize,
+    );
+    const requestId = context.get('requestId');
+    const reservation = await repository.reserveCredits(account.id, requestId, reservationAmount);
+    if (!reservation) {
+      return errorResponse(context, 402, 'INSUFFICIENT_CREDITS', 'Insufficient credits');
+    }
+    const startedAt = clock();
+    let usage: UsageWrite = {
+      mode: parsed.data.mode,
+      inputTokens: 0,
+      outputTokens: 0,
+      weightedTokens: 0,
+      durationMs: 0,
+    };
+    try {
+      const client =
+        dependencies.generationClient ??
+        new DeepSeekClient(
+          context.env.DEEPSEEK_API_KEY,
+          context.env.DEEPSEEK_BASE_URL ?? 'https://api.deepseek.com',
+        );
+      const generated = await generateChart(client, {
+        mode: parsed.data.mode,
+        prompt: parsed.data.prompt,
+        rows: dataset.rows,
+        theme: parsed.data.theme,
+      });
+      usage = usageFromCalls(parsed.data.mode, generated.usage, Math.max(0, clock() - startedAt));
+      const actualCredits = calculateCreditCharge(parsed.data.mode, generated.usage);
+      const id = crypto.randomUUID();
+      const embedId = opaqueId();
+      const settlement = await repository.settleGeneration({
+        reservationRequestId: requestId,
+        accountId: account.id,
+        actualCredits,
+        chart: {
+          id,
+          opaqueId: embedId,
+          spec: generated.chart,
+          card: generated.card,
+          theme: parsed.data.theme ?? null,
+        },
+        usage,
+      });
+      const response = createChartResponseSchema.parse({
+        id,
+        status: 'ready',
+        chart: generated.chart,
+        card: generated.card,
+        embed_url: `${context.env.APP_URL.replace(/\/$/, '')}/e/${embedId}`,
+        credits: { charged: actualCredits, balance: settlement.balance },
+      });
+      return context.json(response, 201);
+    } catch (error) {
+      usage =
+        error instanceof GenerationError
+          ? usageFromCalls(parsed.data.mode, error.usage, Math.max(0, clock() - startedAt))
+          : { ...usage, durationMs: Math.max(0, clock() - startedAt) };
+      await repository.releaseGeneration(account.id, requestId, usage, 'GENERATION_FAILED');
+      return errorResponse(
+        context,
+        502,
+        'GENERATION_FAILED',
+        error instanceof GenerationError ? error.message : 'Chart generation failed',
+      );
+    }
+  });
+
+  app.get('/v1/charts/:id', async (context) => {
+    const account = context.get('account');
+    const chart = await new D1Repository(context.env.DB, clock).getChartForAccount(
+      context.req.param('id'),
+      account.id,
+    );
+    if (!chart) return errorResponse(context, 404, 'NOT_FOUND', 'Chart not found');
+    return context.json({
+      id: chart.id,
+      chart: chart.spec,
+      card: chart.card,
+      theme: chart.theme,
+      embed_url: `${context.env.APP_URL.replace(/\/$/, '')}/e/${chart.opaqueId}`,
+      created_at: chart.createdAt,
+    });
+  });
+
+  app.delete('/v1/charts/:id', async (context) => {
+    const deleted = await new D1Repository(context.env.DB, clock).deleteChart(
+      context.req.param('id'),
+      context.get('account').id,
+    );
+    return deleted
+      ? context.body(null, 204)
+      : errorResponse(context, 404, 'NOT_FOUND', 'Chart not found');
+  });
+
+  app.get('/v1/usage', async (context) => {
+    const usage = await new D1Repository(context.env.DB, clock).getUsage(context.get('account').id);
+    if (!usage) return errorResponse(context, 404, 'NOT_FOUND', 'Account not found');
+    return context.json(usage);
+  });
+
+  const privatePublicHeaders = (context: AppContext) => {
+    context.header('Cache-Control', 'no-store');
+    context.header('X-Robots-Tag', 'noindex');
+  };
+
+  app.get('/v1/public/charts/:opaqueId', async (context) => {
+    privatePublicHeaders(context);
+    const chart = await new D1Repository(context.env.DB, clock).getPublicChart(
+      context.req.param('opaqueId'),
+    );
+    if (!chart) return errorResponse(context, 404, 'NOT_FOUND', 'Chart not found');
+    return context.json({ chart: chart.spec, card: chart.card, theme: chart.theme });
+  });
+
+  app.get('/e/:opaqueId', async (context) => {
+    privatePublicHeaders(context);
+    const embedId = context.req.param('opaqueId');
+    const chart = await new D1Repository(context.env.DB, clock).getPublicChart(embedId);
+    if (!chart) return errorResponse(context, 404, 'NOT_FOUND', 'Chart not found');
+    return context.redirect(`${context.env.APP_URL.replace(/\/$/, '')}/e/${embedId}`, 302);
+  });
+
+  app.onError((error, context) => {
+    return errorResponse(context, 500, 'INTERNAL_ERROR', 'Internal server error');
+  });
+
+  return app;
+}
+
+export const app = createApp();

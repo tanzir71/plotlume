@@ -12,6 +12,7 @@
       "binding": "DB",
       "database_name": "plotlume-local",
       "database_id": "replace-with-local-d1-database-id",
+      "migrations_dir": "migrations",
     },
   ],
   "env": {
@@ -25,6 +26,7 @@
           "binding": "DB",
           "database_name": "plotlume-preview",
           "database_id": "replace-with-preview-d1-database-id",
+          "migrations_dir": "migrations",
         },
       ],
     },
@@ -38,6 +40,7 @@
           "binding": "DB",
           "database_name": "plotlume-production",
           "database_id": "replace-with-production-d1-database-id",
+          "migrations_dir": "migrations",
         },
       ],
     },

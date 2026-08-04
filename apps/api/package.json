@@ -12,9 +12,11 @@
   "dependencies": {
     "@plotlume/contracts": "workspace:*",
     "hono": "4.13.0",
+    "jose": "6.1.0",
     "zod": "4.4.3"
   },
   "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "0.20.1",
     "@cloudflare/workers-types": "5.20260804.1",
     "wrangler": "4.118.0"
   }
