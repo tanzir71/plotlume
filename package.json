@@ -27,6 +27,8 @@
     "test:openapi": "vitest run --config openapi/vitest.config.ts",
     "test:prerender": "node scripts/test-prerender.ts",
     "test:fixture-safety": "vitest run --config scripts/vitest.config.ts scripts/build-fixture-preview.test.ts scripts/vercel-fixture-config.test.ts",
+    "test:package-consumer": "node scripts/package-consumer-smoke.ts",
+    "test:worker-cpu": "pnpm --filter @plotlume/contracts build && node scripts/worker-cpu-benchmark.ts",
     "typecheck": "tsc --noEmit -p tsconfig.tools.json && pnpm -r --if-present typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -35,7 +37,9 @@
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
+    "@plotlume/contracts": "workspace:*",
     "@types/node": "24.13.3",
+    "ajv": "8.17.1",
     "prettier": "3.9.6",
     "typescript": "6.0.3",
     "vitest": "4.1.10"

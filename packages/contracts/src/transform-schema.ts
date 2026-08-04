@@ -92,7 +92,7 @@ export const transformPlanSchema = z.strictObject({
   aggregates: z.array(aggregateSchema).max(50).optional(),
   derived: z.array(derivedMetricSchema).max(50).optional(),
   sort: z.array(transformSortSchema).max(10).optional(),
-  limit: z.number().int().min(1).max(2_000).optional(),
+  limit: z.number().int().min(1).max(1_000).optional(),
 });
 
 export type TransformFilter = z.infer<typeof transformFilterSchema>;

@@ -311,7 +311,7 @@ describe('API integration', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('accepts a valid JSON dataset near 256 KiB despite request-envelope overhead', async () => {
+  it('accepts a valid JSON dataset near 128 KiB despite request-envelope overhead', async () => {
     const { app } = testApp();
     const owner = await bootstrapAndKey(app, 'near-limit-json-owner');
     const body = JSON.stringify({
@@ -413,7 +413,7 @@ describe('API integration', () => {
     await env.DB.prepare('UPDATE accounts SET credits = 500 WHERE id = ?')
       .bind(owner.accountId)
       .run();
-    const note = '"\n'.repeat(80_000);
+    const note = '"\n'.repeat(35_000);
     const csv = `month,revenue,note\nJan,1,"${note.replaceAll('"', '""')}"`;
     const rawBytes = encoder.encode(csv).byteLength;
     const normalized = normalizeDataset({ format: 'csv', content: csv });

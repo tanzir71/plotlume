@@ -50,7 +50,7 @@ export const getChartResponseSchema = z.strictObject({
 });
 
 export const usageResponseSchema = z.strictObject({
-  credits: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  credits: z.number().int().min(Number.MIN_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER),
   reservedCredits: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   totalCreditsCharged: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   generations: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),

@@ -9,6 +9,11 @@ const normalizeDataset = contracts.normalizeDataset as (input: unknown) => {
 };
 
 describe('normalizeDataset JSON', () => {
+  it('publishes the CPU-gated dataset ceiling', () => {
+    expect(contracts.MAX_DATASET_BYTES).toBe(128 * 1_024);
+    expect(contracts.MAX_DATASET_ROWS).toBe(1_000);
+  });
+
   it('normalizes scalar rows and reports deterministic metadata', () => {
     const result = normalizeDataset({
       format: 'json',
@@ -41,9 +46,9 @@ describe('normalizeDataset JSON', () => {
     expect(() =>
       normalizeDataset({
         format: 'json',
-        rows: Array.from({ length: 2_001 }, (_, id) => ({ id })),
+        rows: Array.from({ length: 1_001 }, (_, id) => ({ id })),
       }),
-    ).toThrow(/2,000 rows/i);
+    ).toThrow(/1,000 rows/i);
     expect(() =>
       normalizeDataset({
         format: 'json',
@@ -53,8 +58,8 @@ describe('normalizeDataset JSON', () => {
     expect(() => normalizeDataset({ format: 'json', rows: [{ nested: ['no'] }] })).toThrow();
     expect(() => normalizeDataset({ format: 'json', rows: [{ value: Number.NaN }] })).toThrow();
     expect(() =>
-      normalizeDataset({ format: 'json', rows: [{ value: 'x'.repeat(256 * 1_024) }] }),
-    ).toThrow(/256 KiB/i);
+      normalizeDataset({ format: 'json', rows: [{ value: 'x'.repeat(128 * 1_024) }] }),
+    ).toThrow(/128 KiB/i);
   });
 
   it.each(['__proto__', 'prototype', 'constructor'])('rejects reserved JSON row key %s', (key) => {
@@ -118,11 +123,11 @@ describe('normalizeDataset CSV', () => {
   });
 
   it('enforces CSV row, column, and UTF-8 byte limits before unbounded work', () => {
-    const excessiveRows = ['id', ...Array.from({ length: 2_001 }, (_, id) => String(id))].join(
+    const excessiveRows = ['id', ...Array.from({ length: 1_001 }, (_, id) => String(id))].join(
       '\n',
     );
     expect(() => normalizeDataset({ format: 'csv', content: excessiveRows })).toThrow(
-      /2,000 rows/i,
+      /1,000 rows/i,
     );
 
     const excessiveColumns = Array.from({ length: 51 }, (_, index) => `c${index}`).join(',');
@@ -130,8 +135,8 @@ describe('normalizeDataset CSV', () => {
       /50 columns/i,
     );
 
-    const excessiveBytes = `value\n${'é'.repeat(131_073)}`;
-    expect(() => normalizeDataset({ format: 'csv', content: excessiveBytes })).toThrow(/256 KiB/i);
+    const excessiveBytes = `value\n${'é'.repeat(65_537)}`;
+    expect(() => normalizeDataset({ format: 'csv', content: excessiveBytes })).toThrow(/128 KiB/i);
   });
 
   it.each(['__proto__', 'prototype', 'constructor'])('rejects reserved CSV header %s', (header) => {

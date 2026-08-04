@@ -544,7 +544,8 @@ export class D1Repository {
   async deleteChart(id: string, accountId: string): Promise<boolean> {
     const result = await this.db
       .prepare(
-        `UPDATE charts SET deleted_at = ?
+        `UPDATE charts
+         SET chart_spec_json = '{}', card_json = '{}', theme_json = NULL, deleted_at = ?
          WHERE id = ? AND account_id = ? AND deleted_at IS NULL`,
       )
       .bind(this.now(), id, accountId)

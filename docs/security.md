@@ -15,6 +15,6 @@ The public embed endpoint is unlisted rather than authenticated. Treat an embed 
 
 ## Preview isolation
 
-Preview and production use different D1 databases, R2 buckets, Clerk applications, allowed origins, and Worker secrets. The Vercel fixture build deletes all ambient `VITE_*` values before setting only fixture mode, an empty API origin, and disabled billing. Its output verifier requires a fixture banner/noindex policy and scans for supplied public canaries.
+Preview and production use different D1 databases, Clerk applications, allowed origins, Pages projects, and Worker secrets. V1 has no object-storage binding. The Vercel fixture build deletes all ambient `VITE_*` values before setting only fixture mode, an empty API origin, and disabled billing. Its output verifier requires a fixture banner/noindex policy and scans for supplied public canaries.
 
 Do not commit `.dev.vars`, `.env`, Wrangler state, API keys, database exports, or real Cloudflare resource IDs.

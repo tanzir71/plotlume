@@ -45,7 +45,7 @@ const encoder = new TextEncoder();
  * UTF-8 bytes conservatively upper-bound byte-fallback tokens. This leaves at least 100k tokens
  * below DeepSeek's 1M context window for output and provider framing.
  */
-export const MAX_GENERATION_INPUT_BYTES = 900_000;
+export const MAX_GENERATION_INPUT_BYTES = 450_000;
 
 function planPrompt(prompt: string, serializedRows: string): string {
   return `${PLAN_PROMPT_PREAMBLE}\nUser request: ${prompt}\nNormalized rows: ${serializedRows}`;

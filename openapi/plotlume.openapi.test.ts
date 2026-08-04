@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 
+import Ajv2020 from 'ajv/dist/2020.js';
 import {
   apiErrorEnvelopeSchema,
   createChartRequestSchema,
@@ -14,6 +15,14 @@ type JsonObject = Record<string, unknown>;
 const document = JSON.parse(
   readFileSync(new URL('./plotlume.openapi.json', import.meta.url), 'utf8'),
 ) as JsonObject;
+
+const components = object(document.components);
+const schemas = object(components.schemas);
+const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
+const validateChartSpec = ajv.compile({
+  $ref: '#/components/schemas/ChartSpec',
+  components: { schemas },
+});
 
 function object(value: unknown): JsonObject {
   expect(value).toBeTypeOf('object');
@@ -102,5 +111,89 @@ describe('canonical Plotlume OpenAPI contract', () => {
     );
     const errorExample = object(object(object(document.components).examples).ApiError).value;
     expect(apiErrorEnvelopeSchema.safeParse(errorExample).success).toBe(true);
+  });
+
+  it('defines strict branches for every supported chart type', () => {
+    expect(
+      object(
+        object((object(schemas.InputData).oneOf as Array<Record<string, unknown>>)[0]).properties,
+      ).rows,
+    ).toMatchObject({ minItems: 1, maxItems: 1_000 });
+    expect(object(object(schemas.ChartSpecShape).properties).data).toMatchObject({
+      minItems: 1,
+      maxItems: 1_000,
+    });
+    expect(object(schemas.ChartSpec).oneOf).toEqual(
+      [
+        'KpiChartSpec',
+        'TableChartSpec',
+        'LineChartSpec',
+        'AreaChartSpec',
+        'BarChartSpec',
+        'StackedBarChartSpec',
+        'PieChartSpec',
+        'DonutChartSpec',
+        'ScatterChartSpec',
+      ].map((name) => ({ $ref: `#/components/schemas/${name}` })),
+    );
+
+    const base = {
+      version: '1',
+      title: 'Example',
+      description: 'Example chart',
+      data: [
+        { category: 'A', x: 1, y: 2 },
+        { category: 'B', x: 2, y: 4 },
+      ],
+    };
+    const series = [{ key: 'y', label: 'Value', color: 'rebeccapurple' }];
+    const validCharts = [
+      { ...base, type: 'kpi', valueKey: 'y' },
+      { ...base, type: 'table' },
+      { ...base, type: 'line', xKey: 'category', series },
+      { ...base, type: 'area', xKey: 'category', series },
+      { ...base, type: 'bar', xKey: 'category', series },
+      {
+        ...base,
+        type: 'stacked-bar',
+        xKey: 'category',
+        series: [{ key: 'y', label: 'Value', stackId: 'total' }],
+      },
+      { ...base, type: 'pie', categoryKey: 'category', valueKey: 'y' },
+      { ...base, type: 'donut', categoryKey: 'category', valueKey: 'y' },
+      { ...base, type: 'scatter', xKey: 'x', series },
+    ];
+    for (const chart of validCharts) {
+      expect(validateChartSpec(chart), ajv.errorsText(validateChartSpec.errors)).toBe(true);
+    }
+
+    const invalidCharts = [
+      { ...base, type: 'line' },
+      {
+        ...base,
+        type: 'stacked-bar',
+        xKey: 'category',
+        series: [{ key: 'y', label: 'Value' }],
+      },
+      { ...base, type: 'table', unexpected: true },
+      {
+        ...base,
+        type: 'line',
+        xKey: 'category',
+        series: [{ key: 'y', label: 'Value', color: 'url(javascript:alert(1))' }],
+      },
+      { ...base, type: 'bar', xKey: 'category', series, axis: { x: { show: 'yes' } } },
+      { ...base, type: 'area', xKey: 'category', series, legend: { show: true } },
+      {
+        ...base,
+        type: 'scatter',
+        xKey: 'x',
+        series,
+        format: { value: { style: 'currency' } },
+      },
+    ];
+    for (const chart of invalidCharts) {
+      expect(validateChartSpec(chart), JSON.stringify(chart)).toBe(false);
+    }
   });
 });

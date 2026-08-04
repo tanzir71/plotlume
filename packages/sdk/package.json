@@ -4,6 +4,11 @@
   "description": "Official TypeScript SDK for the Plotlume chart generation API",
   "license": "MIT",
   "homepage": "https://plotlume.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/plotlume/plotlume.git",
+    "directory": "packages/sdk"
+  },
   "keywords": [
     "plotlume",
     "charts",
@@ -50,11 +55,12 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "node ../../scripts/clean-package-dist.ts sdk && tsc -b --force",
+    "prepack": "pnpm build",
     "test": "vitest run --config vitest.config.ts",
     "typecheck": "tsc -b --pretty false && tsc --noEmit -p tsconfig.type-tests.json --pretty false"
   },
   "dependencies": {
-    "@plotlume/contracts": "workspace:*"
+    "@plotlume/contracts": "workspace:^"
   }
 }

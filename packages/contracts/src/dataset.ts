@@ -4,8 +4,8 @@ import { isReservedRecordKey, MAX_DATASET_COLUMNS } from './data-constraints.js'
 import { PlotlumeValidationError } from './errors.js';
 import type { ScalarRow } from './scalar.js';
 
-export const MAX_DATASET_BYTES = 256 * 1_024;
-export const MAX_DATASET_ROWS = 2_000;
+export const MAX_DATASET_BYTES = 128 * 1_024;
+export const MAX_DATASET_ROWS = 1_000;
 export { MAX_DATASET_COLUMNS } from './data-constraints.js';
 
 export interface DatasetMetadata {
@@ -27,7 +27,7 @@ function invalid(message: string): never {
 }
 
 function enforceByteLimit(byteSize: number): void {
-  if (byteSize > MAX_DATASET_BYTES) invalid('Dataset exceeds the maximum size of 256 KiB');
+  if (byteSize > MAX_DATASET_BYTES) invalid('Dataset exceeds the maximum size of 128 KiB');
 }
 
 function collectColumns(rows: readonly ScalarRow[]): string[] {
@@ -48,7 +48,7 @@ function collectColumns(rows: readonly ScalarRow[]): string[] {
 
 function validateRowCount(rows: readonly ScalarRow[]): void {
   if (rows.length === 0) invalid('Dataset must contain at least one row');
-  if (rows.length > MAX_DATASET_ROWS) invalid('Dataset exceeds the maximum of 2,000 rows');
+  if (rows.length > MAX_DATASET_ROWS) invalid('Dataset exceeds the maximum of 1,000 rows');
 }
 
 function parseInput(input: unknown): InputData {

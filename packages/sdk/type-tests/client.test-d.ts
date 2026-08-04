@@ -37,3 +37,21 @@ export type GetUsageMethod = Expect<
 export type DeleteChartMethod = Expect<
   Equal<Plotlume['deleteChart'], (id: string, options?: RequestOptions) => Promise<void>>
 >;
+export type NamespacedCreateChartMethod = Expect<
+  Equal<
+    Plotlume['charts']['create'],
+    (input: CreateChartRequest, options?: RequestOptions) => Promise<CreateChartResponse>
+  >
+>;
+export type NamespacedGetChartMethod = Expect<
+  Equal<
+    Plotlume['charts']['get'],
+    (id: string, options?: RequestOptions) => Promise<GetChartResponse>
+  >
+>;
+export type NamespacedDeleteChartMethod = Expect<
+  Equal<Plotlume['charts']['delete'], (id: string, options?: RequestOptions) => Promise<void>>
+>;
+export type NamespacedGetUsageMethod = Expect<
+  Equal<Plotlume['usage']['get'], (options?: RequestOptions) => Promise<UsageResponse>>
+>;

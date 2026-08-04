@@ -101,6 +101,46 @@ describe('Plotlume SDK client', () => {
     expect((fetchMock.mock.calls[3]?.[1] as RequestInit).method).toBe('DELETE');
   });
 
+  it('exposes chart and usage namespace methods', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(createResponse, 201))
+      .mockResolvedValueOnce(jsonResponse(getResponse))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          credits: 99,
+          reservedCredits: 0,
+          totalCreditsCharged: 1,
+          generations: 1,
+        }),
+      );
+    const client = clientWith(fetchMock);
+    const input = {
+      prompt: 'Plot monthly revenue',
+      data: { format: 'json' as const, rows: [{ month: 'Jan', revenue: 10 }] },
+    };
+
+    await expect(client.charts.create(input)).resolves.toEqual(createResponse);
+    await expect(client.charts.get('chart_123')).resolves.toEqual(getResponse);
+    await expect(client.charts.delete('chart_123')).resolves.toBeUndefined();
+    await expect(client.usage.get()).resolves.toMatchObject({ credits: 99 });
+  });
+
+  it('rejects an invalid create input before making a request', async () => {
+    const fetchMock = vi.fn();
+    const error = await clientWith(fetchMock)
+      .charts.create({
+        prompt: '',
+        data: { format: 'json', rows: [] },
+      })
+      .catch((reason: unknown) => reason);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(error).toBeInstanceOf(PlotlumeError);
+    expect(error).toMatchObject({ code: 'validation_error' });
+  });
+
   it('throws a typed PlotlumeError for validated API errors', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse(

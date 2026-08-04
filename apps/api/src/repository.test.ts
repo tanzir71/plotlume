@@ -294,7 +294,7 @@ describe('D1Repository', () => {
     });
   });
 
-  it('soft deletion hides charts from both owner and public lookups', async () => {
+  it('deletion hides charts and scrubs retained chart content', async () => {
     const repository = new D1Repository(env.DB);
     const account = await repository.bootstrapAccount('delete-user');
     await repository.reserveCredits(account.id, 'delete-request', 2);
@@ -321,6 +321,18 @@ describe('D1Repository', () => {
     expect(await repository.deleteChart('delete-chart', account.id)).toBe(true);
     expect(await repository.getChartForAccount('delete-chart', account.id)).toBeNull();
     expect(await repository.getPublicChart('delete-opaque')).toBeNull();
+    expect(
+      await env.DB.prepare(
+        'SELECT chart_spec_json, card_json, theme_json, deleted_at FROM charts WHERE id = ?',
+      )
+        .bind('delete-chart')
+        .first(),
+    ).toMatchObject({
+      chart_spec_json: '{}',
+      card_json: '{}',
+      theme_json: null,
+      deleted_at: expect.any(Number),
+    });
   });
 
   it('enforces five trial generations per minute with an atomic bucket', async () => {

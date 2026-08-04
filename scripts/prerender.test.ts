@@ -6,6 +6,15 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { PUBLIC_ROUTES, inspectPrerenderedSite } from './prerender';
 
+const REQUIRED_PUBLIC_ROUTES = [
+  { path: '/', contentNeedle: 'Make your data' },
+  { path: '/ai-chart-api', contentNeedle: 'AI Chart API' },
+  { path: '/json-to-chart', contentNeedle: 'JSON to chart' },
+  { path: '/csv-to-chart', contentNeedle: 'CSV to chart' },
+  { path: '/pricing', contentNeedle: 'Pay for charts' },
+  { path: '/docs', contentNeedle: 'Create clear charts' },
+] as const;
+
 const temporaryDirectories: string[] = [];
 
 function temporarySite(): string {
@@ -31,14 +40,9 @@ afterEach(async () => {
 
 describe('prerender inspection', () => {
   it('requires the six canonical public routes', () => {
-    expect(PUBLIC_ROUTES.map((route) => route.path)).toEqual([
-      '/',
-      '/pricing',
-      '/docs',
-      '/privacy',
-      '/terms',
-      '/status',
-    ]);
+    expect(PUBLIC_ROUTES.map(({ path, contentNeedle }) => ({ path, contentNeedle }))).toEqual(
+      REQUIRED_PUBLIC_ROUTES,
+    );
   });
 
   it('rejects route shells without route content or complete metadata', () => {
@@ -64,7 +68,7 @@ describe('prerender inspection', () => {
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(
         file,
-        `<!doctype html><html><head><title>${title}</title><meta name="description" content="${description}"><link rel="canonical" href="https://plotlume.com${route.path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="https://plotlume.com/og/plotlume.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="https://plotlume.com/og/plotlume.svg"><meta name="robots" content="index,follow"><script type="application/ld+json">{"@context":"https://schema.org"}</script></head><body><div id="root"><main><h1>${title}</h1><p>Route-specific public content.</p></main></div></body></html>`,
+        `<!doctype html><html><head><title>${title}</title><meta name="description" content="${description}"><link rel="canonical" href="https://plotlume.com${route.path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="https://plotlume.com/og/plotlume.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="https://plotlume.com/og/plotlume.svg"><meta name="robots" content="index,follow"><script type="application/ld+json">{"@context":"https://schema.org"}</script></head><body><div id="root"><main><h1>${title}</h1><p>${route.contentNeedle}</p></main></div></body></html>`,
       );
     }
     mkdirSync(path.join(root, 'og'), { recursive: true });

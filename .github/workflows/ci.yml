@@ -23,6 +23,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
       - run: pnpm test:openapi
-      - run: pnpm test:prerender
       - run: pnpm build
+      - run: pnpm test:package-consumer
+      - run: pnpm test:worker-cpu
+      - run: pnpm test:prerender
       - run: pnpm build:fixture-preview

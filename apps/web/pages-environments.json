@@ -1,0 +1,41 @@
+{
+  "local": {
+    "projectName": "plotlume-web-local",
+    "branch": "local",
+    "buildVariables": {
+      "VITE_API_BASE_URL": "http://127.0.0.1:8787",
+      "VITE_BILLING_ENABLED": "false",
+      "VITE_CHECKOUT_GROWTH_URL": "https://checkout.local.invalid/4000",
+      "VITE_CHECKOUT_SCALE_URL": "https://checkout.local.invalid/12000",
+      "VITE_CHECKOUT_STARTER_URL": "https://checkout.local.invalid/1000",
+      "VITE_CLERK_PUBLISHABLE_KEY": "pk_test_replace_local",
+      "VITE_PREVIEW_MODE": "live"
+    }
+  },
+  "preview": {
+    "projectName": "plotlume-web-preview",
+    "branch": "preview",
+    "buildVariables": {
+      "VITE_API_BASE_URL": "https://api-preview.plotlume.com",
+      "VITE_BILLING_ENABLED": "true",
+      "VITE_CHECKOUT_GROWTH_URL": "https://replace-preview.invalid/4000",
+      "VITE_CHECKOUT_SCALE_URL": "https://replace-preview.invalid/12000",
+      "VITE_CHECKOUT_STARTER_URL": "https://replace-preview.invalid/1000",
+      "VITE_CLERK_PUBLISHABLE_KEY": "pk_test_replace_preview",
+      "VITE_PREVIEW_MODE": "live"
+    }
+  },
+  "production": {
+    "projectName": "plotlume-web-production",
+    "branch": "main",
+    "buildVariables": {
+      "VITE_API_BASE_URL": "https://api.plotlume.com",
+      "VITE_BILLING_ENABLED": "true",
+      "VITE_CHECKOUT_GROWTH_URL": "https://replace-production.invalid/4000",
+      "VITE_CHECKOUT_SCALE_URL": "https://replace-production.invalid/12000",
+      "VITE_CHECKOUT_STARTER_URL": "https://replace-production.invalid/1000",
+      "VITE_CLERK_PUBLISHABLE_KEY": "pk_live_replace_production",
+      "VITE_PREVIEW_MODE": "live"
+    }
+  }
+}

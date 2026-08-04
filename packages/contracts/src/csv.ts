@@ -28,7 +28,7 @@ export function parseCsvRecords(content: string, maximumRecords: number): CsvCel
     pushCell();
     records.push(record);
     record = [];
-    if (records.length > maximumRecords) invalid('CSV exceeds the maximum of 2,000 rows');
+    if (records.length > maximumRecords) invalid('CSV exceeds the maximum of 1,000 rows');
   };
 
   for (let index = 0; index < content.length; index += 1) {

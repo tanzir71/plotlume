@@ -33,7 +33,6 @@ export const WEBHOOK_REQUEST_MAX_BYTES = 64 * 1_024;
 
 export interface Bindings {
   DB: D1Database;
-  CHART_ASSETS: R2Bucket;
   ENVIRONMENT: 'local' | 'preview' | 'production';
   APP_URL: string;
   ALLOWED_ORIGINS: string;

@@ -1,8 +1,12 @@
-export interface PublicRouteSeo {
+export interface RouteSeo {
   path: string;
   title: string;
   description: string;
   structuredData: readonly Record<string, unknown>[];
+}
+
+export interface PublicRouteSeo extends RouteSeo {
+  contentNeedle: string;
 }
 
 const softwareApplication = {
@@ -20,6 +24,7 @@ export const PUBLIC_ROUTES: readonly PublicRouteSeo[] = [
     title: 'Plotlume — AI Chart API for JSON & CSV',
     description:
       'Turn JSON and CSV into clear charts, grounded findings, and hosted embeds with one API request.',
+    contentNeedle: 'Make your data',
     structuredData: [
       softwareApplication,
       {
@@ -31,15 +36,41 @@ export const PUBLIC_ROUTES: readonly PublicRouteSeo[] = [
     ],
   },
   {
+    path: '/ai-chart-api',
+    title: 'AI Chart API for JSON & CSV — Plotlume',
+    description:
+      'Create an appropriate chart, concise summary, and grounded findings from one validated API request.',
+    contentNeedle: 'AI Chart API',
+    structuredData: [softwareApplication],
+  },
+  {
+    path: '/json-to-chart',
+    title: 'JSON to Chart API — Plotlume',
+    description:
+      'Send row-oriented JSON and get a clear chart spec, findings, and a hosted responsive embed.',
+    contentNeedle: 'JSON to chart',
+    structuredData: [softwareApplication],
+  },
+  {
+    path: '/csv-to-chart',
+    title: 'CSV to Chart API — Plotlume',
+    description:
+      'Turn a CSV dataset into an accessible visualization without building a bespoke chart pipeline.',
+    contentNeedle: 'CSV to chart',
+    structuredData: [softwareApplication],
+  },
+  {
     path: '/pricing',
     title: 'Pricing — Plotlume',
     description: 'Simple prepaid Plotlume credits with no subscription.',
+    contentNeedle: 'Pay for charts',
     structuredData: [softwareApplication],
   },
   {
     path: '/docs',
     title: 'Docs — Plotlume AI Chart API',
     description: 'Create, retrieve, delete, and embed Plotlume charts.',
+    contentNeedle: 'Create clear charts',
     structuredData: [
       softwareApplication,
       {
@@ -66,6 +97,9 @@ export const PUBLIC_ROUTES: readonly PublicRouteSeo[] = [
       },
     ],
   },
+] as const;
+
+const SPA_ONLY_ROUTES: readonly RouteSeo[] = [
   {
     path: '/privacy',
     title: 'Privacy — Plotlume',
@@ -107,8 +141,8 @@ export const PUBLIC_ROUTES: readonly PublicRouteSeo[] = [
   },
 ] as const;
 
-export function publicRouteSeo(path: string): PublicRouteSeo {
-  const route = PUBLIC_ROUTES.find((candidate) => candidate.path === path);
+export function publicRouteSeo(path: string): RouteSeo {
+  const route = [...PUBLIC_ROUTES, ...SPA_ONLY_ROUTES].find((candidate) => candidate.path === path);
   if (!route) throw new Error(`Missing public SEO configuration for ${path}`);
   return route;
 }

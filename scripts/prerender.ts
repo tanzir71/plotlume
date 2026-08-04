@@ -42,6 +42,9 @@ export function inspectPrerenderedSite(root = defaultOutputRoot): {
     if (!rootMatch?.[1]?.includes('<main')) {
       errors.push(`${route.path}: expected non-empty prerendered content`);
     }
+    if (!rootMatch?.[1]?.includes(escapedHtml(route.contentNeedle))) {
+      errors.push(`${route.path}: missing route-specific content ${route.contentNeedle}`);
+    }
     const checks = [
       `<title>${escapedHtml(route.title)}</title>`,
       `name="description" content="${escapedHtml(route.description)}"`,

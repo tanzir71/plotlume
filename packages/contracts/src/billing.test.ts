@@ -64,8 +64,8 @@ describe('credit reservation policy', () => {
   });
 
   it('accepts expanded generation inputs above the raw dataset cap', () => {
-    expect(estimateCreditReservation('flash', 900_000)).toBeGreaterThan(
-      estimateCreditReservation('flash', 256 * 1_024),
+    expect(estimateCreditReservation('flash', 450_000)).toBeGreaterThan(
+      estimateCreditReservation('flash', 128 * 1_024),
     );
   });
 

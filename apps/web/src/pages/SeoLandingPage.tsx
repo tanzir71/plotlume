@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 import { PublicFooter, PublicShell } from '../components/PublicShell';
 import { Seo } from '../components/Seo';
+import { publicRouteSeo } from '../seo/routes';
 
 const landingCopy = {
   '/ai-chart-api': {
@@ -30,9 +31,10 @@ const landingCopy = {
 
 export function SeoLandingPage({ path }: { path: keyof typeof landingCopy }) {
   const copy = landingCopy[path];
+  const seo = publicRouteSeo(path);
   return (
     <PublicShell>
-      <Seo title={copy.title} description={copy.description} path={path} />
+      <Seo {...seo} />
       <main className="landing-page">
         <section className="landing-hero">
           <h1>{copy.heading}</h1>

@@ -25,12 +25,12 @@ pnpm test:prerender
 pnpm build:fixture-preview
 ```
 
-The production web build prerenders `/`, `/pricing`, `/docs`, `/privacy`, `/terms`, and `/status`. Vercel is intentionally fixture-only: its build strips every ambient `VITE_*` value, disables live API/auth/billing integration, displays a fixture banner, emits `noindex`, and scans output for leaked canary values.
+The production web build prerenders `/`, `/ai-chart-api`, `/json-to-chart`, `/csv-to-chart`, `/pricing`, and `/docs`. Vercel is intentionally fixture-only: its build strips every ambient `VITE_*` value, disables live API/auth/billing integration, displays a fixture banner, emits `noindex`, and scans output for leaked canary values.
 
 ## Workspace map
 
 - `apps/web` — React 19, Vite, SSR/prerender entry, and Cloudflare Pages config
-- `apps/api` — Hono Worker, D1 migrations, R2 binding, and environment config
+- `apps/api` — Hono Worker, D1 migrations, and environment config
 - `packages/contracts` — shared strict Zod request/response/error contracts
 - `packages/sdk` — publishable `@plotlume/sdk` client
 - `openapi/plotlume.openapi.json` — canonical OpenAPI 3.1 contract

@@ -193,6 +193,25 @@ describe('ChartSpecV1', () => {
 });
 
 describe('response and errors', () => {
+  it('represents a refund-driven negative balance while keeping reservations nonnegative', () => {
+    expect(
+      contracts.usageResponseSchema.parse({
+        credits: -250,
+        reservedCredits: 0,
+        totalCreditsCharged: 100,
+        generations: 10,
+      }),
+    ).toMatchObject({ credits: -250, reservedCredits: 0 });
+    expect(() =>
+      contracts.usageResponseSchema.parse({
+        credits: 1,
+        reservedCredits: -1,
+        totalCreditsCharged: 0,
+        generations: 0,
+      }),
+    ).toThrow();
+  });
+
   it('validates the approved ready response shape', () => {
     const response = {
       id: 'chart_123',

@@ -14,7 +14,7 @@ const content = {
       ],
       [
         'Chart generation data',
-        'Dataset and prompt content is processed to generate the requested chart. Avoid sending secrets or regulated personal data unless your agreement explicitly permits it.',
+        'Successful-request prompts and raw input rows are processed in memory and are not stored in D1 or written to application logs. Only transformed chart data, the chart specification, insight card, and theme are retained for retrieval and embeds until chart deletion scrubs that content. Avoid sending secrets or regulated personal data.',
       ],
       [
         'Operational records',

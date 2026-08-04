@@ -1,5 +1,6 @@
 import {
   apiErrorEnvelopeSchema,
+  createChartRequestSchema,
   createChartResponseSchema,
   getChartResponseSchema,
   usageResponseSchema,
@@ -66,6 +67,18 @@ export class Plotlume {
   readonly #fetch: typeof globalThis.fetch;
   readonly #timeoutMs: number;
 
+  readonly charts = {
+    create: (input: CreateChartRequest, options?: RequestOptions): Promise<CreateChartResponse> =>
+      this.createChart(input, options),
+    get: (id: string, options?: RequestOptions): Promise<GetChartResponse> =>
+      this.getChart(id, options),
+    delete: (id: string, options?: RequestOptions): Promise<void> => this.deleteChart(id, options),
+  };
+
+  readonly usage = {
+    get: (options?: RequestOptions): Promise<UsageResponse> => this.getUsage(options),
+  };
+
   constructor(options: PlotlumeClientOptions) {
     if (typeof window !== 'undefined' && !options.dangerouslyAllowBrowser) {
       throw new Error(
@@ -88,9 +101,22 @@ export class Plotlume {
     input: CreateChartRequest,
     options: RequestOptions = {},
   ): Promise<CreateChartResponse> {
+    const parsedInput = createChartRequestSchema.safeParse(input);
+    if (!parsedInput.success) {
+      return Promise.reject(
+        new PlotlumeError('Invalid create-chart input', {
+          code: 'validation_error',
+          details: parsedInput.error.issues.map((issue) => ({
+            path: issue.path.join('.') || '$',
+            message: issue.message,
+          })),
+          cause: parsedInput.error,
+        }),
+      );
+    }
     return this.#request('/v1/charts', createChartResponseSchema, options, {
       method: 'POST',
-      body: JSON.stringify(input),
+      body: JSON.stringify(parsedInput.data),
     });
   }
 

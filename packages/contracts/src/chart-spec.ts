@@ -35,7 +35,7 @@ export const stackedChartSeriesSchema = z.strictObject({
 
 const chartDataSchema = scalarRowsSchema
   .min(1)
-  .max(2_000)
+  .max(1_000)
   .superRefine((rows, context) => {
     if (distinctColumnCount(rows) > MAX_DATASET_COLUMNS) {
       context.addIssue({ code: 'custom', message: 'Chart data cannot exceed 50 columns' });
