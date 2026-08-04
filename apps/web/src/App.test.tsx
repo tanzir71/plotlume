@@ -113,6 +113,10 @@ describe('public routes', () => {
     await user.click(screen.getByRole('tab', { name: 'Python' }));
     expect(example()).toContain('requests.post(');
     expect(example()).not.toContain('plotlume.charts.create');
+    const docsResponse = JSON.parse(
+      screen.getByTestId('docs-response-example').textContent ?? '{}',
+    ) as unknown;
+    expect(createChartResponseSchema.safeParse(docsResponse).success).toBe(true);
   });
 
   it('applies the shared system theme preference to the public product', async () => {

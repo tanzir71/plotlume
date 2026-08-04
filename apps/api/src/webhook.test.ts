@@ -16,7 +16,7 @@ function environment(): Bindings {
     DEEPSEEK_API_KEY: 'test',
     CLERK_JWKS_URL: 'https://clerk.test/jwks',
     CLERK_ISSUER: 'https://clerk.test',
-    CLERK_AUDIENCE: 'plotlume',
+    CLERK_AUTHORIZED_PARTIES: 'https://app.plotlume.test',
     LEMON_SIGNING_SECRET: signingSecret,
     LEMON_VARIANT_1000: 'variant-1000',
     LEMON_VARIANT_4000: 'variant-4000',

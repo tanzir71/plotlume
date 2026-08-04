@@ -99,8 +99,22 @@ test.describe('mobile fixture product', () => {
   }) => {
     await page.goto('/app/playground');
     await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
-    await page.getByRole('button', { name: 'Open navigation' }).click();
-    await expect(page.getByRole('link', { name: 'API keys' })).toBeVisible();
+    const trigger = page.getByRole('button', { name: 'Open navigation' });
+    await trigger.click();
+    const drawer = page.getByRole('dialog', { name: 'Mobile dashboard navigation' });
+    await expect(drawer).toHaveAttribute('aria-modal', 'true');
+    await expect(page.locator('.dashboard-main')).toHaveAttribute('inert', '');
+    await expect(drawer.getByRole('button', { name: 'Close navigation' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(drawer.getByRole('link', { name: 'Billing' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(drawer.getByRole('button', { name: 'Close navigation' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await expect(drawer.getByRole('link', { name: 'API keys' })).toBeVisible();
     await page.getByRole('button', { name: 'Close navigation' }).first().click();
     await expect(page.getByRole('button', { name: 'Generate chart' })).toBeVisible();
     await expectNoHorizontalOverflow(page);

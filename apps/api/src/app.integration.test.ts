@@ -57,7 +57,7 @@ function environment(): Bindings {
     DEEPSEEK_API_KEY: 'test',
     CLERK_JWKS_URL: 'https://clerk.test/jwks',
     CLERK_ISSUER: 'https://clerk.test',
-    CLERK_AUDIENCE: 'plotlume',
+    CLERK_AUTHORIZED_PARTIES: 'https://app.plotlume.test,http://localhost:5173',
     LEMON_SIGNING_SECRET: 'secret',
     LEMON_VARIANT_1000: 'v1',
     LEMON_VARIANT_4000: 'v4',
@@ -726,9 +726,11 @@ describe('API integration', () => {
 
   it('reuses one Clerk verifier for repeated requests with the same JWT configuration', async () => {
     let factoryCalls = 0;
+    const configurations: Array<Record<string, unknown>> = [];
     const app = createApp({
-      sessionVerifierFactory() {
+      sessionVerifierFactory(configuration) {
         factoryCalls += 1;
+        configurations.push(configuration);
         return {
           async verify() {
             return { sub: 'cached-verifier-user' };
@@ -746,6 +748,14 @@ describe('API integration', () => {
       expect(response.status).toBe(200);
     }
     expect(factoryCalls).toBe(1);
+    expect(configurations).toEqual([
+      {
+        jwksUrl: 'https://clerk.test/jwks',
+        issuer: 'https://clerk.test',
+        authorizedParties: 'https://app.plotlume.test,http://localhost:5173',
+      },
+    ]);
+    expect(configurations[0]).not.toHaveProperty('audience');
   });
 
   it('lets downstream internal database failures reach the stable 500 handler', async () => {

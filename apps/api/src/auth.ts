@@ -1,4 +1,4 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
 
 import type { Account, ApiKeyRecord, D1Repository } from './repository';
 
@@ -53,23 +53,67 @@ export interface SessionVerifier {
   verify(token: string): Promise<{ sub: string }>;
 }
 
+function authorizedPartyOrigin(value: string): string | null {
+  try {
+    const url = new URL(value);
+    const localHttp =
+      url.protocol === 'http:' &&
+      (url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]');
+    if (
+      (url.protocol !== 'https:' && !localHttp) ||
+      url.username !== '' ||
+      url.password !== '' ||
+      url.pathname !== '/' ||
+      url.search !== '' ||
+      url.hash !== ''
+    ) {
+      return null;
+    }
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function parseAuthorizedParties(value: string): ReadonlySet<string> {
+  const entries = value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+  const parties = entries.map(authorizedPartyOrigin);
+  if (parties.length === 0 || parties.some((party) => party === null)) return new Set();
+  return new Set(parties as string[]);
+}
+
 export class ClerkJwtVerifier implements SessionVerifier {
-  private readonly jwks: ReturnType<typeof createRemoteJWKSet>;
+  private readonly jwks: JWTVerifyGetKey;
+  private readonly authorizedParties: ReadonlySet<string>;
 
   constructor(
     jwksUrl: string,
     private readonly issuer: string,
-    private readonly audience: string,
+    authorizedParties: string,
+    keyResolver?: JWTVerifyGetKey,
   ) {
-    this.jwks = createRemoteJWKSet(new URL(jwksUrl));
+    this.jwks = keyResolver ?? createRemoteJWKSet(new URL(jwksUrl));
+    this.authorizedParties = parseAuthorizedParties(authorizedParties);
   }
 
   async verify(token: string): Promise<{ sub: string }> {
     const result = await jwtVerify(token, this.jwks, {
       issuer: this.issuer,
-      audience: this.audience,
+      algorithms: ['RS256'],
+      clockTolerance: 5,
     });
+    if (typeof result.payload.exp !== 'number') throw new Error('JWT expiration is required');
     if (!result.payload.sub) throw new Error('JWT subject is required');
+    if (typeof result.payload['azp'] !== 'string') {
+      throw new Error('JWT authorized party is required');
+    }
+    const authorizedParty = authorizedPartyOrigin(result.payload['azp']);
+    if (!authorizedParty || !this.authorizedParties.has(authorizedParty)) {
+      throw new Error('JWT authorized party is not allowed');
+    }
     return { sub: result.payload.sub };
   }
 }

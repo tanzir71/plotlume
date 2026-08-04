@@ -1,5 +1,5 @@
 import { BarChart3, BookOpen, CreditCard, KeyRound, Menu, PlaySquare, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 
 import { useAuthRuntime } from '../auth/AuthRuntime';
@@ -52,7 +52,7 @@ function SidebarContent({
       </div>
       <nav aria-label={mobile ? 'Mobile dashboard navigation' : 'Dashboard navigation'}>
         {navigation.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} onClick={() => onClose(false)}>
+          <NavLink key={to} to={to} onClick={() => onClose(mobile)}>
             <Icon />
             <span>{label}</span>
           </NavLink>
@@ -87,21 +87,55 @@ export function DashboardShell({
   const location = useLocation();
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileDrawerRef = useRef<HTMLElement>(null);
+  const restoreFocusRef = useRef(false);
 
-  const closeMenu = (restoreFocus = false) => {
+  const closeMenu = useCallback((restoreFocus = false) => {
+    restoreFocusRef.current ||= restoreFocus;
     setMenuOpen(false);
-    if (restoreFocus) openButtonRef.current?.focus();
-  };
+  }, []);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen) {
+      if (restoreFocusRef.current) {
+        restoreFocusRef.current = false;
+        openButtonRef.current?.focus();
+      }
+      return;
+    }
     closeButtonRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeMenu(true);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu(true);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const drawer = mobileDrawerRef.current;
+      if (!drawer) return;
+      const focusable = Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (!first || !last) {
+        event.preventDefault();
+        return;
+      }
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !drawer.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen]);
+  }, [closeMenu, menuOpen]);
 
   return (
     <div
@@ -112,26 +146,34 @@ export function DashboardShell({
       data-api-access={config.apiBaseUrl === null ? 'disabled' : 'enabled'}
       data-billing-access={config.billingEnabled ? 'enabled' : 'disabled'}
     >
-      <aside className="dashboard-sidebar desktop-sidebar">
+      <aside
+        className="dashboard-sidebar desktop-sidebar"
+        inert={menuOpen}
+        aria-hidden={menuOpen ? true : undefined}
+      >
         <SidebarContent mobile={false} onClose={closeMenu} />
       </aside>
       {menuOpen ? (
         <>
           <aside
+            ref={mobileDrawerRef}
             id="dashboard-mobile-navigation"
             className="dashboard-sidebar mobile-sidebar"
-            aria-label="Mobile navigation drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile dashboard navigation"
           >
             <SidebarContent mobile closeButtonRef={closeButtonRef} onClose={closeMenu} />
           </aside>
           <button
             className="drawer-scrim"
             aria-label="Close navigation"
+            tabIndex={-1}
             onClick={() => closeMenu(true)}
           />
         </>
       ) : null}
-      <div className="dashboard-main">
+      <div className="dashboard-main" inert={menuOpen} aria-hidden={menuOpen ? true : undefined}>
         <header className="dashboard-topbar">
           <button
             ref={openButtonRef}

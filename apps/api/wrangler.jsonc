@@ -7,6 +7,7 @@
   "vars": {
     "ENVIRONMENT": "local",
     "ALLOWED_ORIGINS": "http://localhost:5173",
+    "CLERK_AUTHORIZED_PARTIES": "http://localhost:5173",
   },
   "d1_databases": [
     {
@@ -22,6 +23,7 @@
       "vars": {
         "ENVIRONMENT": "preview",
         "ALLOWED_ORIGINS": "https://preview.plotlume.com",
+        "CLERK_AUTHORIZED_PARTIES": "https://preview.plotlume.com",
       },
       "d1_databases": [
         {
@@ -37,6 +39,7 @@
       "vars": {
         "ENVIRONMENT": "production",
         "ALLOWED_ORIGINS": "https://plotlume.com,https://www.plotlume.com",
+        "CLERK_AUTHORIZED_PARTIES": "https://plotlume.com,https://www.plotlume.com",
       },
       "d1_databases": [
         {

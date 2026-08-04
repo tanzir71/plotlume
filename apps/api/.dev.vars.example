@@ -8,7 +8,8 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 DEEPSEEK_API_KEY=replace-with-deepseek-key
 CLERK_JWKS_URL=https://replace-with-clerk-domain/.well-known/jwks.json
 CLERK_ISSUER=https://replace-with-clerk-domain
-CLERK_AUDIENCE=plotlume
+# Clerk default session-token `azp` origins. No custom JWT template is required.
+CLERK_AUTHORIZED_PARTIES=http://localhost:5173
 LEMON_SIGNING_SECRET=replace-with-webhook-signing-secret
 
 # Safe product identifiers; values must match the configured Lemon Squeezy variants.

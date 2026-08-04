@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { InsightCard } from '../components/InsightCard';
 import { PublicFooter, PublicShell } from '../components/PublicShell';
 import { Seo } from '../components/Seo';
+import { exampleCreateChartResponseCode } from '../data/apiExamples';
 import { docsInsight, revenueSpec } from '../data/fixtures';
 import type { ThemePreference } from '../theme/ThemeProvider';
 
@@ -185,7 +186,7 @@ export function DocsPage() {
           <pre data-testid="request-example">{examples[language]}</pre>
           <div className="response-errors">
             <h2>Responses and errors</h2>
-            <pre>{`{ "id": "chart_01HZX…", "status": "ready", "embed_url": "https://plotlume.com/e/7xk9p2r4" }`}</pre>
+            <pre data-testid="docs-response-example">{exampleCreateChartResponseCode}</pre>
             <p>
               Validation errors use a stable code and safe message. Authentication and quota errors
               never include secrets.

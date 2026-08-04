@@ -39,7 +39,7 @@ export interface Bindings {
   DEEPSEEK_BASE_URL?: string;
   CLERK_JWKS_URL: string;
   CLERK_ISSUER: string;
-  CLERK_AUDIENCE: string;
+  CLERK_AUTHORIZED_PARTIES: string;
   LEMON_SIGNING_SECRET: string;
   LEMON_VARIANT_1000: string;
   LEMON_VARIANT_4000: string;
@@ -59,7 +59,7 @@ export interface AppDependencies {
   sessionVerifierFactory?: (configuration: {
     jwksUrl: string;
     issuer: string;
-    audience: string;
+    authorizedParties: string;
   }) => SessionVerifier;
   generationClient?: ChatCompletionClient;
   now?: () => number;
@@ -175,14 +175,18 @@ export function createApp(dependencies: AppDependencies = {}) {
     const configuration = {
       jwksUrl: bindings.CLERK_JWKS_URL,
       issuer: bindings.CLERK_ISSUER,
-      audience: bindings.CLERK_AUDIENCE,
+      authorizedParties: bindings.CLERK_AUTHORIZED_PARTIES,
     };
     const key = JSON.stringify(configuration);
     const cached = sessionVerifierCache.get(key);
     if (cached) return cached;
     const verifier = dependencies.sessionVerifierFactory
       ? dependencies.sessionVerifierFactory(configuration)
-      : new ClerkJwtVerifier(configuration.jwksUrl, configuration.issuer, configuration.audience);
+      : new ClerkJwtVerifier(
+          configuration.jwksUrl,
+          configuration.issuer,
+          configuration.authorizedParties,
+        );
     sessionVerifierCache.set(key, verifier);
     return verifier;
   };
