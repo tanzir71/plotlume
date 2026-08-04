@@ -8,10 +8,12 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
       "import": "./dist/index.js"
     },
     "./client": {
       "types": "./dist/client.d.ts",
+      "development": "./src/client.ts",
       "import": "./dist/client.js"
     }
   },

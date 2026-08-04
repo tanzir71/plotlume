@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import * as contracts from './index';
+import { bootstrapStatusSchema } from '@plotlume/contracts/schemas/bootstrap';
 
 describe('@plotlume/contracts', () => {
-  it('is importable before domain contracts are added', () => {
-    expect(contracts).toBeDefined();
+  it('resolves its focused bootstrap schema export', () => {
+    expect(
+      bootstrapStatusSchema.parse({
+        service: 'plotlume-api',
+        status: 'ok',
+      }),
+    ).toEqual({
+      service: 'plotlume-api',
+      status: 'ok',
+    });
   });
 });

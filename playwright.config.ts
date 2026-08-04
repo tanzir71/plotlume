@@ -13,11 +13,14 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: devices['Desktop Chrome'],
+      use: {
+        ...devices['Desktop Chrome'],
+        channel: 'chromium',
+      },
     },
   ],
   webServer: {
-    command: 'pnpm --filter @plotlume/web dev --host 127.0.0.1 --port 4173',
+    command: 'pnpm --filter @plotlume/web dev:preview --host 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env['CI'],
   },

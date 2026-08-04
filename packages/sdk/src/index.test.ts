@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import * as sdk from './index';
+import * as clientEntry from '@plotlume/sdk/client';
 
 describe('@plotlume/sdk', () => {
-  it('is importable before client features are added', () => {
-    expect(sdk).toBeDefined();
+  it('resolves its focused client export', () => {
+    expect(clientEntry).toBeDefined();
   });
 });

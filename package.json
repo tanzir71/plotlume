@@ -13,11 +13,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:list": "playwright test --list",
     "typecheck": "tsc --noEmit -p tsconfig.tools.json && pnpm -r --if-present typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "pnpm format:check",
-    "check": "pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e:list"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
