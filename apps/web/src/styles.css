@@ -1601,10 +1601,15 @@ pre {
   }
   .public-footer {
     grid-template-columns: 1fr auto;
+    row-gap: 18px;
     padding: 24px 18px;
   }
   .public-footer nav {
-    display: none;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    order: 3;
   }
   .insight-card {
     padding: 16px 14px 0;

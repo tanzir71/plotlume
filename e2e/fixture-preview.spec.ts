@@ -169,6 +169,10 @@ test.describe('mobile fixture product', () => {
     await expect(
       page.getByRole('heading', { name: 'Make your data impossible to miss.' }),
     ).toBeVisible();
+    const footer = page.getByRole('contentinfo');
+    for (const link of ['Privacy', 'Terms', 'Status']) {
+      await expect(footer.getByRole('link', { name: link })).toBeVisible();
+    }
     await expectNoHorizontalOverflow(page);
     await page.goto('/docs');
     await expect(page.getByRole('heading', { name: 'Embed anywhere' })).toBeVisible();

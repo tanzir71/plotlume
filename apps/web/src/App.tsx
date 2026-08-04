@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { ApiKeysPage, BillingPage, ChartsPage, UsagePage } from './app/AccountPages';
@@ -20,6 +20,43 @@ const ClerkRuntime = lazy(() => import('./auth/ClerkRuntime'));
 
 export interface AppProps {
   config?: RuntimeConfig;
+}
+
+function RuntimeAuthBoundary({ config, children }: { config: RuntimeConfig; children: ReactNode }) {
+  const [clientReady, setClientReady] = useState(false);
+
+  useEffect(() => setClientReady(true), []);
+
+  if (config.previewMode === 'fixture') {
+    return (
+      <AuthRuntimeProvider
+        value={{
+          status: 'fixture',
+          user: { displayName: 'Amina Rahman', initials: 'AR' },
+        }}
+      >
+        {children}
+      </AuthRuntimeProvider>
+    );
+  }
+
+  // Keep the server and the browser's first provider tree identical. Clerk mounts only
+  // after hydration, so a live publishable key cannot invalidate the prerendered DOM.
+  if (!clientReady) {
+    return <AuthRuntimeProvider value={{ status: 'loading' }}>{children}</AuthRuntimeProvider>;
+  }
+
+  if (!config.clerkPublishableKey) {
+    return <AuthRuntimeProvider value={{ status: 'unconfigured' }}>{children}</AuthRuntimeProvider>;
+  }
+
+  return (
+    <Suspense
+      fallback={<AuthRuntimeProvider value={{ status: 'loading' }}>{children}</AuthRuntimeProvider>}
+    >
+      <ClerkRuntime publishableKey={config.clerkPublishableKey}>{children}</ClerkRuntime>
+    </Suspense>
+  );
 }
 
 export function AppRoutes({ config }: { config: RuntimeConfig }) {
@@ -99,22 +136,7 @@ export function AppContent({ config = runtimeConfig }: AppProps = {}) {
         </div>
       ) : null}
       <ThemeProvider>
-        {config.clerkPublishableKey ? (
-          <Suspense fallback={<div className="page-loading">Loading account…</div>}>
-            <ClerkRuntime publishableKey={config.clerkPublishableKey}>{content}</ClerkRuntime>
-          </Suspense>
-        ) : config.previewMode === 'fixture' ? (
-          <AuthRuntimeProvider
-            value={{
-              status: 'fixture',
-              user: { displayName: 'Amina Rahman', initials: 'AR' },
-            }}
-          >
-            {content}
-          </AuthRuntimeProvider>
-        ) : (
-          <AuthRuntimeProvider value={{ status: 'unconfigured' }}>{content}</AuthRuntimeProvider>
-        )}
+        <RuntimeAuthBoundary config={config}>{content}</RuntimeAuthBoundary>
       </ThemeProvider>
     </div>
   );

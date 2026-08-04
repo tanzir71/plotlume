@@ -13,7 +13,7 @@ pnpm --dir apps/api exec wrangler secret put DEEPSEEK_API_KEY --env production
 pnpm --dir apps/api exec wrangler secret put LEMON_SIGNING_SECRET --env production
 ```
 
-`apps/web/pages-environments.json` is the reviewed Pages build matrix. Copy its seven `buildVariables` into the matching Pages project and replace placeholders there; do not load one environment's values into another. These values are build-time inputs, so rebuild after any change. A Clerk publishable key and checkout URL are public by design. Provider keys, Clerk private keys, webhook signing values, and all other secrets are never `VITE_*` values.
+`apps/web/pages-environments.json` is the reviewed Pages build matrix. Replace its checkout and Clerk placeholders when configuring an environment, then export the exact same seven `VITE_*` values in the trusted operator shell that runs the release command. Cloudflare Pages project variables are not injected into a Direct Upload because Direct Upload receives an already-built artifact. `pnpm deploy:web:preview` and `pnpm deploy:web:production` therefore reject missing, placeholder, mixed-environment, non-HTTPS, or matrix-mismatched values, build a fresh artifact with the validated variables, verify that the public configuration is present in that artifact, and only then invoke Wrangler. A Clerk publishable key and checkout URL are public by design. Provider keys, Clerk private keys, webhook signing values, and all other secrets are never `VITE_*` values.
 
 | Environment | Pages project             | Branch    | API origin                         | Billing  |
 | ----------- | ------------------------- | --------- | ---------------------------------- | -------- |
@@ -23,13 +23,12 @@ pnpm --dir apps/api exec wrangler secret put LEMON_SIGNING_SECRET --env producti
 
 ## Local validation
 
-Apply the local D1 migration, add Worker secrets to an uncommitted `apps/api/.dev.vars`, and run `pnpm dev`. For a Pages-runtime smoke test, run a release build and serve `apps/web/dist` with Wrangler against the local project; keep the exact local matrix values in the shell that invokes the build. Never copy `.dev.vars` into the web project or a Pages variable.
+Apply the local D1 migration, add Worker secrets to an uncommitted `apps/api/.dev.vars`, and run `pnpm dev`. For a Pages-runtime smoke test, export the intended preview or production matrix values in the current shell, run `pnpm build:web:preview` or `pnpm build:web:production`, and serve `apps/web/dist` with Wrangler against the matching project. Never copy `.dev.vars` into the web project or a Pages variable.
 
 ## Preview release
 
 ```sh
 pnpm check
-pnpm build
 pnpm d1:migrate:preview
 pnpm deploy:api:preview
 pnpm deploy:web:preview
@@ -43,7 +42,6 @@ Back up D1, review migrations for backward compatibility, and confirm preview sm
 
 ```sh
 pnpm check
-pnpm build
 pnpm d1:migrate:production
 pnpm deploy:api:production
 pnpm deploy:web:production

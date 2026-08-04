@@ -99,6 +99,25 @@ describe('Cloudflare environment configuration', () => {
     }
   });
 
+  it('builds and validates live Vite configuration before every Pages Direct Upload', () => {
+    const manifest = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+    const runbook = read('docs/deployment-cloudflare.md');
+    const releaseBuilder = read('scripts/build-pages-release.ts');
+
+    expect(manifest.scripts['deploy:web:preview']).toContain(
+      'build-pages-release.ts preview --deploy',
+    );
+    expect(manifest.scripts['deploy:web:production']).toContain(
+      'build-pages-release.ts production --deploy',
+    );
+    expect(runbook).toContain(
+      'Cloudflare Pages project variables are not injected into a Direct Upload',
+    );
+    expect(runbook).toContain('build a fresh artifact with the validated variables');
+    expect(releaseBuilder).toContain('assertLivePagesOutput');
+    expect(releaseBuilder).toContain('still contains a placeholder value');
+  });
+
   it('does not advertise or bind unused R2 storage', () => {
     const releaseFiles = [
       'README.md',
