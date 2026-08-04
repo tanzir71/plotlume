@@ -56,6 +56,36 @@ describe('D1Repository', () => {
     expect(stored?.reservedCredits).toBe(40);
   });
 
+  it('releases one reservation once without consuming another active hold under retries', async () => {
+    const repository = new D1Repository(env.DB);
+    const account = await repository.bootstrapAccount('release-retry-user');
+    await repository.reserveCredits(account.id, 'release-once', 10);
+    await repository.reserveCredits(account.id, 'other-hold', 10);
+    const usage = {
+      mode: 'flash' as const,
+      inputTokens: 0,
+      outputTokens: 0,
+      weightedTokens: 0,
+      durationMs: 1,
+    };
+
+    await Promise.all([
+      repository.releaseGeneration(account.id, 'release-once', usage, 'GENERATION_FAILED'),
+      repository.releaseGeneration(account.id, 'release-once', usage, 'GENERATION_FAILED'),
+    ]);
+
+    expect(await repository.getAccount(account.id)).toMatchObject({ reservedCredits: 10 });
+    const reservations = await env.DB.prepare(
+      'SELECT request_id, status FROM credit_reservations WHERE account_id = ? ORDER BY request_id',
+    )
+      .bind(account.id)
+      .all();
+    expect(reservations.results).toEqual([
+      { request_id: 'other-hold', status: 'reserved' },
+      { request_id: 'release-once', status: 'released' },
+    ]);
+  });
+
   it('settles a reservation and persists only rendered chart artifacts', async () => {
     const repository = new D1Repository(env.DB);
     const account = await repository.bootstrapAccount('settle-user');
@@ -216,6 +246,7 @@ describe('D1Repository', () => {
       clerkUserId: 'paid-limit-user',
       variantId: 'paid-variant',
       credits: 1_000,
+      totalAmount: 1_000,
     });
 
     for (let count = 1; count <= 30; count += 1) {

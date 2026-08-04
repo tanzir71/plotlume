@@ -312,9 +312,13 @@ export class D1Repository {
         .prepare(
           `UPDATE accounts
            SET reserved_credits = reserved_credits - ?, updated_at = ?
-           WHERE id = ? AND reserved_credits >= ?`,
+           WHERE id = ? AND reserved_credits >= ?
+             AND EXISTS (
+               SELECT 1 FROM credit_reservations
+               WHERE id = ? AND account_id = ? AND status = 'reserved'
+             )`,
         )
-        .bind(reservation.amount, now, accountId, reservation.amount),
+        .bind(reservation.amount, now, accountId, reservation.amount, reservation.id, accountId),
       this.db
         .prepare(
           `UPDATE credit_reservations SET status = 'released', settled_at = ?
@@ -535,6 +539,7 @@ export class D1Repository {
     clerkUserId: string;
     variantId: string;
     credits: number;
+    totalAmount: number;
   }): Promise<OrderMutationResult> {
     const existingEvent = await this.db
       .prepare('SELECT 1 AS found FROM webhook_events WHERE external_event_id = ?')
@@ -556,8 +561,9 @@ export class D1Repository {
         this.db
           .prepare(
             `INSERT INTO orders
-               (id, external_order_id, account_id, variant_id, credits, status, created_at)
-             VALUES (?, ?, ?, ?, ?, 'paid', ?)`,
+               (id, external_order_id, account_id, variant_id, credits, total_amount,
+                refunded_amount, refunded_credits, status, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, 0, 0, 'paid', ?)`,
           )
           .bind(
             this.randomId(),
@@ -565,6 +571,7 @@ export class D1Repository {
             account.id,
             input.variantId,
             input.credits,
+            input.totalAmount,
             now,
           ),
         this.db
@@ -602,6 +609,7 @@ export class D1Repository {
     payloadHash: string;
     externalOrderId: string;
     clerkUserId: string;
+    cumulativeRefundedAmount: number;
   }): Promise<OrderMutationResult> {
     const account = await this.getAccountByClerkUserId(input.clerkUserId);
     if (!account) throw new Error('Webhook account not found');
@@ -610,66 +618,131 @@ export class D1Repository {
       .bind(input.eventId)
       .first<{ found: number }>();
     if (existingEvent) return { duplicate: true, balance: account.credits };
-    const order = await this.db
-      .prepare(
-        `SELECT id, account_id, credits, status FROM orders
-         WHERE external_order_id = ? AND account_id = ?`,
-      )
-      .bind(input.externalOrderId, account.id)
-      .first<{ id: string; account_id: string; credits: number; status: 'paid' | 'reversed' }>();
-    if (!order) throw new Error('Webhook order not found');
-    const now = this.now();
-    if (order.status === 'reversed') {
-      await this.db
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const order = await this.db
         .prepare(
-          `INSERT INTO webhook_events
-             (id, external_event_id, event_name, payload_hash, status, created_at)
-           VALUES (?, ?, ?, ?, 'duplicate_reversal', ?)`,
+          `SELECT id, credits, total_amount, refunded_amount, refunded_credits, status
+           FROM orders WHERE external_order_id = ? AND account_id = ?`,
         )
-        .bind(this.randomId(), input.eventId, input.eventName, input.payloadHash, now)
-        .run();
-      return { duplicate: true, balance: account.credits };
-    }
-    try {
-      await this.db.batch([
+        .bind(input.externalOrderId, account.id)
+        .first<{
+          id: string;
+          credits: number;
+          total_amount: number;
+          refunded_amount: number;
+          refunded_credits: number;
+          status: 'paid' | 'reversed';
+        }>();
+      if (!order) throw new Error('Webhook order not found');
+      const refundedAmount = Math.min(input.cumulativeRefundedAmount, order.total_amount);
+      const targetCredits =
+        refundedAmount >= order.total_amount
+          ? order.credits
+          : Number((BigInt(refundedAmount) * BigInt(order.credits)) / BigInt(order.total_amount));
+      const now = this.now();
+      if (refundedAmount <= order.refunded_amount && targetCredits <= order.refunded_credits) {
+        await this.db
+          .prepare(
+            `INSERT OR IGNORE INTO webhook_events
+               (id, external_event_id, event_name, payload_hash, status, created_at)
+             VALUES (?, ?, ?, ?, 'duplicate_refund', ?)`,
+          )
+          .bind(this.randomId(), input.eventId, input.eventName, input.payloadHash, now)
+          .run();
+        const current = await this.getAccount(account.id);
+        if (!current) throw new Error('Webhook account disappeared');
+        return { duplicate: true, balance: current.credits };
+      }
+      const delta = targetCredits - order.refunded_credits;
+      const nextStatus = targetCredits === order.credits ? 'reversed' : 'paid';
+      const statements: D1PreparedStatement[] = [
+        this.db
+          .prepare(
+            `UPDATE accounts SET credits = credits - ?, updated_at = ?
+             WHERE id = ? AND EXISTS (
+               SELECT 1 FROM orders
+               WHERE id = ? AND refunded_amount = ? AND refunded_credits = ?
+             )`,
+          )
+          .bind(delta, now, account.id, order.id, order.refunded_amount, order.refunded_credits),
+        this.db
+          .prepare(
+            `UPDATE orders
+             SET refunded_amount = ?, refunded_credits = ?, status = ?,
+                 reversed_at = CASE WHEN ? = 'reversed' THEN ? ELSE NULL END
+             WHERE id = ? AND refunded_amount = ? AND refunded_credits = ?`,
+          )
+          .bind(
+            refundedAmount,
+            targetCredits,
+            nextStatus,
+            nextStatus,
+            now,
+            order.id,
+            order.refunded_amount,
+            order.refunded_credits,
+          ),
+      ];
+      if (delta > 0) {
+        statements.push(
+          this.db
+            .prepare(
+              `INSERT INTO credit_ledger
+                 (id, account_id, delta, reason, reference, balance_after, created_at)
+               SELECT ?, id, ?, 'reversal', ?, credits, ? FROM accounts
+               WHERE id = ? AND EXISTS (
+                 SELECT 1 FROM orders WHERE id = ? AND refunded_credits = ?
+               )`,
+            )
+            .bind(
+              this.randomId(),
+              -delta,
+              `order:${input.externalOrderId}:refund:${refundedAmount}`,
+              now,
+              account.id,
+              order.id,
+              targetCredits,
+            ),
+        );
+      }
+      statements.push(
         this.db
           .prepare(
             `INSERT INTO webhook_events
                (id, external_event_id, event_name, payload_hash, status, created_at)
-             VALUES (?, ?, ?, ?, 'processed', ?)`,
-          )
-          .bind(this.randomId(), input.eventId, input.eventName, input.payloadHash, now),
-        this.db
-          .prepare('UPDATE accounts SET credits = credits - ?, updated_at = ? WHERE id = ?')
-          .bind(order.credits, now, account.id),
-        this.db
-          .prepare(
-            "UPDATE orders SET status = 'reversed', reversed_at = ? WHERE id = ? AND status = 'paid'",
-          )
-          .bind(now, order.id),
-        this.db
-          .prepare(
-            `INSERT INTO credit_ledger
-               (id, account_id, delta, reason, reference, balance_after, created_at)
-             SELECT ?, id, ?, 'reversal', ?, credits, ? FROM accounts WHERE id = ?`,
+             SELECT ?, ?, ?, ?, 'processed', ? FROM orders
+             WHERE id = ? AND refunded_amount = ? AND refunded_credits = ?`,
           )
           .bind(
             this.randomId(),
-            -order.credits,
-            `order:${input.externalOrderId}:reversal`,
+            input.eventId,
+            input.eventName,
+            input.payloadHash,
             now,
-            account.id,
+            order.id,
+            refundedAmount,
+            targetCredits,
           ),
-      ]);
-    } catch (error) {
-      const duplicate = await this.db
+      );
+      try {
+        await this.db.batch(statements);
+      } catch (error) {
+        const duplicate = await this.db
+          .prepare('SELECT 1 AS found FROM webhook_events WHERE external_event_id = ?')
+          .bind(input.eventId)
+          .first<{ found: number }>();
+        if (!duplicate) throw error;
+      }
+      const processed = await this.db
         .prepare('SELECT 1 AS found FROM webhook_events WHERE external_event_id = ?')
         .bind(input.eventId)
         .first<{ found: number }>();
-      if (!duplicate) throw error;
+      if (processed) {
+        const updated = await this.getAccount(account.id);
+        if (!updated) throw new Error('Webhook account disappeared');
+        return { duplicate: false, balance: updated.credits };
+      }
     }
-    const updated = await this.getAccount(account.id);
-    if (!updated) throw new Error('Webhook account disappeared');
-    return { duplicate: false, balance: updated.credits };
+    throw new Error('Concurrent refund update did not settle');
   }
 }

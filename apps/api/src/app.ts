@@ -14,6 +14,7 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { z } from 'zod';
 
 import { ApiKeyService, ClerkJwtVerifier, type SessionVerifier } from './auth';
+import { BodyTooLargeError, readLimitedBody } from './body';
 import {
   DeepSeekClient,
   GenerationError,
@@ -121,7 +122,15 @@ export function createApp(dependencies: AppDependencies = {}) {
   );
 
   app.post('/webhooks/lemon-squeezy', async (context) => {
-    const rawBody = await context.req.text();
+    let rawBody: string;
+    try {
+      rawBody = await readLimitedBody(context.req.raw, MAX_REQUEST_BYTES);
+    } catch (error) {
+      if (error instanceof BodyTooLargeError) {
+        return errorResponse(context, 400, 'INVALID_REQUEST', error.message);
+      }
+      throw error;
+    }
     const signature = context.req.header('X-Signature') ?? '';
     if (!(await verifyLemonSignature(rawBody, signature, context.env.LEMON_SIGNING_SECRET))) {
       return errorResponse(context, 401, 'INVALID_REQUEST', 'Invalid webhook signature');
@@ -148,20 +157,21 @@ export function createApp(dependencies: AppDependencies = {}) {
   const requireSession = async (context: AppContext, next: Next) => {
     const token = bearerToken(context);
     if (!token) return errorResponse(context, 401, 'INVALID_REQUEST', 'Authentication required');
+    const verifier =
+      dependencies.sessionVerifier ??
+      new ClerkJwtVerifier(
+        context.env.CLERK_JWKS_URL,
+        context.env.CLERK_ISSUER,
+        context.env.CLERK_AUDIENCE,
+      );
+    let verified: { sub: string };
     try {
-      const verifier =
-        dependencies.sessionVerifier ??
-        new ClerkJwtVerifier(
-          context.env.CLERK_JWKS_URL,
-          context.env.CLERK_ISSUER,
-          context.env.CLERK_AUDIENCE,
-        );
-      const verified = await verifier.verify(token);
-      context.set('clerkSub', verified.sub);
-      await next();
+      verified = await verifier.verify(token);
     } catch {
       return errorResponse(context, 401, 'INVALID_REQUEST', 'Authentication failed');
     }
+    context.set('clerkSub', verified.sub);
+    await next();
   };
 
   const requireApiKey = async (context: AppContext, next: Next) => {
@@ -194,12 +204,14 @@ export function createApp(dependencies: AppDependencies = {}) {
   });
 
   app.post('/internal/api-keys', async (context) => {
-    const account = await internalAccount(context);
-    if (!account) return errorResponse(context, 404, 'NOT_FOUND', 'Account not found');
     let body: unknown;
     try {
-      body = await context.req.json();
-    } catch {
+      const rawBody = await readLimitedBody(context.req.raw, MAX_REQUEST_BYTES);
+      body = JSON.parse(rawBody) as unknown;
+    } catch (error) {
+      if (error instanceof BodyTooLargeError) {
+        return errorResponse(context, 400, 'INVALID_REQUEST', error.message);
+      }
       return errorResponse(context, 400, 'INVALID_REQUEST', 'Invalid JSON body');
     }
     const parsed = z.strictObject({ label: z.string().trim().min(1).max(80) }).safeParse(body);
@@ -215,6 +227,8 @@ export function createApp(dependencies: AppDependencies = {}) {
         })),
       );
     }
+    const account = await internalAccount(context);
+    if (!account) return errorResponse(context, 404, 'NOT_FOUND', 'Account not found');
     const created = await new ApiKeyService(new D1Repository(context.env.DB, clock)).create(
       account.id,
       parsed.data.label,
@@ -239,13 +253,14 @@ export function createApp(dependencies: AppDependencies = {}) {
   app.use('/v1/usage', requireApiKey);
 
   app.post('/v1/charts', async (context) => {
-    const declaredLength = Number(context.req.header('Content-Length'));
-    if (Number.isFinite(declaredLength) && declaredLength > MAX_REQUEST_BYTES) {
-      return errorResponse(context, 400, 'INVALID_REQUEST', 'Request body exceeds 256 KiB');
-    }
-    const rawBody = await context.req.text();
-    if (new TextEncoder().encode(rawBody).byteLength > MAX_REQUEST_BYTES) {
-      return errorResponse(context, 400, 'INVALID_REQUEST', 'Request body exceeds 256 KiB');
+    let rawBody: string;
+    try {
+      rawBody = await readLimitedBody(context.req.raw, MAX_REQUEST_BYTES);
+    } catch (error) {
+      if (error instanceof BodyTooLargeError) {
+        return errorResponse(context, 400, 'INVALID_REQUEST', error.message);
+      }
+      throw error;
     }
     let body: unknown;
     try {
@@ -408,6 +423,8 @@ export function createApp(dependencies: AppDependencies = {}) {
     if (!chart) return errorResponse(context, 404, 'NOT_FOUND', 'Chart not found');
     return context.redirect(`${context.env.APP_URL.replace(/\/$/, '')}/e/${embedId}`, 302);
   });
+
+  app.notFound((context) => errorResponse(context, 404, 'NOT_FOUND', 'Route not found'));
 
   app.onError((error, context) => {
     return errorResponse(context, 500, 'INTERNAL_ERROR', 'Internal server error');

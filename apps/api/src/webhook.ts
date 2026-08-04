@@ -16,6 +16,8 @@ const payloadSchema = z.strictObject({
       id: z.union([z.string(), z.number()]).transform(String),
       attributes: z
         .object({
+          total: z.number().int().positive().optional(),
+          refunded_amount: z.number().int().nonnegative().optional(),
           first_order_item: z
             .object({ variant_id: z.union([z.string(), z.number()]).transform(String) })
             .passthrough()
@@ -66,11 +68,11 @@ export async function processLemonWebhook(
   const payload = payloadSchema.parse(JSON.parse(rawBody) as unknown);
   const eventName = payload.meta.event_name;
   const externalOrderId = payload.data.id;
-  const eventId = `${eventName}:${externalOrderId}`;
   const payloadHash = await sha256Hex(rawBody);
   const clerkUserId = payload.meta.custom_data.clerk_user_id;
   if (eventName === 'order_created') {
     const variantId = payload.data.attributes.first_order_item?.variant_id;
+    const totalAmount = payload.data.attributes.total;
     const credits =
       variantId === bindings.LEMON_VARIANT_1000
         ? 1_000
@@ -79,23 +81,29 @@ export async function processLemonWebhook(
           : variantId === bindings.LEMON_VARIANT_12000
             ? 12_000
             : null;
-    if (credits === null || !variantId) throw new Error('Unknown Lemon Squeezy variant');
+    if (credits === null || !variantId || totalAmount === undefined) {
+      throw new Error('Invalid Lemon Squeezy order');
+    }
     return repository.creditPack({
-      eventId,
+      eventId: `${eventName}:${externalOrderId}`,
       payloadHash,
       externalOrderId,
       clerkUserId,
       variantId,
       credits,
+      totalAmount,
     });
   }
   if (['order_refunded', 'order_chargeback', 'order_reversed'].includes(eventName)) {
+    const refundedAmount = payload.data.attributes.refunded_amount;
+    if (refundedAmount === undefined) throw new Error('Refund amount is required');
     return repository.reversePack({
-      eventId,
+      eventId: `${eventName}:${externalOrderId}:${refundedAmount}`,
       eventName,
       payloadHash,
       externalOrderId,
       clerkUserId,
+      cumulativeRefundedAmount: refundedAmount,
     });
   }
   throw new Error('Unsupported Lemon Squeezy event');

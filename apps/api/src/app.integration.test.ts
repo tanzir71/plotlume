@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { MAX_DATASET_BYTES } from '@plotlume/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { createApp, type Bindings } from './app';
@@ -218,6 +219,62 @@ describe('API integration', () => {
     });
   });
 
+  it('bounds internal API-key bodies before parsing or inserting a key', async () => {
+    const { app } = testApp();
+    await app.request(
+      '/internal/bootstrap',
+      { method: 'POST', headers: { Authorization: 'Bearer session:bounded-internal' } },
+      environment(),
+    );
+    const before = await env.DB.prepare('SELECT COUNT(*) AS count FROM api_keys').first<{
+      count: number;
+    }>();
+
+    const response = await app.request(
+      '/internal/api-keys',
+      {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer session:bounded-internal',
+          'Content-Type': 'application/json',
+        },
+        body: `{"label":"${'x'.repeat(MAX_DATASET_BYTES)}"}`,
+      },
+      environment(),
+    );
+
+    expect(response.status).toBe(400);
+    expect((await response.json()) as object).toMatchObject({
+      error: { message: 'Request body exceeds 256 KiB' },
+    });
+    expect(await env.DB.prepare('SELECT COUNT(*) AS count FROM api_keys').first()).toEqual(before);
+  });
+
+  it('rejects an oversized internal body before touching D1', async () => {
+    const { app } = testApp();
+    const response = await app.request(
+      '/internal/api-keys',
+      {
+        method: 'POST',
+        headers: { Authorization: 'Bearer session:no-db', 'Content-Type': 'application/json' },
+        body: 'x'.repeat(MAX_DATASET_BYTES + 1),
+      },
+      {
+        ...environment(),
+        DB: {
+          prepare() {
+            throw new Error('D1 must not be touched');
+          },
+        } as unknown as D1Database,
+      },
+    );
+
+    expect(response.status).toBe(400);
+    expect((await response.json()) as object).toMatchObject({
+      error: { message: 'Request body exceeds 256 KiB' },
+    });
+  });
+
   it('releases reservations and records only sanitized usage when the model times out', async () => {
     const app = createApp({
       sessionVerifier: {
@@ -353,5 +410,52 @@ describe('API integration', () => {
     expect(limited.status).toBe(429);
     expect(limited.headers.get('retry-after')).toBe('57');
     expect(modelCalls).toBe(10);
+  });
+
+  it('returns 401 only when Clerk verification fails', async () => {
+    const { app } = testApp();
+    const response = await app.request(
+      '/internal/bootstrap',
+      { method: 'POST', headers: { Authorization: 'Bearer invalid-session' } },
+      environment(),
+    );
+
+    expect(response.status).toBe(401);
+    expect((await response.json()) as object).toMatchObject({
+      error: { code: 'INVALID_REQUEST', message: 'Authentication failed' },
+    });
+  });
+
+  it('lets downstream internal database failures reach the stable 500 handler', async () => {
+    const { app } = testApp();
+    const brokenEnvironment = {
+      ...environment(),
+      DB: {
+        prepare() {
+          throw new Error('private database detail');
+        },
+      } as unknown as D1Database,
+    };
+    const response = await app.request(
+      '/internal/bootstrap',
+      { method: 'POST', headers: { Authorization: 'Bearer session:database-failure' } },
+      brokenEnvironment,
+    );
+
+    expect(response.status).toBe(500);
+    const body = (await response.json()) as { error: { requestId: string; message: string } };
+    expect(body.error).toMatchObject({ message: 'Internal server error' });
+    expect(body.error.requestId).toBe(response.headers.get('x-request-id'));
+    expect(JSON.stringify(body)).not.toContain('private database detail');
+  });
+
+  it('returns a stable JSON 404 envelope for unknown routes', async () => {
+    const { app } = testApp();
+    const response = await app.request('/does-not-exist', undefined, environment());
+
+    expect(response.status).toBe(404);
+    const body = (await response.json()) as { error: { requestId: string } };
+    expect(body).toMatchObject({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+    expect(body.error.requestId).toBe(response.headers.get('x-request-id'));
   });
 });

@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { MAX_DATASET_BYTES } from '@plotlume/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { createApp, type Bindings } from './app';
@@ -34,7 +35,11 @@ async function signature(body: string): Promise<string> {
   return Array.from(new Uint8Array(signed), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function eventBody(eventName: 'order_created' | 'order_refunded', orderId: string): string {
+function eventBody(
+  eventName: 'order_created' | 'order_refunded',
+  orderId: string,
+  refundedAmount = 0,
+): string {
   return JSON.stringify({
     meta: {
       event_name: eventName,
@@ -42,7 +47,11 @@ function eventBody(eventName: 'order_created' | 'order_refunded', orderId: strin
     },
     data: {
       id: orderId,
-      attributes: { first_order_item: { variant_id: 'variant-1000' } },
+      attributes: {
+        total: 1_000,
+        refunded_amount: refundedAmount,
+        first_order_item: { variant_id: 'variant-1000' },
+      },
     },
   });
 }
@@ -78,6 +87,20 @@ describe('Lemon Squeezy webhook', () => {
     expect(events?.count).toBe(0);
   });
 
+  it('rejects an oversized body before signature verification or database work', async () => {
+    const app = createApp();
+    const response = await app.request(
+      '/webhooks/lemon-squeezy',
+      { method: 'POST', body: 'x'.repeat(MAX_DATASET_BYTES + 1) },
+      environment(),
+    );
+
+    expect(response.status).toBe(400);
+    expect(await env.DB.prepare('SELECT COUNT(*) AS count FROM webhook_events').first()).toEqual({
+      count: 0,
+    });
+  });
+
   it('credits a paid pack exactly once and stores no full payload', async () => {
     const repository = new D1Repository(env.DB);
     const account = await repository.bootstrapAccount('lemon-user');
@@ -98,22 +121,35 @@ describe('Lemon Squeezy webhook', () => {
     expect(columns.results.map((column) => column.name)).not.toContain('payload');
   });
 
-  it('reverses once, allows a negative balance, and blocks generation reservations', async () => {
+  it('applies only cumulative partial-refund deltas, then completes a full refund', async () => {
     const repository = new D1Repository(env.DB);
     const account = await repository.bootstrapAccount('lemon-user');
     const app = createApp();
     await deliver(app, eventBody('order_created', 'order-2'));
-    await env.DB.prepare('UPDATE accounts SET credits = 10 WHERE id = ?').bind(account.id).run();
+    await env.DB.prepare('UPDATE accounts SET credits = 100 WHERE id = ?').bind(account.id).run();
 
-    const refund = eventBody('order_refunded', 'order-2');
-    expect((await deliver(app, refund)).status).toBe(200);
-    expect((await deliver(app, refund)).status).toBe(200);
+    expect((await deliver(app, eventBody('order_refunded', 'order-2', 250))).status).toBe(200);
+    const sixtyPercent = eventBody('order_refunded', 'order-2', 600);
+    expect((await deliver(app, sixtyPercent)).status).toBe(200);
+    expect((await deliver(app, sixtyPercent)).status).toBe(200);
+    expect((await deliver(app, eventBody('order_refunded', 'order-2', 1_000))).status).toBe(200);
 
-    expect(await repository.getAccount(account.id)).toMatchObject({ credits: -990 });
+    expect(await repository.getAccount(account.id)).toMatchObject({ credits: -900 });
     expect(await repository.reserveCredits(account.id, 'negative-request', 1)).toBeNull();
     const reversals = await env.DB.prepare(
-      "SELECT COUNT(*) AS count FROM credit_ledger WHERE reason = 'reversal'",
-    ).first<{ count: number }>();
-    expect(reversals?.count).toBe(1);
+      "SELECT delta, reference FROM credit_ledger WHERE reason = 'reversal' ORDER BY created_at, reference",
+    ).all<{ delta: number; reference: string }>();
+    expect(reversals.results.map((entry) => entry.delta)).toEqual([-250, -350, -400]);
+    const order = await env.DB.prepare(
+      'SELECT total_amount, refunded_amount, refunded_credits, status FROM orders WHERE external_order_id = ?',
+    )
+      .bind('order-2')
+      .first();
+    expect(order).toEqual({
+      total_amount: 1_000,
+      refunded_amount: 1_000,
+      refunded_credits: 1_000,
+      status: 'reversed',
+    });
   });
 });

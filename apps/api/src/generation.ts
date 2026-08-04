@@ -1,4 +1,5 @@
 import {
+  CREDIT_RESERVATION_POLICY,
   axisOptionsSchema,
   chartSpecV1Schema,
   chartTypeSchema,
@@ -47,6 +48,7 @@ export interface ChatCompletionRequest {
   thinking: { type: 'enabled' | 'disabled' };
   reasoningEffort?: 'high';
   timeoutMs: 45_000 | 120_000;
+  maxTokens: number;
 }
 
 export interface ChatCompletionResult {
@@ -69,7 +71,12 @@ export class GenerationError extends Error {
   }
 }
 
-function modelRequest(mode: Mode, content: string, system: string): ChatCompletionRequest {
+function modelRequest(
+  mode: Mode,
+  content: string,
+  system: string,
+  maxTokens: number,
+): ChatCompletionRequest {
   return {
     model: mode === 'flash' ? 'deepseek-v4-flash' : 'deepseek-v4-pro',
     messages: [
@@ -80,6 +87,7 @@ function modelRequest(mode: Mode, content: string, system: string): ChatCompleti
     thinking: { type: mode === 'flash' ? 'disabled' : 'enabled' },
     ...(mode === 'pro' ? { reasoningEffort: 'high' as const } : {}),
     timeoutMs: mode === 'flash' ? 45_000 : 120_000,
+    maxTokens,
   };
 }
 
@@ -134,6 +142,7 @@ export async function generateChart(
       input.mode,
       `Repair this invalid response into strict JSON. Return JSON only.\nSchema: ${schemaDescription}\nInvalid response: ${result.content.slice(0, 16_384)}`,
       'You repair one JSON response. Never add code, functions, or unknown fields.',
+      CREDIT_RESERVATION_POLICY.calls[2]!.outputTokens,
     );
     let repaired: ChatCompletionResult;
     try {
@@ -166,6 +175,7 @@ export async function generateChart(
       input.mode,
       planPrompt,
       'You are a declarative chart planner. JSON is mandatory and must match the supplied allowlist.',
+      CREDIT_RESERVATION_POLICY.calls[0]!.outputTokens,
     ),
     generationPlanSchema,
     '{transform: TransformPlan, chart: declarative ChartSpec fields without data}',
@@ -194,6 +204,7 @@ export async function generateChart(
       input.mode,
       cardPrompt,
       'You write a concise grounded chart card. Return JSON only and no unknown fields.',
+      CREDIT_RESERVATION_POLICY.calls[1]!.outputTokens,
     ),
     generatedCardSchema,
     '{title: string, summary: string, findings: string[1..5]}',
@@ -224,6 +235,7 @@ export class DeepSeekClient implements ChatCompletionClient {
           response_format: request.responseFormat,
           thinking: request.thinking,
           ...(request.reasoningEffort ? { reasoning_effort: request.reasoningEffort } : {}),
+          max_tokens: request.maxTokens,
         }),
         signal: controller.signal,
       });

@@ -79,6 +79,9 @@ CREATE TABLE orders (
   account_id TEXT NOT NULL REFERENCES accounts(id),
   variant_id TEXT NOT NULL,
   credits INTEGER NOT NULL CHECK (credits > 0),
+  total_amount INTEGER NOT NULL CHECK (total_amount > 0),
+  refunded_amount INTEGER NOT NULL DEFAULT 0 CHECK (refunded_amount >= 0 AND refunded_amount <= total_amount),
+  refunded_credits INTEGER NOT NULL DEFAULT 0 CHECK (refunded_credits >= 0 AND refunded_credits <= credits),
   status TEXT NOT NULL CHECK (status IN ('paid', 'reversed')),
   created_at INTEGER NOT NULL,
   reversed_at INTEGER

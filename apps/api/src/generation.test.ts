@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { GenerationError, generateChart, type ChatCompletionRequest } from './generation';
+import { CREDIT_RESERVATION_POLICY } from '@plotlume/contracts';
+
+import {
+  DeepSeekClient,
+  GenerationError,
+  generateChart,
+  type ChatCompletionRequest,
+} from './generation';
 
 const validPlan = JSON.stringify({
   transform: {},
@@ -66,9 +73,11 @@ describe('generation pipeline', () => {
     expect(client.calls[0]).toMatchObject({
       model: 'deepseek-v4-flash',
       timeoutMs: 45_000,
+      maxTokens: CREDIT_RESERVATION_POLICY.calls[0].outputTokens,
       thinking: { type: 'disabled' },
       responseFormat: { type: 'json_object' },
     });
+    expect(client.calls[1]?.maxTokens).toBe(CREDIT_RESERVATION_POLICY.calls[1].outputTokens);
     expect(client.calls[0]?.messages[0]?.content).toContain('JSON');
   });
 
@@ -112,6 +121,7 @@ describe('generation pipeline', () => {
     ]);
     expect(client.calls).toHaveLength(3);
     expect(client.calls[1]?.messages[0]?.content).toContain('repair');
+    expect(client.calls[1]?.maxTokens).toBe(CREDIT_RESERVATION_POLICY.calls[2].outputTokens);
   });
 
   it('repairs one invalid card and bills usage from all three successful calls', async () => {
@@ -134,6 +144,7 @@ describe('generation pipeline', () => {
       { inputTokens: 5, outputTokens: 6 },
     ]);
     expect(client.calls).toHaveLength(3);
+    expect(client.calls[2]?.maxTokens).toBe(CREDIT_RESERVATION_POLICY.calls[2].outputTokens);
   });
 
   it('persists deterministic transformed rows and gives only those rows to card generation', async () => {
@@ -169,5 +180,28 @@ describe('generation pipeline', () => {
     expect(generated.chart.data).toEqual([{ month: 'Jan', total_revenue: 30 }]);
     expect(client.calls[1]?.messages[1]?.content).not.toContain('PRIVATE_RAW_A');
     expect(client.calls[1]?.messages[1]?.content).toContain('total_revenue');
+  });
+
+  it('sends the output cap to DeepSeek as max_tokens', async () => {
+    let upstreamBody: Record<string, unknown> | undefined;
+    const fetcher = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      upstreamBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      return Response.json({
+        choices: [{ message: { content: '{}' } }],
+        usage: { prompt_tokens: 1, completion_tokens: 1 },
+      });
+    }) as typeof fetch;
+    const client = new DeepSeekClient('secret', 'https://deepseek.test', fetcher);
+
+    await client.complete({
+      model: 'deepseek-v4-flash',
+      messages: [{ role: 'user', content: 'JSON' }],
+      responseFormat: { type: 'json_object' },
+      thinking: { type: 'disabled' },
+      timeoutMs: 45_000,
+      maxTokens: 321,
+    });
+
+    expect(upstreamBody?.max_tokens).toBe(321);
   });
 });
