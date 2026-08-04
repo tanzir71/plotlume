@@ -119,4 +119,24 @@ test.describe('mobile fixture product', () => {
     await expect(page.getByRole('button', { name: 'Generate chart' })).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
+
+  test('dashboard releases the modal drawer when resized to desktop', async ({ page }) => {
+    await page.goto('/app/playground');
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Mobile dashboard navigation' });
+    await expect(drawer).toBeVisible();
+    await expect(page.locator('.dashboard-main')).toHaveAttribute('inert', '');
+
+    await page.setViewportSize({ width: 1024, height: 768 });
+
+    await expect(drawer).toBeHidden();
+    await expect(page.locator('.dashboard-main')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('.dashboard-main')).not.toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('.desktop-sidebar')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('.desktop-sidebar')).not.toHaveAttribute('aria-hidden', 'true');
+    const desktopPlayground = page.locator('.desktop-sidebar a[aria-current="page"]');
+    await expect(desktopPlayground).toBeVisible();
+    await expect(desktopPlayground).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Generate chart' })).toBeVisible();
+  });
 });

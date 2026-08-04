@@ -1,7 +1,7 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RuntimeConfig } from '../config/runtime';
 import { ThemeProvider } from '../theme/ThemeProvider';
@@ -32,6 +32,53 @@ function renderShell() {
     </ThemeProvider>,
   );
 }
+
+function mobileViewportMedia() {
+  let mobile = true;
+  const listeners = new Set<(event: MediaQueryListEvent) => void>();
+  const mobileQuery = {
+    get matches() {
+      return mobile;
+    },
+    media: '(max-width: 760px)',
+    onchange: null,
+    addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) =>
+      listeners.add(listener),
+    removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) =>
+      listeners.delete(listener),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  } as MediaQueryList;
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) =>
+      query === mobileQuery.media
+        ? mobileQuery
+        : ({
+            ...mobileQuery,
+            matches: false,
+            media: query,
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+          } as unknown as MediaQueryList),
+    ),
+  );
+  return {
+    leaveMobile() {
+      mobile = false;
+      const event = { matches: false, media: mobileQuery.media } as MediaQueryListEvent;
+      for (const listener of listeners) listener(event);
+    },
+  };
+}
+
+let viewport: ReturnType<typeof mobileViewportMedia>;
+
+beforeEach(() => {
+  viewport = mobileViewportMedia();
+});
+afterEach(() => vi.unstubAllGlobals());
 
 describe('DashboardShell mobile navigation', () => {
   it('mounts an isolated modal drawer and manages focus and Escape', async () => {
@@ -96,5 +143,27 @@ describe('DashboardShell mobile navigation', () => {
     await close(user, drawer);
     await waitFor(() => expect(document.activeElement).toBe(trigger));
     expect(screen.queryByRole('dialog', { name: 'Mobile dashboard navigation' })).toBeNull();
+  });
+
+  it('releases modal isolation and focuses desktop navigation when leaving mobile', async () => {
+    const user = userEvent.setup();
+    renderShell();
+    await user.click(screen.getByRole('button', { name: 'Open navigation' }));
+    expect(screen.getByRole('dialog', { name: 'Mobile dashboard navigation' })).toBeTruthy();
+    expect(document.querySelector('.dashboard-main')?.hasAttribute('inert')).toBe(true);
+
+    act(() => viewport.leaveMobile());
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Mobile dashboard navigation' })).toBeNull(),
+    );
+    expect(document.querySelector('.dashboard-main')?.hasAttribute('inert')).toBe(false);
+    expect(document.querySelector('.dashboard-main')?.hasAttribute('aria-hidden')).toBe(false);
+    const desktopSidebar = document.querySelector('.desktop-sidebar') as HTMLElement;
+    expect(desktopSidebar.hasAttribute('inert')).toBe(false);
+    expect(desktopSidebar.hasAttribute('aria-hidden')).toBe(false);
+    expect(document.activeElement).toBe(
+      within(desktopSidebar).getByRole('link', { name: 'Playground' }),
+    );
   });
 });

@@ -22,6 +22,7 @@ const titles: Record<string, string> = {
   '/app/usage': 'Usage',
   '/app/billing': 'Billing',
 };
+const mobileNavigationQuery = '(max-width: 760px)';
 
 function SidebarContent({
   mobile,
@@ -88,22 +89,36 @@ export function DashboardShell({
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const mobileDrawerRef = useRef<HTMLElement>(null);
-  const restoreFocusRef = useRef(false);
+  const desktopSidebarRef = useRef<HTMLElement>(null);
+  const restoreFocusRef = useRef<'trigger' | 'desktop' | null>(null);
 
   const closeMenu = useCallback((restoreFocus = false) => {
-    restoreFocusRef.current ||= restoreFocus;
+    if (restoreFocus) restoreFocusRef.current = 'trigger';
+    setMenuOpen(false);
+  }, []);
+  const closeMenuForDesktop = useCallback(() => {
+    restoreFocusRef.current = 'desktop';
     setMenuOpen(false);
   }, []);
 
   useEffect(() => {
     if (!menuOpen) {
-      if (restoreFocusRef.current) {
-        restoreFocusRef.current = false;
+      const restoreTarget = restoreFocusRef.current;
+      restoreFocusRef.current = null;
+      if (restoreTarget === 'trigger') {
         openButtonRef.current?.focus();
+      } else if (restoreTarget === 'desktop') {
+        desktopSidebarRef.current
+          ?.querySelector<HTMLElement>('a[aria-current="page"], a[href]')
+          ?.focus();
       }
       return;
     }
     closeButtonRef.current?.focus();
+    const mobileMedia = window.matchMedia(mobileNavigationQuery);
+    const onMediaChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) closeMenuForDesktop();
+    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -133,9 +148,14 @@ export function DashboardShell({
         first.focus();
       }
     };
+    mobileMedia.addEventListener('change', onMediaChange);
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [closeMenu, menuOpen]);
+    if (!mobileMedia.matches) closeMenuForDesktop();
+    return () => {
+      mobileMedia.removeEventListener('change', onMediaChange);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [closeMenu, closeMenuForDesktop, menuOpen]);
 
   return (
     <div
@@ -147,6 +167,7 @@ export function DashboardShell({
       data-billing-access={config.billingEnabled ? 'enabled' : 'disabled'}
     >
       <aside
+        ref={desktopSidebarRef}
         className="dashboard-sidebar desktop-sidebar"
         inert={menuOpen}
         aria-hidden={menuOpen ? true : undefined}
