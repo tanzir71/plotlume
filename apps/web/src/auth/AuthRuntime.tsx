@@ -32,7 +32,7 @@ export function ProtectedApp({ children }: { children: ReactNode }) {
   if (auth.status === 'loading') {
     return (
       <main className="auth-gate" role="status">
-        Loading accountâ€¦
+        Loading account…
       </main>
     );
   }

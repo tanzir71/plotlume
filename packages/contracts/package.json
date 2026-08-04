@@ -26,42 +26,34 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "development": "./src/index.ts",
       "import": "./dist/index.js"
     },
     "./api": {
       "types": "./dist/api.d.ts",
-      "development": "./src/api.ts",
       "import": "./dist/api.js"
     },
     "./chart-spec": {
       "types": "./dist/chart-spec.d.ts",
-      "development": "./src/chart-spec.ts",
       "import": "./dist/chart-spec.js"
     },
     "./dataset": {
       "types": "./dist/dataset.d.ts",
-      "development": "./src/dataset.ts",
       "import": "./dist/dataset.js"
     },
     "./transforms": {
       "types": "./dist/transforms.d.ts",
-      "development": "./src/transforms.ts",
       "import": "./dist/transforms.js"
     },
     "./billing": {
       "types": "./dist/billing.d.ts",
-      "development": "./src/billing.ts",
       "import": "./dist/billing.js"
     },
     "./errors": {
       "types": "./dist/errors.d.ts",
-      "development": "./src/errors.ts",
       "import": "./dist/errors.js"
     },
     "./schemas/*": {
       "types": "./dist/schemas/*.d.ts",
-      "development": "./src/schemas/*.ts",
       "import": "./dist/schemas/*.js"
     }
   },

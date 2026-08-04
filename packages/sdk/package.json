@@ -26,12 +26,10 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "development": "./src/index.ts",
       "import": "./dist/index.js"
     },
     "./client": {
       "types": "./dist/client.d.ts",
-      "development": "./src/client.ts",
       "import": "./dist/client.js"
     }
   },
@@ -57,6 +55,7 @@
   "scripts": {
     "build": "node ../../scripts/clean-package-dist.ts sdk && tsc -b --force",
     "prepack": "pnpm build",
+    "pretest": "pnpm --filter @plotlume/contracts build",
     "test": "vitest run --config vitest.config.ts",
     "typecheck": "tsc -b --pretty false && tsc --noEmit -p tsconfig.type-tests.json --pretty false"
   },

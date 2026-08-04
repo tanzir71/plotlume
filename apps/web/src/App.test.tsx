@@ -137,6 +137,19 @@ describe('public routes', () => {
 });
 
 describe('dashboard product', () => {
+  it('owns canonical noindex metadata for dashboard routes', async () => {
+    document.head.querySelectorAll('title, [data-plotlume-meta]').forEach((node) => node.remove());
+    renderRoute('/app/playground');
+
+    await waitFor(() => expect(document.title).toBe('Playground — Plotlume'));
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://plotlume.com/app/playground',
+    );
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex,nofollow',
+    );
+  });
+
   it('fails safely when live authentication is not configured', async () => {
     window.history.pushState({}, '', '/app/playground');
     render(

@@ -8,6 +8,44 @@ async function expectNoHorizontalOverflow(page: import('@playwright/test').Page)
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport);
 }
 
+async function expectCompactPublicHeader(page: import('@playwright/test').Page) {
+  const header = page.locator('.public-header');
+  const cta = header
+    .getByRole('button', { name: 'Get API key' })
+    .or(header.getByRole('link', { name: 'Get API key' }));
+  await expect(header).toBeVisible();
+  await expect(header.getByRole('combobox', { name: 'Theme' })).toBeVisible();
+  await expect(cta).toBeVisible();
+  const geometry = await header.evaluate((element) => {
+    const action = Array.from(element.querySelectorAll<HTMLElement>('a, button')).find(
+      (candidate) => candidate.textContent?.trim() === 'Get API key',
+    );
+    if (!action) throw new Error('Missing header CTA');
+    const actionBox = action.getBoundingClientRect();
+    const children = Array.from(element.children).map((child) => {
+      const box = child.getBoundingClientRect();
+      return { left: box.left, right: box.right };
+    });
+    return {
+      actionHeight: actionBox.height,
+      actionWhiteSpace: getComputedStyle(action).whiteSpace,
+      actionScrollHeight: action.scrollHeight,
+      actionClientHeight: action.clientHeight,
+      children,
+      viewport: document.documentElement.clientWidth,
+    };
+  });
+  expect(geometry.actionHeight).toBeGreaterThanOrEqual(40);
+  expect(geometry.actionHeight).toBeLessThanOrEqual(44);
+  expect(geometry.actionWhiteSpace).toBe('nowrap');
+  expect(geometry.actionScrollHeight).toBeLessThanOrEqual(geometry.actionClientHeight);
+  for (const child of geometry.children) {
+    expect(child.left).toBeGreaterThanOrEqual(0);
+    expect(child.right).toBeLessThanOrEqual(geometry.viewport);
+  }
+  await expectNoHorizontalOverflow(page);
+}
+
 test.describe('desktop fixture product', () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
@@ -29,6 +67,49 @@ test.describe('desktop fixture product', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => localStorage.getItem('plotlume-theme'))).toBe('system');
     await expectNoHorizontalOverflow(page);
+  });
+
+  test('production routes render without React hydration errors or stale metadata', async ({
+    page,
+  }) => {
+    const hydrationErrors: string[] = [];
+    page.on('console', (message) => {
+      if (
+        message.type() === 'error' &&
+        /(?:hydration|Minified React error #41[89])/iu.test(message.text())
+      ) {
+        hydrationErrors.push(message.text());
+      }
+    });
+    page.on('pageerror', (error) => {
+      if (/(?:hydration|Minified React error #41[89])/iu.test(error.message)) {
+        hydrationErrors.push(error.message);
+      }
+    });
+    await page.addInitScript(() => localStorage.setItem('plotlume-theme', 'dark'));
+    await page.emulateMedia({ colorScheme: 'dark' });
+
+    for (const [path, heading] of [
+      ['/', 'Make your data impossible to miss.'],
+      ['/docs', 'Create clear charts from one API call'],
+      ['/app/playground', 'Create a chart'],
+      ['/e/fixture-revenue', 'Revenue grew 38% as expansion accelerated'],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    }
+
+    await page.goto('/app/playground');
+    await expect(page).toHaveTitle('Playground — Plotlume');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://plotlume.com/app/playground',
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex,nofollow',
+    );
+    expect(hydrationErrors).toEqual([]);
   });
 
   test('playground validates and generates without network or billing', async ({ page }) => {
@@ -92,6 +173,18 @@ test.describe('mobile fixture product', () => {
     await page.goto('/docs');
     await expect(page.getByRole('heading', { name: 'Embed anywhere' })).toBeVisible();
     await expectNoHorizontalOverflow(page);
+  });
+
+  test('public and docs headers keep a one-line CTA inside 320px and 390px viewports', async ({
+    page,
+  }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const path of ['/', '/docs']) {
+        await page.goto(path);
+        await expectCompactPublicHeader(page);
+      }
+    }
   });
 
   test('dashboard uses a mobile drawer and keeps workbench controls reachable', async ({

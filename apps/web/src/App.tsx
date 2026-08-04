@@ -7,6 +7,7 @@ import { PlaygroundPage } from './app/PlaygroundPage';
 import { AuthRuntimeProvider, ProtectedApp } from './auth/AuthRuntime';
 import { runtimeConfig, type RuntimeConfig } from './config/runtime';
 import { EmbedPage } from './embed/EmbedPage';
+import { Seo } from './components/Seo';
 import { DocsPage } from './pages/DocsPage';
 import { HomePage } from './pages/HomePage';
 import { InformationPage } from './pages/InformationPage';
@@ -22,10 +23,19 @@ export interface AppProps {
 }
 
 export function AppRoutes({ config }: { config: RuntimeConfig }) {
-  const dashboard = (content: ReactNode) => (
-    <ProtectedApp>
-      <DashboardShell config={config}>{content}</DashboardShell>
-    </ProtectedApp>
+  const dashboard = (path: string, title: string, content: ReactNode) => (
+    <>
+      <Seo
+        title={`${title} — Plotlume`}
+        description={`${title} in the protected Plotlume dashboard.`}
+        path={path}
+        noindex
+        structuredData={[]}
+      />
+      <ProtectedApp>
+        <DashboardShell config={config}>{content}</DashboardShell>
+      </ProtectedApp>
+    </>
   );
   return (
     <Routes>
@@ -40,11 +50,26 @@ export function AppRoutes({ config }: { config: RuntimeConfig }) {
       <Route path="/status" element={<InformationPage path="/status" />} />
       <Route path="/e/:opaqueId" element={<EmbedPage config={config} />} />
       <Route path="/app" element={<Navigate to="/app/playground" replace />} />
-      <Route path="/app/playground" element={dashboard(<PlaygroundPage config={config} />)} />
-      <Route path="/app/charts" element={dashboard(<ChartsPage config={config} />)} />
-      <Route path="/app/api-keys" element={dashboard(<ApiKeysPage config={config} />)} />
-      <Route path="/app/usage" element={dashboard(<UsagePage config={config} />)} />
-      <Route path="/app/billing" element={dashboard(<BillingPage config={config} />)} />
+      <Route
+        path="/app/playground"
+        element={dashboard('/app/playground', 'Playground', <PlaygroundPage config={config} />)}
+      />
+      <Route
+        path="/app/charts"
+        element={dashboard('/app/charts', 'Charts', <ChartsPage config={config} />)}
+      />
+      <Route
+        path="/app/api-keys"
+        element={dashboard('/app/api-keys', 'API keys', <ApiKeysPage config={config} />)}
+      />
+      <Route
+        path="/app/usage"
+        element={dashboard('/app/usage', 'Usage', <UsagePage config={config} />)}
+      />
+      <Route
+        path="/app/billing"
+        element={dashboard('/app/billing', 'Billing', <BillingPage config={config} />)}
+      />
       <Route path="/404" element={<NotFoundPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

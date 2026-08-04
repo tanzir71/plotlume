@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import { App } from './App';
+import { prepareClientRender } from './client-render';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import './styles.css';
@@ -18,10 +19,7 @@ const app = (
   </StrictMode>
 );
 
-if (rootElement.hasChildNodes()) {
-  document.head
-    .querySelectorAll('title, [data-plotlume-meta]')
-    .forEach((element) => element.remove());
+if (prepareClientRender(document, rootElement, window.location.pathname) === 'hydrate') {
   hydrateRoot(rootElement, app);
 } else {
   createRoot(rootElement).render(app);

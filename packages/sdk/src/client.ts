@@ -3,6 +3,8 @@ import {
   createChartRequestSchema,
   createChartResponseSchema,
   getChartResponseSchema,
+  normalizeDataset,
+  PlotlumeValidationError,
   usageResponseSchema,
   type CreateChartRequest,
   type CreateChartResponse,
@@ -113,6 +115,20 @@ export class Plotlume {
           cause: parsedInput.error,
         }),
       );
+    }
+    try {
+      normalizeDataset(parsedInput.data.data);
+    } catch (cause) {
+      if (cause instanceof PlotlumeValidationError) {
+        return Promise.reject(
+          new PlotlumeError(cause.message, {
+            code: 'validation_error',
+            ...(cause.details.length === 0 ? {} : { details: [...cause.details] }),
+            cause,
+          }),
+        );
+      }
+      throw cause;
     }
     return this.#request('/v1/charts', createChartResponseSchema, options, {
       method: 'POST',

@@ -1,6 +1,7 @@
 import { inputDataSchema, type InputData } from './api.js';
 import { coerceCsvCell, parseCsvRecords } from './csv.js';
 import { isReservedRecordKey, MAX_DATASET_COLUMNS } from './data-constraints.js';
+import { normalizeJsonRowsWithLimits } from './dataset-json-normalization.js';
 import { PlotlumeValidationError } from './errors.js';
 import type { ScalarRow } from './scalar.js';
 
@@ -30,22 +31,6 @@ function enforceByteLimit(byteSize: number): void {
   if (byteSize > MAX_DATASET_BYTES) invalid('Dataset exceeds the maximum size of 128 KiB');
 }
 
-function collectColumns(rows: readonly ScalarRow[]): string[] {
-  const seen = new Set<string>();
-  for (const row of rows) {
-    for (const column of Object.keys(row)) {
-      if (!seen.has(column)) {
-        seen.add(column);
-        if (seen.size > MAX_DATASET_COLUMNS) {
-          invalid('Dataset exceeds the maximum of 50 columns');
-        }
-      }
-    }
-  }
-  if (seen.size === 0) invalid('Dataset must contain at least one column');
-  return [...seen];
-}
-
 function validateRowCount(rows: readonly ScalarRow[]): void {
   if (rows.length === 0) invalid('Dataset must contain at least one row');
   if (rows.length > MAX_DATASET_ROWS) invalid('Dataset exceeds the maximum of 1,000 rows');
@@ -64,15 +49,15 @@ function parseInput(input: unknown): InputData {
 }
 
 function normalizeJson(input: Extract<InputData, { format: 'json' }>): NormalizedDataset {
-  const byteSize = encoder.encode(JSON.stringify(input.rows)).byteLength;
-  enforceByteLimit(byteSize);
-  validateRowCount(input.rows);
-  const rows = input.rows.map((row) => ({ ...row }));
-  const columns = collectColumns(rows);
-  return {
-    rows,
-    metadata: { rowCount: rows.length, columnCount: columns.length, byteSize, columns },
-  };
+  return normalizeJsonRowsWithLimits(
+    input.rows,
+    {
+      maxBytes: MAX_DATASET_BYTES,
+      maxRows: MAX_DATASET_ROWS,
+      maxColumns: MAX_DATASET_COLUMNS,
+    },
+    invalid,
+  );
 }
 
 function normalizeCsv(input: Extract<InputData, { format: 'csv' }>): NormalizedDataset {

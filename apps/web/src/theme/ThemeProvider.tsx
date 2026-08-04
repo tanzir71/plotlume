@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 type ResolvedTheme = 'light' | 'dark';
@@ -16,35 +23,36 @@ function isTheme(value: string | null): value is ThemePreference {
   return value === 'light' || value === 'dark' || value === 'system';
 }
 
-function initialTheme(): ThemePreference {
-  if (typeof window === 'undefined') return 'system';
-  const stored = window.localStorage.getItem(storageKey);
-  return isTheme(stored) ? stored : 'system';
+const darkModeQuery = '(prefers-color-scheme: dark)';
+
+function subscribeToSystemTheme(onStoreChange: () => void): () => void {
+  const media = window.matchMedia(darkModeQuery);
+  media.addEventListener('change', onStoreChange);
+  return () => media.removeEventListener('change', onStoreChange);
 }
 
-function systemTheme(): ResolvedTheme {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
+function systemThemeSnapshot(): boolean {
+  return window.matchMedia(darkModeQuery).matches;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemePreference>(initialTheme);
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
-    theme === 'system' ? systemTheme() : theme,
+  const [theme, setThemeState] = useState<ThemePreference>('system');
+  const systemIsDark = useSyncExternalStore(
+    subscribeToSystemTheme,
+    systemThemeSnapshot,
+    () => false,
   );
+  const resolvedTheme: ResolvedTheme =
+    theme === 'system' ? (systemIsDark ? 'dark' : 'light') : theme;
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const sync = () => {
-      const resolved = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme;
-      setResolvedTheme(resolved);
-      document.documentElement.setAttribute('data-theme', resolved);
-    };
-    sync();
-    if (theme === 'system') media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, [theme]);
+    const stored = window.localStorage.getItem(storageKey);
+    if (isTheme(stored)) setThemeState(stored);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', resolvedTheme);
+  }, [resolvedTheme]);
 
   const setTheme = (nextTheme: ThemePreference) => {
     window.localStorage.setItem(storageKey, nextTheme);

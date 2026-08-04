@@ -19,7 +19,7 @@ export const legendOptionsSchema = z.strictObject({
   position: z.enum(['top', 'right', 'bottom', 'left']),
 });
 
-function isValidIntlLocale(locale: string): boolean {
+export function isValidIntlLocale(locale: string): boolean {
   try {
     Intl.getCanonicalLocales(locale);
     new Intl.NumberFormat(locale);

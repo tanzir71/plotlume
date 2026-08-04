@@ -11,8 +11,10 @@ The Worker also rejects a generation prompt plus normalized-row context over its
 
 ## Deterministic CPU budget
 
-`pnpm test:worker-cpu` builds contracts and measures `normalizeDataset` with deterministic, exact-size JSON fixtures. It warms the implementation, measures 31 samples in batches of ten using a monotonic high-resolution timer, calculates nearest-rank p95, and enforces an 8 ms p95 CPU-path budget. Batched elapsed time is a conservative local proxy because it includes scheduler delay as well as the synchronous CPU path.
+Both benchmark modes build contracts, structurally validate deterministic exact-size JSON fixtures, and run the same source-internal JSON normalization core as the public path with an explicit profile limit. They warm the implementation, measure 31 samples in batches of ten using a monotonic high-resolution timer, calculate nearest-rank p95, and apply an 8 ms p95 CPU-path budget. Batched elapsed time is a conservative local proxy because it includes scheduler delay as well as the synchronous CPU path.
 
-The original full fixture was 256 KiB and 2,000 rows. It measured 8.954 ms p95 on 2026-08-04, so the public/runtime/OpenAPI limits were reduced to the required 128 KiB and 1,000 rows fallback. The release gate now measures that enforced maximum directly and fails if it exceeds the budget.
+`pnpm benchmark:worker-cpu:compare` measures both the legacy 256 KiB/2,000-row profile and the fallback 128 KiB and 1,000 rows profile, even though the legacy size exceeds the public limit. It emits both measurements and the resulting selected/blocked decision. This comparison is for an explicit limit decision, not the recurring CI gate.
 
-Current development-machine fallback release measurement on 2026-08-04: 3.291 ms p95. The selected release profile must agree with the exported contract constants; never copy a faster result from another machine into this runbook.
+`pnpm test:worker-cpu` measures only the profile matching the exported public/runtime limits and fails if that enforced profile exceeds 8 ms p95. CI runs this command, so a comparison cannot silently weaken or raise the current limit.
+
+Recorded comparison decision on 2026-08-04: legacy full profile 17.728 ms p95; fallback profile 6.921 ms p95; fallback selected. Recorded enforced gate from the following isolated run: fallback profile 5.393 ms p95. The values differ because these are independent timing runs; the comparison records why the fallback is selected, while the enforced gate proves the current limit in its own run. Never copy a faster result from another machine into this runbook.

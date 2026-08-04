@@ -49,6 +49,7 @@ export function Seo({
         <script
           key={`${String(entry['@type'])}-${index}`}
           type="application/ld+json"
+          data-plotlume-meta
           dangerouslySetInnerHTML={{ __html: JSON.stringify(entry).replaceAll('<', '\\u003c') }}
         />
       ))}

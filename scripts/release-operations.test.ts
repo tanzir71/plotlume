@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -6,7 +6,21 @@ import { describe, expect, it } from 'vitest';
 const root = resolve(import.meta.dirname, '..');
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 
+function textFiles(path: string): string[] {
+  return readdirSync(resolve(root, path), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(?:css|md|ts|tsx)$/u.test(entry.name))
+    .map((entry) => resolve(entry.parentPath, entry.name));
+}
+
 describe('release operations documentation', () => {
+  it('keeps visible web source and documentation free of common encoding artifacts', () => {
+    for (const file of [...textFiles('apps/web/src'), ...textFiles('docs')]) {
+      expect(readFileSync(file, 'utf8'), `encoding artifact in ${file}`).not.toMatch(
+        /(?:â€¦|â€”|âŒ•|Â©|Â |Ã—|ï¿½|�)/u,
+      );
+    }
+  });
+
   it('states the implemented billing lifecycle and failure recovery', () => {
     const billing = read('docs/billing-operations.md');
     for (const fact of [
@@ -52,6 +66,10 @@ describe('release operations documentation', () => {
     expect(performance).toContain('120 seconds');
     expect(performance).toContain('8 ms p95');
     expect(performance).toContain('128 KiB and 1,000 rows');
+    expect(performance).toContain('`pnpm benchmark:worker-cpu:compare` measures both');
+    expect(performance).toContain('`pnpm test:worker-cpu` measures only');
+    expect(performance).toContain('Recorded comparison decision');
+    expect(performance).toContain('Recorded enforced gate');
   });
 });
 
@@ -104,5 +122,11 @@ describe('Cloudflare environment configuration', () => {
     expect(workflow.indexOf('pnpm test:package-consumer')).toBeLessThan(
       workflow.indexOf('pnpm test:worker-cpu'),
     );
+  });
+
+  it('exposes separate enforced-gate and legacy-comparison benchmark commands', () => {
+    const manifest = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+    expect(manifest.scripts['test:worker-cpu']).toContain('worker-cpu-benchmark.ts');
+    expect(manifest.scripts['benchmark:worker-cpu:compare']).toContain('--compare');
   });
 });

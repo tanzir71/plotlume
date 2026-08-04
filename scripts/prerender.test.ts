@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -68,7 +68,7 @@ describe('prerender inspection', () => {
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(
         file,
-        `<!doctype html><html><head><title>${title}</title><meta name="description" content="${description}"><link rel="canonical" href="https://plotlume.com${route.path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="https://plotlume.com/og/plotlume.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="https://plotlume.com/og/plotlume.svg"><meta name="robots" content="index,follow"><script type="application/ld+json">{"@context":"https://schema.org"}</script></head><body><div id="root"><main><h1>${title}</h1><p>${route.contentNeedle}</p></main></div></body></html>`,
+        `<!doctype html><html data-plotlume-route="${route.path}"><head><title>${title}</title><meta name="description" content="${description}"><link rel="canonical" href="https://plotlume.com${route.path}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="https://plotlume.com/og/plotlume.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="https://plotlume.com/og/plotlume.svg"><meta name="robots" content="index,follow"><script type="application/ld+json">{"@context":"https://schema.org"}</script></head><body><div id="root"><main><h1>${title}</h1><p>${route.contentNeedle}</p></main></div></body></html>`,
       );
     }
     mkdirSync(path.join(root, 'og'), { recursive: true });
@@ -87,5 +87,19 @@ describe('prerender inspection', () => {
     );
 
     expect(inspectPrerenderedSite(root)).toEqual({ routes: 6, errors: [] });
+
+    const homepage = outputFile(root, '/');
+    const validHomepage = readFileSync(homepage, 'utf8');
+    writeFileSync(homepage, validHomepage.replace(' data-plotlume-route="/"', ''));
+    expect(() => inspectPrerenderedSite(root)).toThrow(/route stamp/);
+
+    writeFileSync(
+      homepage,
+      validHomepage.replace(
+        '</main>',
+        '<template data-msg="Switched to client rendering because renderToString does not support Suspense"></template></main>',
+      ),
+    );
+    expect(() => inspectPrerenderedSite(root)).toThrow(/unfinished Suspense/);
   });
 });

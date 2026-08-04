@@ -38,6 +38,9 @@ export function inspectPrerenderedSite(root = defaultOutputRoot): {
       continue;
     }
     const html = readFileSync(file, 'utf8');
+    if (html.includes('data-msg="Switched to client rendering')) {
+      errors.push(`${route.path}: unfinished Suspense boundary in prerendered HTML`);
+    }
     const rootMatch = html.match(/<div id="root">([\s\S]+)<\/div>/);
     if (!rootMatch?.[1]?.includes('<main')) {
       errors.push(`${route.path}: expected non-empty prerendered content`);
@@ -45,6 +48,8 @@ export function inspectPrerenderedSite(root = defaultOutputRoot): {
     if (!rootMatch?.[1]?.includes(escapedHtml(route.contentNeedle))) {
       errors.push(`${route.path}: missing route-specific content ${route.contentNeedle}`);
     }
+    const routeStamp = `data-plotlume-route="${escapedHtml(route.path)}"`;
+    if (!html.includes(routeStamp)) errors.push(`${route.path}: missing route stamp ${routeStamp}`);
     const checks = [
       `<title>${escapedHtml(route.title)}</title>`,
       `name="description" content="${escapedHtml(route.description)}"`,
@@ -88,12 +93,12 @@ export async function prerenderSite(outputRoot = defaultOutputRoot): Promise<voi
   const template = readFileSync(path.join(outputRoot, 'index.html'), 'utf8');
   const serverEntry = path.join(serverOutputRoot, 'entry-server.js');
   const serverModule = (await import(pathToFileURL(serverEntry).href)) as {
-    render(path: string): string;
+    render(path: string): Promise<string>;
   };
   const fixtureMode = process.env['VITE_PREVIEW_MODE'] === 'fixture';
 
   for (const route of PUBLIC_ROUTES) {
-    const rendered = serverModule.render(route.path);
+    const rendered = await serverModule.render(route.path);
     const appStart = rendered.indexOf('<div class="app-root"');
     if (appStart < 0) throw new Error(`Server render for ${route.path} did not contain AppContent`);
     let head = rendered.slice(0, appStart);
@@ -105,7 +110,7 @@ export async function prerenderSite(outputRoot = defaultOutputRoot): Promise<voi
     const html = template
       .replace(
         '<html lang="en">',
-        `<html lang="en" data-plotlume-prerender="${fixtureMode ? 'fixture' : 'live'}">`,
+        `<html lang="en" data-plotlume-prerender="${fixtureMode ? 'fixture' : 'live'}" data-plotlume-route="${escapedHtml(route.path)}">`,
       )
       .replace('<!--plotlume-head-->', head)
       .replace('<!--plotlume-app-->', appHtml);

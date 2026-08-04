@@ -126,19 +126,23 @@ const usage = await client.usage.get();
 if (usage.credits !== 9 || usage.generations !== 1) throw new Error('Installed SDK execution failed');
 `,
     );
-    const execution = spawnSync(process.execPath, [smokePath], {
-      cwd: consumerRoot,
-      env: process.env,
-      encoding: 'utf8',
-    });
-    if (execution.error) throw execution.error;
-    if (execution.status !== 0) {
-      process.stderr.write(execution.stdout);
-      process.stderr.write(execution.stderr);
-      throw new Error(`Installed consumer exited with status ${execution.status ?? 'unknown'}`);
+    for (const nodeArguments of [[smokePath], ['--conditions=development', smokePath]]) {
+      const execution = spawnSync(process.execPath, nodeArguments, {
+        cwd: consumerRoot,
+        env: process.env,
+        encoding: 'utf8',
+      });
+      if (execution.error) throw execution.error;
+      if (execution.status !== 0) {
+        process.stderr.write(execution.stdout);
+        process.stderr.write(execution.stderr);
+        throw new Error(
+          `Installed consumer (${nodeArguments.join(' ')}) exited with status ${execution.status ?? 'unknown'}`,
+        );
+      }
     }
     process.stdout.write(
-      `Packed, installed offline, imported, and executed ${contractsReport.name}@${contractsReport.version} with ${sdkReport.name}@${sdkReport.version}.\n`,
+      `Packed, installed offline, imported, and executed ${contractsReport.name}@${contractsReport.version} with ${sdkReport.name}@${sdkReport.version} under default and development conditions.\n`,
     );
   } finally {
     const resolvedRoot = path.resolve(temporaryRoot);

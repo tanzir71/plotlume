@@ -1,14 +1,29 @@
 import { describe, expect, it } from 'vitest';
 
+import * as benchmarkModule from './worker-cpu-benchmark';
 import {
   FALLBACK_WORKER_PROFILE,
   FULL_WORKER_PROFILE,
   createBenchmarkInput,
   enforcedWorkerCpuProfile,
   gateEnforcedWorkerCpuProfile,
+  measureWorkerCpuP95,
   percentile95,
   selectWorkerCpuProfile,
 } from './worker-cpu-benchmark';
+
+const compareWorkerCpuProfiles = (
+  benchmarkModule as typeof benchmarkModule & {
+    compareWorkerCpuProfiles?: (options?: {
+      samples?: number;
+      batchSize?: number;
+      warmups?: number;
+    }) => {
+      measurements: ReadonlyArray<{ profile: { name: string }; p95Ms: number }>;
+      decision: { status: string };
+    };
+  }
+).compareWorkerCpuProfiles;
 
 describe('Worker CPU benchmark gate', () => {
   it('builds deterministic fixtures at the declared byte and row limits', () => {
@@ -38,5 +53,22 @@ describe('Worker CPU benchmark gate', () => {
       p95Ms: 7.9,
     });
     expect(() => gateEnforcedWorkerCpuProfile(() => 8.1)).toThrow(/over the 8 ms budget/);
+  });
+
+  it('really normalizes and compares both legacy and enforced profiles', () => {
+    expect(() =>
+      measureWorkerCpuP95(FULL_WORKER_PROFILE, { samples: 1, batchSize: 1, warmups: 0 }),
+    ).not.toThrow();
+    expect(() =>
+      measureWorkerCpuP95(FALLBACK_WORKER_PROFILE, { samples: 1, batchSize: 1, warmups: 0 }),
+    ).not.toThrow();
+    expect(compareWorkerCpuProfiles).toBeTypeOf('function');
+    const comparison = compareWorkerCpuProfiles?.({ samples: 1, batchSize: 1, warmups: 0 });
+    expect(comparison?.measurements.map(({ profile }) => profile.name)).toEqual([
+      'full',
+      'fallback',
+    ]);
+    expect(comparison?.measurements.every(({ p95Ms }) => Number.isFinite(p95Ms))).toBe(true);
+    expect(comparison?.decision.status).toMatch(/selected|blocked/);
   });
 });

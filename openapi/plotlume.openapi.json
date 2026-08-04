@@ -1,6 +1,10 @@
 {
   "openapi": "3.1.0",
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "x-plotlume-formats": {
+    "plotlume-css-color": "Validated with the same bounded CSS color parser used by @plotlume/contracts.",
+    "plotlume-intl-locale": "Validated with Intl.getCanonicalLocales and Intl.NumberFormat, matching @plotlume/contracts."
+  },
   "info": {
     "title": "Plotlume API",
     "version": "1.0.0",
@@ -198,6 +202,7 @@
       },
       "CssColor": {
         "type": "string",
+        "format": "plotlume-css-color",
         "minLength": 1,
         "maxLength": 128,
         "anyOf": [
@@ -504,7 +509,144 @@
             "then": { "required": ["currency"] }
           },
           {
-            "description": "The runtime schema additionally requires minimumFractionDigits to be less than or equal to maximumFractionDigits."
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 1 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 1 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 2 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 2 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 3 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 3 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 4 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 4 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 5 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 5 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 6 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 6 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 7 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 7 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 8 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 8 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 9 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 9 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 10 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 10 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 11 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 11 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 12 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 12 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 13 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 13 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 14 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 14 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 15 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 15 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 16 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 16 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 17 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 17 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 18 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 18 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 19 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 19 } } }
+          },
+          {
+            "if": {
+              "required": ["minimumFractionDigits"],
+              "properties": { "minimumFractionDigits": { "minimum": 20 } }
+            },
+            "then": { "properties": { "maximumFractionDigits": { "minimum": 20 } } }
           }
         ]
       },
@@ -523,6 +665,7 @@
         "properties": {
           "locale": {
             "type": "string",
+            "format": "plotlume-intl-locale",
             "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$",
             "description": "Must also be accepted by Intl.getCanonicalLocales at runtime."
           },

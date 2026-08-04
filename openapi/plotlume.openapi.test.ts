@@ -5,9 +5,13 @@ import {
   apiErrorEnvelopeSchema,
   createChartRequestSchema,
   createChartResponseSchema,
+  cssColorSchema,
+  formatOptionsSchema,
   getChartResponseSchema,
   usageResponseSchema,
 } from '../packages/contracts/src/index.js';
+import * as chartOptions from '../packages/contracts/src/chart-options.js';
+import { isCssColor } from '../packages/contracts/src/colors.js';
 import { describe, expect, it } from 'vitest';
 
 type JsonObject = Record<string, unknown>;
@@ -18,7 +22,15 @@ const document = JSON.parse(
 
 const components = object(document.components);
 const schemas = object(components.schemas);
-const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
+const sharedIntlLocaleValidator = (
+  chartOptions as typeof chartOptions & { isValidIntlLocale?: (locale: string) => boolean }
+).isValidIntlLocale;
+const ajv = new Ajv2020({ allErrors: true, strict: false });
+ajv.addFormat('plotlume-css-color', { type: 'string', validate: isCssColor });
+ajv.addFormat('plotlume-intl-locale', {
+  type: 'string',
+  validate: sharedIntlLocaleValidator ?? (() => true),
+});
 const validateChartSpec = ajv.compile({
   $ref: '#/components/schemas/ChartSpec',
   components: { schemas },
@@ -194,6 +206,81 @@ describe('canonical Plotlume OpenAPI contract', () => {
     ];
     for (const chart of invalidCharts) {
       expect(validateChartSpec(chart), JSON.stringify(chart)).toBe(false);
+    }
+  });
+
+  it('binds CSS colors and Intl locales to shared semantic validators', () => {
+    expect(sharedIntlLocaleValidator).toBeTypeOf('function');
+    expect(object(document['x-plotlume-formats'])).toMatchObject({
+      'plotlume-css-color': expect.any(String),
+      'plotlume-intl-locale': expect.any(String),
+    });
+    expect(object(schemas.CssColor).format).toBe('plotlume-css-color');
+    expect(object(object(object(schemas.FormatOptions).properties).locale).format).toBe(
+      'plotlume-intl-locale',
+    );
+
+    const base = {
+      version: '1',
+      type: 'line',
+      title: 'Semantic parity',
+      description: 'Semantic parity chart',
+      data: [{ category: 'A', value: 1 }],
+      xKey: 'category',
+    };
+    for (const color of [
+      '#087f8c',
+      'rebeccapurple',
+      'rgb(255 0 1 / 50%)',
+      'rgb(256 0 0)',
+      'hsl(0 101% 50%)',
+      'oklch(101% 0.1 30)',
+      'rgba(0, 0, 0, 1.1)',
+    ]) {
+      const runtime = cssColorSchema.safeParse(color).success;
+      const documented = validateChartSpec({
+        ...base,
+        series: [{ key: 'value', label: 'Value', color }],
+      });
+      expect(documented, `${color}: ${ajv.errorsText(validateChartSpec.errors)}`).toBe(runtime);
+    }
+
+    for (const locale of ['en-US', 'zh-Hant-TW', 'en-US-US']) {
+      const runtime = formatOptionsSchema.safeParse({ locale }).success;
+      const documented = validateChartSpec({
+        ...base,
+        series: [{ key: 'value', label: 'Value' }],
+        format: { locale },
+      });
+      expect(documented, `${locale}: ${ajv.errorsText(validateChartSpec.errors)}`).toBe(runtime);
+    }
+  });
+
+  it('matches runtime minimum/maximum fraction digit ordering', () => {
+    const base = {
+      version: '1',
+      type: 'line',
+      title: 'Fraction parity',
+      description: 'Fraction parity chart',
+      data: [{ category: 'A', value: 1 }],
+      xKey: 'category',
+      series: [{ key: 'value', label: 'Value' }],
+    };
+    for (const [minimumFractionDigits, maximumFractionDigits] of [
+      [0, 0],
+      [1, 20],
+      [20, 20],
+      [1, 0],
+      [5, 4],
+      [20, 19],
+    ]) {
+      const value = { minimumFractionDigits, maximumFractionDigits };
+      const runtime = formatOptionsSchema.safeParse({ value }).success;
+      const documented = validateChartSpec({ ...base, format: { value } });
+      expect(
+        documented,
+        `${minimumFractionDigits}/${maximumFractionDigits}: ${ajv.errorsText(validateChartSpec.errors)}`,
+      ).toBe(runtime);
     }
   });
 });

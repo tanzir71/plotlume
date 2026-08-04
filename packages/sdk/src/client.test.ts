@@ -141,6 +141,60 @@ describe('Plotlume SDK client', () => {
     expect(error).toMatchObject({ code: 'validation_error' });
   });
 
+  it('rejects empty JSON rows with a valid prompt before making a request', async () => {
+    const fetchMock = vi.fn();
+    const error = await clientWith(fetchMock)
+      .createChart({
+        prompt: 'Plot the supplied data',
+        data: { format: 'json', rows: [] },
+      })
+      .catch((reason: unknown) => reason);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(error).toBeInstanceOf(PlotlumeError);
+    expect(error).toMatchObject({ code: 'validation_error' });
+  });
+
+  it('rejects empty CSV with a valid prompt before making a request', async () => {
+    const fetchMock = vi.fn();
+    const error = await clientWith(fetchMock)
+      .createChart({
+        prompt: 'Plot the supplied data',
+        data: { format: 'csv', content: '' },
+      })
+      .catch((reason: unknown) => reason);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(error).toBeInstanceOf(PlotlumeError);
+    expect(error).toMatchObject({ code: 'validation_error' });
+  });
+
+  it.each([
+    [
+      'row limit',
+      { format: 'json', rows: Array.from({ length: 1_001 }, (_, index) => ({ index })) },
+    ],
+    ['byte limit', { format: 'json', rows: [{ value: 'x'.repeat(128 * 1_024) }] }],
+    [
+      'column limit',
+      {
+        format: 'json',
+        rows: [Object.fromEntries(Array.from({ length: 51 }, (_, index) => [`c${index}`, index]))],
+      },
+    ],
+    ['finite scalar constraint', { format: 'json', rows: [{ value: Number.NaN }] }],
+    ['CSV shape constraint', { format: 'csv', content: 'first,second\nonly-one' }],
+  ])('rejects the shared dataset %s before making a request', async (_label, data) => {
+    const fetchMock = vi.fn();
+    const error = await clientWith(fetchMock)
+      .createChart({ prompt: 'Plot the supplied data', data } as never)
+      .catch((reason: unknown) => reason);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(error).toBeInstanceOf(PlotlumeError);
+    expect(error).toMatchObject({ code: 'validation_error' });
+  });
+
   it('throws a typed PlotlumeError for validated API errors', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse(

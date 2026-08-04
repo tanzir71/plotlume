@@ -43,4 +43,26 @@ describe('registry package graph', () => {
     expect(sdk['scripts']).toMatchObject({ prepack: 'pnpm build' });
     expect(contracts['files']).toEqual(['dist', 'README.md', 'LICENSE']);
   });
+
+  it('does not publish export conditions that target omitted source files', () => {
+    const manifests = [
+      packageJson('../packages/contracts/package.json'),
+      packageJson('../packages/sdk/package.json'),
+    ];
+    for (const manifest of manifests) {
+      expect(JSON.stringify(manifest['exports'])).not.toContain('development');
+      expect(JSON.stringify(manifest['exports'])).not.toContain('./src/');
+    }
+  });
+
+  it('builds contracts before clean-workspace root and SDK tests', () => {
+    const root = packageJson('../package.json');
+    const sdk = packageJson('../packages/sdk/package.json');
+    expect((root['scripts'] as Record<string, string>)['test']).toMatch(
+      /^pnpm --filter @plotlume\/contracts build/,
+    );
+    expect((sdk['scripts'] as Record<string, string>)['pretest']).toBe(
+      'pnpm --filter @plotlume/contracts build',
+    );
+  });
 });
