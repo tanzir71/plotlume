@@ -6,6 +6,9 @@ import { Seo } from '../components/Seo';
 import { exampleCreateChartResponseCode } from '../data/apiExamples';
 import { docsInsight, revenueSpec } from '../data/fixtures';
 import type { ThemePreference } from '../theme/ThemeProvider';
+import { publicRouteSeo } from '../seo/routes';
+
+const seo = publicRouteSeo('/docs');
 
 const examples = {
   cURL: `curl https://api.plotlume.com/v1/charts \\
@@ -63,6 +66,7 @@ export function DocsPage() {
         title="Docs — Plotlume AI Chart API"
         description="Create, retrieve, delete, and embed Plotlume charts."
         path="/docs"
+        structuredData={seo.structuredData}
       />
       <main className="docs-page">
         <section className="docs-intro">

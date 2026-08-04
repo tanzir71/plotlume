@@ -1,4 +1,10 @@
-import type { PlotlumeClientOptions } from '@plotlume/sdk/client';
+import type {
+  CreateChartRequest,
+  CreateChartResponse,
+  GetChartResponse,
+  UsageResponse,
+} from '@plotlume/contracts';
+import type { Plotlume, PlotlumeClientOptions, RequestOptions } from '@plotlume/sdk/client';
 
 type Equal<Left, Right> =
   (<Value>() => Value extends Left ? 1 : 2) extends <Value>() => Value extends Right ? 1 : 2
@@ -6,6 +12,28 @@ type Equal<Left, Right> =
     : false;
 type Expect<Value extends true> = Value;
 
-export type PlotlumeClientOptionsIsPublic = Expect<
-  Equal<PlotlumeClientOptions, { apiBaseUrl: string }>
+type ExpectedOptions = {
+  apiKey: string;
+  apiBaseUrl?: string;
+  fetch?: typeof globalThis.fetch;
+  timeoutMs?: number;
+  dangerouslyAllowBrowser?: boolean;
+};
+
+export type PlotlumeClientOptionsIsPublic = Expect<Equal<PlotlumeClientOptions, ExpectedOptions>>;
+export type RequestSignalIsPublic = Expect<Equal<RequestOptions, { signal?: AbortSignal }>>;
+export type CreateChartMethod = Expect<
+  Equal<
+    Plotlume['createChart'],
+    (input: CreateChartRequest, options?: RequestOptions) => Promise<CreateChartResponse>
+  >
+>;
+export type GetChartMethod = Expect<
+  Equal<Plotlume['getChart'], (id: string, options?: RequestOptions) => Promise<GetChartResponse>>
+>;
+export type GetUsageMethod = Expect<
+  Equal<Plotlume['getUsage'], (options?: RequestOptions) => Promise<UsageResponse>>
+>;
+export type DeleteChartMethod = Expect<
+  Equal<Plotlume['deleteChart'], (id: string, options?: RequestOptions) => Promise<void>>
 >;

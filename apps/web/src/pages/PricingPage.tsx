@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom';
 
 import { PublicFooter, PublicShell } from '../components/PublicShell';
 import { Seo } from '../components/Seo';
+import { publicRouteSeo } from '../seo/routes';
+
+const seo = publicRouteSeo('/pricing');
 
 const packs = [
   { name: 'Starter', price: '$9', credits: '1,000 credits' },
@@ -16,6 +19,7 @@ export function PricingPage() {
         title="Pricing — Plotlume"
         description="Simple prepaid Plotlume credits with no subscription."
         path="/pricing"
+        structuredData={seo.structuredData}
       />
       <main className="pricing-page">
         <section className="pricing-hero">

@@ -141,6 +141,9 @@ describe('API integration', () => {
     );
     expect(rejected.status).toBe(403);
     expect(rejected.headers.get('access-control-allow-origin')).toBeNull();
+    expect((await rejected.json()) as object).toMatchObject({
+      error: { code: 'authorization_error' },
+    });
   });
 
   it('bootstraps Clerk accounts and only returns raw API keys at creation', async () => {
@@ -257,6 +260,7 @@ describe('API integration', () => {
       error: { requestId: string };
     };
     expect(unauthorized.status).toBe(401);
+    expect(unauthorizedBody).toMatchObject({ error: { code: 'authentication_error' } });
     expect(unauthorizedBody.error.requestId).toBe(unauthorized.headers.get('x-request-id'));
 
     const owner = await bootstrapAndKey(app, 'body-owner');
@@ -275,8 +279,36 @@ describe('API integration', () => {
     );
     expect(tooLarge.status).toBe(400);
     expect((await tooLarge.json()) as object).toMatchObject({
-      error: { code: 'INVALID_REQUEST' },
+      error: { code: 'validation_error' },
     });
+  });
+
+  it('returns the stable insufficient-credits status and code before generation', async () => {
+    const { app, calls } = testApp();
+    const owner = await bootstrapAndKey(app, 'empty-credit-owner');
+    await env.DB.prepare('UPDATE accounts SET credits = 0 WHERE id = ?')
+      .bind(owner.accountId)
+      .run();
+
+    const response = await app.request(
+      '/v1/charts',
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${owner.key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: 'chart',
+          mode: 'flash',
+          data: { format: 'json', rows: [{ month: 'Jan', revenue: 1 }] },
+        }),
+      },
+      environment(),
+    );
+
+    expect(response.status).toBe(402);
+    expect((await response.json()) as object).toMatchObject({
+      error: { code: 'insufficient_credits' },
+    });
+    expect(calls).toHaveLength(0);
   });
 
   it('accepts a valid JSON dataset near 256 KiB despite request-envelope overhead', async () => {
@@ -337,7 +369,7 @@ describe('API integration', () => {
       );
       expect(response.status).toBe(400);
       expect((await response.json()) as object).toMatchObject({
-        error: { code: 'VALIDATION_ERROR' },
+        error: { code: 'validation_error' },
       });
     }
 
@@ -571,7 +603,7 @@ describe('API integration', () => {
 
     expect(response.status).toBe(502);
     expect((await response.json()) as object).toMatchObject({
-      error: { code: 'GENERATION_FAILED', message: 'Chart generation failed' },
+      error: { code: 'generation_failed', message: 'Chart generation failed' },
     });
     expect(await new D1Repository(env.DB).getAccount(owner.accountId)).toMatchObject({
       credits: 50,
@@ -668,6 +700,9 @@ describe('API integration', () => {
     }
     const limited = await request();
     expect(limited.status).toBe(429);
+    expect((await limited.json()) as object).toMatchObject({
+      error: { code: 'rate_limited' },
+    });
     expect(limited.headers.get('retry-after')).toBe('57');
     expect(modelCalls).toBe(10);
   });
@@ -691,7 +726,7 @@ describe('API integration', () => {
 
     expect(response.status).toBe(500);
     expect((await response.json()) as object).toMatchObject({
-      error: { code: 'INTERNAL_ERROR', message: 'Invalid application configuration' },
+      error: { code: 'internal_error', message: 'Invalid application configuration' },
     });
     expect(calls).toHaveLength(0);
     expect(await new D1Repository(env.DB).getAccount(owner.accountId)).toMatchObject({
@@ -720,7 +755,7 @@ describe('API integration', () => {
 
     expect(response.status).toBe(401);
     expect((await response.json()) as object).toMatchObject({
-      error: { code: 'INVALID_REQUEST', message: 'Authentication failed' },
+      error: { code: 'authentication_error', message: 'Authentication failed' },
     });
   });
 
@@ -787,7 +822,7 @@ describe('API integration', () => {
 
     expect(response.status).toBe(404);
     const body = (await response.json()) as { error: { requestId: string } };
-    expect(body).toMatchObject({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+    expect(body).toMatchObject({ error: { code: 'not_found', message: 'Route not found' } });
     expect(body.error.requestId).toBe(response.headers.get('x-request-id'));
   });
 });

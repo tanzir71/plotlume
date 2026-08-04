@@ -15,6 +15,10 @@ const publicImports = [
   },
   {
     cwd: path.join(workspaceRoot, 'packages', 'sdk'),
+    specifier: '@plotlume/sdk',
+  },
+  {
+    cwd: path.join(workspaceRoot, 'packages', 'sdk'),
     specifier: '@plotlume/sdk/client',
   },
 ];

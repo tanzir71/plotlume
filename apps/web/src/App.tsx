@@ -9,6 +9,7 @@ import { runtimeConfig, type RuntimeConfig } from './config/runtime';
 import { EmbedPage } from './embed/EmbedPage';
 import { DocsPage } from './pages/DocsPage';
 import { HomePage } from './pages/HomePage';
+import { InformationPage } from './pages/InformationPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PricingPage } from './pages/PricingPage';
 import { SeoLandingPage } from './pages/SeoLandingPage';
@@ -20,7 +21,7 @@ export interface AppProps {
   config?: RuntimeConfig;
 }
 
-function AppRoutes({ config }: { config: RuntimeConfig }) {
+export function AppRoutes({ config }: { config: RuntimeConfig }) {
   const dashboard = (content: ReactNode) => (
     <ProtectedApp>
       <DashboardShell config={config}>{content}</DashboardShell>
@@ -34,6 +35,9 @@ function AppRoutes({ config }: { config: RuntimeConfig }) {
       <Route path="/csv-to-chart" element={<SeoLandingPage path="/csv-to-chart" />} />
       <Route path="/pricing" element={<PricingPage />} />
       <Route path="/docs" element={<DocsPage />} />
+      <Route path="/privacy" element={<InformationPage path="/privacy" />} />
+      <Route path="/terms" element={<InformationPage path="/terms" />} />
+      <Route path="/status" element={<InformationPage path="/status" />} />
       <Route path="/e/:opaqueId" element={<EmbedPage config={config} />} />
       <Route path="/app" element={<Navigate to="/app/playground" replace />} />
       <Route path="/app/playground" element={dashboard(<PlaygroundPage config={config} />)} />
@@ -48,6 +52,14 @@ function AppRoutes({ config }: { config: RuntimeConfig }) {
 }
 
 export function App({ config = runtimeConfig }: AppProps = {}) {
+  return (
+    <BrowserRouter>
+      <AppContent config={config} />
+    </BrowserRouter>
+  );
+}
+
+export function AppContent({ config = runtimeConfig }: AppProps = {}) {
   const content = <AppRoutes config={config} />;
   return (
     <div
@@ -56,25 +68,28 @@ export function App({ config = runtimeConfig }: AppProps = {}) {
       data-api-access={config.apiBaseUrl === null ? 'disabled' : 'enabled'}
       data-billing-access={config.billingEnabled ? 'enabled' : 'disabled'}
     >
+      {config.previewMode === 'fixture' ? (
+        <div className="fixture-preview-banner" role="status">
+          Fixture-only preview — live API, authentication, and checkout are disabled.
+        </div>
+      ) : null}
       <ThemeProvider>
-        <BrowserRouter>
-          {config.clerkPublishableKey ? (
-            <Suspense fallback={<div className="page-loading">Loading account…</div>}>
-              <ClerkRuntime publishableKey={config.clerkPublishableKey}>{content}</ClerkRuntime>
-            </Suspense>
-          ) : config.previewMode === 'fixture' ? (
-            <AuthRuntimeProvider
-              value={{
-                status: 'fixture',
-                user: { displayName: 'Amina Rahman', initials: 'AR' },
-              }}
-            >
-              {content}
-            </AuthRuntimeProvider>
-          ) : (
-            <AuthRuntimeProvider value={{ status: 'unconfigured' }}>{content}</AuthRuntimeProvider>
-          )}
-        </BrowserRouter>
+        {config.clerkPublishableKey ? (
+          <Suspense fallback={<div className="page-loading">Loading account…</div>}>
+            <ClerkRuntime publishableKey={config.clerkPublishableKey}>{content}</ClerkRuntime>
+          </Suspense>
+        ) : config.previewMode === 'fixture' ? (
+          <AuthRuntimeProvider
+            value={{
+              status: 'fixture',
+              user: { displayName: 'Amina Rahman', initials: 'AR' },
+            }}
+          >
+            {content}
+          </AuthRuntimeProvider>
+        ) : (
+          <AuthRuntimeProvider value={{ status: 'unconfigured' }}>{content}</AuthRuntimeProvider>
+        )}
       </ThemeProvider>
     </div>
   );

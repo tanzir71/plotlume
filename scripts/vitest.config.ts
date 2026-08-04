@@ -4,6 +4,6 @@ export default defineConfig({
   test: {
     name: 'tooling',
     environment: 'node',
-    include: ['**/*.test.ts'],
+    include: ['scripts/**/*.test.ts'],
   },
 });

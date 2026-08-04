@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import { App } from './App';
 import '@fontsource-variable/geist';
@@ -12,8 +12,17 @@ if (!rootElement) {
   throw new Error('Missing #root element');
 }
 
-createRoot(rootElement).render(
+const app = (
   <StrictMode>
     <App />
-  </StrictMode>,
+  </StrictMode>
 );
+
+if (rootElement.hasChildNodes()) {
+  document.head
+    .querySelectorAll('title, [data-plotlume-meta]')
+    .forEach((element) => element.remove());
+  hydrateRoot(rootElement, app);
+} else {
+  createRoot(rootElement).render(app);
+}

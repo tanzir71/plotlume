@@ -150,6 +150,37 @@ pre {
   min-height: 100vh;
 }
 
+.fixture-preview-banner {
+  padding: 8px 16px;
+  border-bottom: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.information-page {
+  width: min(760px, calc(100% - 40px));
+  min-height: 65vh;
+  margin: 0 auto;
+  padding: 88px 0;
+}
+
+.information-page header {
+  margin-bottom: 56px;
+}
+
+.information-page h1 {
+  font-size: clamp(40px, 7vw, 68px);
+  letter-spacing: -0.055em;
+}
+
+.information-page section {
+  padding: 28px 0;
+  border-top: 1px solid var(--border);
+}
+
 .button {
   display: inline-flex;
   min-height: 44px;

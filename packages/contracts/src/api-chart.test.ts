@@ -225,7 +225,7 @@ describe('response and errors', () => {
   it('provides a stable strict API error envelope', () => {
     const error = {
       error: {
-        code: 'INVALID_DATASET',
+        code: 'validation_error',
         message: 'Duplicate CSV header',
         requestId: 'req_123',
         details: [{ path: 'data', message: 'Headers must be unique' }],
@@ -234,10 +234,10 @@ describe('response and errors', () => {
     expect(contracts.apiErrorEnvelopeSchema.parse(error)).toEqual(error);
     expect(
       contracts.apiErrorEnvelopeSchema.parse({
-        error: { code: 'VALIDATION_ERROR', message: 'Generation input exceeds the safe limit' },
+        error: { code: 'validation_error', message: 'Generation input exceeds the safe limit' },
       }),
     ).toEqual({
-      error: { code: 'VALIDATION_ERROR', message: 'Generation input exceeds the safe limit' },
+      error: { code: 'validation_error', message: 'Generation input exceeds the safe limit' },
     });
     expect(() =>
       contracts.apiErrorEnvelopeSchema.parse({ ...error, debuggingStack: 'secret' }),

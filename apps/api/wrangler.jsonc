@@ -6,8 +6,15 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "ENVIRONMENT": "local",
+    "APP_URL": "https://local.plotlume.test",
     "ALLOWED_ORIGINS": "http://localhost:5173",
     "CLERK_AUTHORIZED_PARTIES": "http://localhost:5173",
+    "CLERK_JWKS_URL": "https://replace-with-clerk-domain/.well-known/jwks.json",
+    "CLERK_ISSUER": "https://replace-with-clerk-domain",
+    "DEEPSEEK_BASE_URL": "https://api.deepseek.com",
+    "LEMON_VARIANT_1000": "replace-with-1000-credit-variant-id",
+    "LEMON_VARIANT_4000": "replace-with-4000-credit-variant-id",
+    "LEMON_VARIANT_12000": "replace-with-12000-credit-variant-id",
   },
   "d1_databases": [
     {
@@ -17,13 +24,26 @@
       "migrations_dir": "migrations",
     },
   ],
+  "r2_buckets": [
+    {
+      "binding": "CHART_ASSETS",
+      "bucket_name": "plotlume-assets-local",
+    },
+  ],
   "env": {
     "preview": {
       "name": "plotlume-api-preview",
       "vars": {
         "ENVIRONMENT": "preview",
+        "APP_URL": "https://preview.plotlume.com",
         "ALLOWED_ORIGINS": "https://preview.plotlume.com",
         "CLERK_AUTHORIZED_PARTIES": "https://preview.plotlume.com",
+        "CLERK_JWKS_URL": "https://replace-with-preview-clerk-domain/.well-known/jwks.json",
+        "CLERK_ISSUER": "https://replace-with-preview-clerk-domain",
+        "DEEPSEEK_BASE_URL": "https://api.deepseek.com",
+        "LEMON_VARIANT_1000": "replace-with-preview-1000-credit-variant-id",
+        "LEMON_VARIANT_4000": "replace-with-preview-4000-credit-variant-id",
+        "LEMON_VARIANT_12000": "replace-with-preview-12000-credit-variant-id",
       },
       "d1_databases": [
         {
@@ -33,13 +53,26 @@
           "migrations_dir": "migrations",
         },
       ],
+      "r2_buckets": [
+        {
+          "binding": "CHART_ASSETS",
+          "bucket_name": "plotlume-assets-preview",
+        },
+      ],
     },
     "production": {
       "name": "plotlume-api-production",
       "vars": {
         "ENVIRONMENT": "production",
+        "APP_URL": "https://plotlume.com",
         "ALLOWED_ORIGINS": "https://plotlume.com,https://www.plotlume.com",
         "CLERK_AUTHORIZED_PARTIES": "https://plotlume.com,https://www.plotlume.com",
+        "CLERK_JWKS_URL": "https://replace-with-production-clerk-domain/.well-known/jwks.json",
+        "CLERK_ISSUER": "https://replace-with-production-clerk-domain",
+        "DEEPSEEK_BASE_URL": "https://api.deepseek.com",
+        "LEMON_VARIANT_1000": "replace-with-production-1000-credit-variant-id",
+        "LEMON_VARIANT_4000": "replace-with-production-4000-credit-variant-id",
+        "LEMON_VARIANT_12000": "replace-with-production-12000-credit-variant-id",
       },
       "d1_databases": [
         {
@@ -47,6 +80,12 @@
           "database_name": "plotlume-production",
           "database_id": "replace-with-production-d1-database-id",
           "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "CHART_ASSETS",
+          "bucket_name": "plotlume-assets-production",
         },
       ],
     },

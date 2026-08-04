@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const apiErrorCodeSchema = z.enum([
+export const internalApiErrorCodeSchema = z.enum([
   'INVALID_REQUEST',
   'INVALID_DATASET',
   'INVALID_TRANSFORM',
@@ -10,6 +10,17 @@ export const apiErrorCodeSchema = z.enum([
   'GENERATION_FAILED',
   'NOT_FOUND',
   'INTERNAL_ERROR',
+]);
+
+export const apiErrorCodeSchema = z.enum([
+  'validation_error',
+  'authentication_error',
+  'authorization_error',
+  'not_found',
+  'rate_limited',
+  'insufficient_credits',
+  'generation_failed',
+  'internal_error',
 ]);
 
 const apiErrorDetailSchema = z.strictObject({
@@ -28,14 +39,15 @@ export const apiErrorEnvelopeSchema = z.strictObject({
 
 export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;
 export type ApiErrorEnvelope = z.infer<typeof apiErrorEnvelopeSchema>;
+export type InternalApiErrorCode = z.infer<typeof internalApiErrorCodeSchema>;
 
 export class PlotlumeValidationError extends Error {
-  readonly code: ApiErrorCode;
+  readonly code: InternalApiErrorCode;
   readonly details: readonly z.infer<typeof apiErrorDetailSchema>[];
 
   constructor(
     code: Extract<
-      ApiErrorCode,
+      InternalApiErrorCode,
       'INVALID_DATASET' | 'INVALID_TRANSFORM' | 'INVALID_REQUEST' | 'VALIDATION_ERROR'
     >,
     message: string,

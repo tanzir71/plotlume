@@ -84,6 +84,9 @@ export function PublicFooter() {
         <a href="/docs">Documentation</a>
         <a href="/pricing">Pricing</a>
         <a href="/app/playground">Playground</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/status">Status</a>
       </nav>
       <span>© 2026 Plotlume</span>
     </footer>

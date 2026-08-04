@@ -1,0 +1,11 @@
+{
+  "$schema": "../api/node_modules/wrangler/config-schema.json",
+  "name": "plotlume-web-production",
+  "compatibility_date": "2026-08-04",
+  "pages_build_output_dir": "dist",
+  // Pages variables are runtime configuration only. Set VITE_* values in the trusted
+  // build environment as documented in docs/deployment-cloudflare.md.
+  "vars": {
+    "DEPLOYMENT_KIND": "production-static-site",
+  },
+}

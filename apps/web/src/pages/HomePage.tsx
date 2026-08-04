@@ -5,6 +5,9 @@ import { PublicFooter, PublicShell } from '../components/PublicShell';
 import { Seo } from '../components/Seo';
 import { exampleCreateChartResponseCode } from '../data/apiExamples';
 import { revenueInsight, revenueSpec } from '../data/fixtures';
+import { publicRouteSeo } from '../seo/routes';
+
+const seo = publicRouteSeo('/');
 
 const requestCode = `curl https://api.plotlume.com/v1/charts \\
   -H "Authorization: Bearer $API_KEY" \\
@@ -25,6 +28,7 @@ export function HomePage() {
         title="Plotlume — AI Chart API for JSON & CSV"
         description="Turn JSON and CSV into clear charts, grounded findings, and hosted embeds with one API request."
         path="/"
+        structuredData={seo.structuredData}
       />
       <main>
         <section className="hero" id="product">

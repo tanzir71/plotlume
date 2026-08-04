@@ -1,0 +1,472 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Plotlume API",
+    "version": "1.0.0",
+    "description": "Generate, retrieve, and manage validated chart specifications. API keys are server-side secrets and must be sent as bearer tokens."
+  },
+  "servers": [{ "url": "https://api.plotlume.com", "description": "Production" }],
+  "tags": [
+    { "name": "Charts", "description": "Chart generation and lifecycle" },
+    { "name": "Usage", "description": "Credit balance and generation usage" }
+  ],
+  "paths": {
+    "/v1/charts": {
+      "post": {
+        "operationId": "createChart",
+        "summary": "Generate a chart",
+        "tags": ["Charts"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateChartRequest" },
+              "example": {
+                "prompt": "Show monthly revenue as a line chart",
+                "mode": "flash",
+                "data": {
+                  "format": "json",
+                  "rows": [
+                    { "month": "Jan", "revenue": 1200 },
+                    { "month": "Feb", "revenue": 1700 }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Chart generated and credits charged",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateChartResponse" },
+                "example": {
+                  "id": "chart_01K20PLOT123",
+                  "status": "ready",
+                  "chart": {
+                    "version": "1",
+                    "type": "line",
+                    "title": "Monthly revenue",
+                    "description": "Revenue by month",
+                    "data": [
+                      { "month": "Jan", "revenue": 1200 },
+                      { "month": "Feb", "revenue": 1700 }
+                    ],
+                    "xKey": "month",
+                    "series": [{ "key": "revenue", "label": "Revenue" }]
+                  },
+                  "card": {
+                    "title": "Revenue increased",
+                    "summary": "Revenue rose between January and February.",
+                    "findings": ["February revenue was 42% higher than January."]
+                  },
+                  "embed_url": "https://app.plotlume.com/e/public_01K20",
+                  "credits": { "charged": 1, "balance": 99 }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/AuthenticationError" },
+          "402": { "$ref": "#/components/responses/InsufficientCreditsError" },
+          "403": { "$ref": "#/components/responses/AuthorizationError" },
+          "429": { "$ref": "#/components/responses/RateLimitedError" },
+          "500": { "$ref": "#/components/responses/InternalError" },
+          "502": { "$ref": "#/components/responses/GenerationError" }
+        }
+      }
+    },
+    "/v1/charts/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Opaque chart identifier returned by createChart",
+          "schema": { "type": "string", "minLength": 1, "maxLength": 256 }
+        }
+      ],
+      "get": {
+        "operationId": "getChart",
+        "summary": "Retrieve a chart",
+        "tags": ["Charts"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Stored chart",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/GetChartResponse" },
+                "example": {
+                  "id": "chart_01K20PLOT123",
+                  "chart": {
+                    "version": "1",
+                    "type": "line",
+                    "title": "Monthly revenue",
+                    "description": "Revenue by month",
+                    "data": [
+                      { "month": "Jan", "revenue": 1200 },
+                      { "month": "Feb", "revenue": 1700 }
+                    ],
+                    "xKey": "month",
+                    "series": [{ "key": "revenue", "label": "Revenue" }]
+                  },
+                  "card": {
+                    "title": "Revenue increased",
+                    "summary": "Revenue rose between January and February.",
+                    "findings": ["February revenue was 42% higher than January."]
+                  },
+                  "theme": null,
+                  "embed_url": "https://app.plotlume.com/e/public_01K20",
+                  "created_at": 1787050800000
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationError" },
+          "403": { "$ref": "#/components/responses/AuthorizationError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteChart",
+        "summary": "Delete a chart",
+        "tags": ["Charts"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "204": { "description": "Chart deleted" },
+          "401": { "$ref": "#/components/responses/AuthenticationError" },
+          "403": { "$ref": "#/components/responses/AuthorizationError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "summary": "Retrieve usage and credit balance",
+        "tags": ["Usage"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Current account usage",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UsageResponse" },
+                "example": {
+                  "credits": 99,
+                  "reservedCredits": 0,
+                  "totalCreditsCharged": 1,
+                  "generations": 1
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthenticationError" },
+          "403": { "$ref": "#/components/responses/AuthorizationError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Plotlume API key"
+      }
+    },
+    "schemas": {
+      "Scalar": {
+        "type": ["string", "number", "boolean", "null"]
+      },
+      "ScalarRow": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 50,
+        "additionalProperties": { "$ref": "#/components/schemas/Scalar" }
+      },
+      "Theme": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "accent",
+          "background",
+          "foreground",
+          "grid",
+          "palette",
+          "font",
+          "radius"
+        ],
+        "properties": {
+          "mode": { "type": "string", "enum": ["light", "dark"] },
+          "accent": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "background": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "foreground": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "grid": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "palette": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+          },
+          "font": { "type": "string", "enum": ["geist", "system"] },
+          "radius": { "type": "number", "minimum": 0, "maximum": 12 }
+        }
+      },
+      "InputData": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["format", "rows"],
+            "properties": {
+              "format": { "const": "json" },
+              "rows": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/ScalarRow" }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["format", "content"],
+            "properties": {
+              "format": { "const": "csv" },
+              "content": { "type": "string" }
+            }
+          }
+        ]
+      },
+      "CreateChartRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["prompt", "data"],
+        "properties": {
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "mode": { "type": "string", "enum": ["flash", "pro"], "default": "flash" },
+          "data": { "$ref": "#/components/schemas/InputData" },
+          "theme": { "$ref": "#/components/schemas/Theme" }
+        }
+      },
+      "ChartSeries": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "color": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "stackId": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      },
+      "ChartSpec": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "type", "title", "description", "data"],
+        "properties": {
+          "version": { "const": "1" },
+          "type": {
+            "type": "string",
+            "enum": [
+              "kpi",
+              "table",
+              "line",
+              "area",
+              "bar",
+              "stacked-bar",
+              "pie",
+              "donut",
+              "scatter"
+            ]
+          },
+          "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2000,
+            "items": { "$ref": "#/components/schemas/ScalarRow" }
+          },
+          "xKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "categoryKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "valueKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "series": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": { "$ref": "#/components/schemas/ChartSeries" }
+          },
+          "axis": { "type": "object" },
+          "legend": { "type": "object" },
+          "format": { "type": "object" },
+          "theme": { "$ref": "#/components/schemas/Theme" }
+        }
+      },
+      "GeneratedCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "summary", "findings"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "findings": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+          }
+        }
+      },
+      "CreateChartResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "chart", "card", "embed_url", "credits"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "status": { "const": "ready" },
+          "chart": { "$ref": "#/components/schemas/ChartSpec" },
+          "card": { "$ref": "#/components/schemas/GeneratedCard" },
+          "embed_url": { "type": "string", "format": "uri", "pattern": "^https://" },
+          "credits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["charged", "balance"],
+            "properties": {
+              "charged": { "type": "integer", "minimum": 0 },
+              "balance": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      },
+      "GetChartResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "chart", "card", "theme", "embed_url", "created_at"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "chart": { "$ref": "#/components/schemas/ChartSpec" },
+          "card": { "$ref": "#/components/schemas/GeneratedCard" },
+          "theme": { "oneOf": [{ "$ref": "#/components/schemas/Theme" }, { "type": "null" }] },
+          "embed_url": { "type": "string", "format": "uri", "pattern": "^https://" },
+          "created_at": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "UsageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["credits", "reservedCredits", "totalCreditsCharged", "generations"],
+        "properties": {
+          "credits": { "type": "integer", "minimum": 0 },
+          "reservedCredits": { "type": "integer", "minimum": 0 },
+          "totalCreditsCharged": { "type": "integer", "minimum": 0 },
+          "generations": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "message"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "validation_error",
+                  "authentication_error",
+                  "authorization_error",
+                  "not_found",
+                  "rate_limited",
+                  "insufficient_credits",
+                  "generation_failed",
+                  "internal_error"
+                ]
+              },
+              "message": { "type": "string", "minLength": 1, "maxLength": 1000 },
+              "requestId": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "details": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "message"],
+                  "properties": {
+                    "path": { "type": "string", "minLength": 1 },
+                    "message": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": {
+      "ApiError": {
+        "summary": "Validation failure",
+        "value": {
+          "error": {
+            "code": "validation_error",
+            "message": "Invalid chart request",
+            "requestId": "req_01K20PLOT123",
+            "details": [{ "path": "data.rows", "message": "Expected at least one row" }]
+          }
+        }
+      }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "The request did not satisfy the public contract",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "AuthenticationError": {
+        "description": "The API key is missing or invalid",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "AuthorizationError": {
+        "description": "The request origin is not authorized",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "InsufficientCreditsError": {
+        "description": "The account does not have enough credits",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "RateLimitedError": {
+        "description": "The generation rate limit was exceeded",
+        "headers": {
+          "Retry-After": {
+            "schema": { "type": "integer", "minimum": 1 },
+            "description": "Seconds before retrying"
+          }
+        },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "NotFoundError": {
+        "description": "The requested chart or account was not found",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "GenerationError": {
+        "description": "The upstream chart generation failed",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "InternalError": {
+        "description": "The service encountered an internal error",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      }
+    }
+  }
+}

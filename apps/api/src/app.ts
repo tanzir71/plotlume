@@ -8,6 +8,7 @@ import {
   estimateCreditReservation,
   normalizeDataset,
   type ApiErrorCode,
+  type InternalApiErrorCode,
 } from '@plotlume/contracts';
 import { Hono, type Context, type Next } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
@@ -32,6 +33,7 @@ export const WEBHOOK_REQUEST_MAX_BYTES = 64 * 1_024;
 
 export interface Bindings {
   DB: D1Database;
+  CHART_ASSETS: R2Bucket;
   ENVIRONMENT: 'local' | 'preview' | 'production';
   APP_URL: string;
   ALLOWED_ORIGINS: string;
@@ -68,14 +70,15 @@ export interface AppDependencies {
 function errorResponse(
   context: AppContext,
   status: ContentfulStatusCode,
-  code: ApiErrorCode,
+  code: ApiErrorCode | InternalApiErrorCode,
   message: string,
   details?: Array<{ path: string; message: string }>,
 ) {
+  const publicCode = publicErrorCode(code, status);
   return context.json(
     {
       error: {
-        code,
+        code: publicCode,
         message,
         requestId: context.get('requestId'),
         ...(details && details.length > 0 ? { details } : {}),
@@ -83,6 +86,29 @@ function errorResponse(
     },
     status,
   );
+}
+
+const internalToPublicErrorCode: Record<InternalApiErrorCode, ApiErrorCode> = {
+  INVALID_REQUEST: 'validation_error',
+  INVALID_DATASET: 'validation_error',
+  INVALID_TRANSFORM: 'validation_error',
+  VALIDATION_ERROR: 'validation_error',
+  INSUFFICIENT_CREDITS: 'insufficient_credits',
+  RATE_LIMITED: 'rate_limited',
+  GENERATION_FAILED: 'generation_failed',
+  NOT_FOUND: 'not_found',
+  INTERNAL_ERROR: 'internal_error',
+};
+
+function publicErrorCode(
+  code: ApiErrorCode | InternalApiErrorCode,
+  status: ContentfulStatusCode,
+): ApiErrorCode {
+  if (status === 401) return 'authentication_error';
+  if (status === 403) return 'authorization_error';
+  return code in internalToPublicErrorCode
+    ? internalToPublicErrorCode[code as InternalApiErrorCode]
+    : (code as ApiErrorCode);
 }
 
 function bearerToken(context: AppContext): string | null {
@@ -324,7 +350,7 @@ export function createApp(dependencies: AppDependencies = {}) {
         'INVALID_REQUEST',
         'Invalid API key request',
         parsed.error.issues.map((issue) => ({
-          path: issue.path.join('.'),
+          path: issue.path.join('.') || '$',
           message: issue.message,
         })),
       );
@@ -378,7 +404,7 @@ export function createApp(dependencies: AppDependencies = {}) {
         'INVALID_REQUEST',
         'Invalid chart request',
         parsed.error.issues.map((issue) => ({
-          path: issue.path.join('.'),
+          path: issue.path.join('.') || '$',
           message: issue.message,
         })),
       );
