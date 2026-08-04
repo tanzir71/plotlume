@@ -204,4 +204,29 @@ describe('generation pipeline', () => {
 
     expect(upstreamBody?.max_tokens).toBe(321);
   });
+
+  it.each([
+    ['negative prompt_tokens', { prompt_tokens: -1, completion_tokens: 0 }],
+    ['negative completion_tokens', { prompt_tokens: 0, completion_tokens: -1 }],
+    ['unsafe prompt_tokens', { prompt_tokens: Number.MAX_SAFE_INTEGER + 1, completion_tokens: 0 }],
+    [
+      'unsafe completion_tokens',
+      { prompt_tokens: 0, completion_tokens: Number.MAX_SAFE_INTEGER + 1 },
+    ],
+  ])('rejects %s at the DeepSeek boundary', async (_name, usage) => {
+    const fetcher = (async () =>
+      Response.json({ choices: [{ message: { content: '{}' } }], usage })) as typeof fetch;
+    const client = new DeepSeekClient('secret', 'https://deepseek.test', fetcher);
+
+    await expect(
+      client.complete({
+        model: 'deepseek-v4-flash',
+        messages: [{ role: 'user', content: 'JSON' }],
+        responseFormat: { type: 'json_object' },
+        thinking: { type: 'disabled' },
+        timeoutMs: 45_000,
+        maxTokens: 321,
+      }),
+    ).rejects.toBeInstanceOf(GenerationError);
+  });
 });

@@ -247,8 +247,10 @@ export class DeepSeekClient implements ChatCompletionClient {
       const usage = payload.usage;
       if (
         !usage ||
-        !Number.isInteger(usage.prompt_tokens) ||
-        !Number.isInteger(usage.completion_tokens)
+        !Number.isSafeInteger(usage.prompt_tokens) ||
+        usage.prompt_tokens! < 0 ||
+        !Number.isSafeInteger(usage.completion_tokens) ||
+        usage.completion_tokens! < 0
       ) {
         throw new GenerationError();
       }

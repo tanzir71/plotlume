@@ -251,18 +251,19 @@ describe('API integration', () => {
     expect(response.status).toBe(201);
   });
 
-  it('accepts quote-and-newline-heavy CSV when escaping expands only the envelope', async () => {
-    const { app } = testApp();
-    const owner = await bootstrapAndKey(app, 'escaped-csv-owner');
-    const note = '"\n'.repeat(60_000);
-    const csv = `month,revenue,note\nJan,1,"${note.replaceAll('"', '""')}"`;
-    expect(new TextEncoder().encode(csv).byteLength).toBeLessThan(MAX_DATASET_BYTES);
+  it('accepts near-limit CSV whose JSON control-character escaping expands sixfold', async () => {
+    const { app, calls } = testApp();
+    const owner = await bootstrapAndKey(app, 'control-csv-owner');
+    const prefix = 'month,revenue,note\nJan,1,"';
+    const suffix = '"';
+    const csv = `${prefix}${'\u0001'.repeat(MAX_DATASET_BYTES - prefix.length - suffix.length)}${suffix}`;
+    expect(new TextEncoder().encode(csv).byteLength).toBe(MAX_DATASET_BYTES);
     const body = JSON.stringify({
       prompt: 'chart',
       mode: 'flash',
       data: { format: 'csv', content: csv },
     });
-    expect(new TextEncoder().encode(body).byteLength).toBeGreaterThan(MAX_DATASET_BYTES);
+    expect(new TextEncoder().encode(body).byteLength).toBeGreaterThan(5 * MAX_DATASET_BYTES);
 
     const response = await app.request(
       '/v1/charts',
@@ -275,6 +276,7 @@ describe('API integration', () => {
     );
 
     expect(response.status).toBe(201);
+    expect(calls).toHaveLength(2);
   });
 
   it('bounds internal API-key bodies before parsing or inserting a key', async () => {
@@ -389,6 +391,61 @@ describe('API integration', () => {
     const dump = JSON.stringify(contents);
     expect(dump).not.toContain(prompt);
     expect(dump).not.toContain('PRIVATE_ROW_SENTINEL');
+  });
+
+  it('releases the reservation with sanitized usage when token accounting overflows', async () => {
+    let call = 0;
+    const app = createApp({
+      sessionVerifier: {
+        async verify(token) {
+          return { sub: token.replace('session:', '') };
+        },
+      },
+      generationClient: {
+        async complete() {
+          const content = call++ === 0 ? plan : card;
+          return { content, inputTokens: Number.MAX_SAFE_INTEGER, outputTokens: 0 };
+        },
+      },
+    });
+    const owner = await bootstrapAndKey(app, 'accounting-overflow-owner');
+
+    const response = await app.request(
+      '/v1/charts',
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${owner.key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: 'chart',
+          mode: 'flash',
+          data: { format: 'json', rows: [{ month: 'Jan', revenue: 1 }] },
+        }),
+      },
+      environment(),
+    );
+
+    expect(response.status).toBe(502);
+    expect((await response.json()) as object).toMatchObject({
+      error: { code: 'GENERATION_FAILED', message: 'Chart generation failed' },
+    });
+    expect(await new D1Repository(env.DB).getAccount(owner.accountId)).toMatchObject({
+      credits: 50,
+      reservedCredits: 0,
+    });
+    expect(
+      await env.DB.prepare(
+        `SELECT status, error_code, input_tokens, output_tokens, weighted_tokens
+         FROM usage_events WHERE account_id = ?`,
+      )
+        .bind(owner.accountId)
+        .first(),
+    ).toEqual({
+      status: 'failed',
+      error_code: 'GENERATION_FAILED',
+      input_tokens: 0,
+      output_tokens: 0,
+      weighted_tokens: 0,
+    });
   });
 
   it('records billable successful upstream usage when shared repair fails', async () => {

@@ -24,7 +24,7 @@ import {
 import { D1Repository, type Account, type UsageWrite } from './repository';
 import { processLemonWebhook, verifyLemonSignature } from './webhook';
 
-export const CREATE_CHART_REQUEST_MAX_BYTES = 2 * MAX_DATASET_BYTES + 32 * 1_024;
+export const CREATE_CHART_REQUEST_MAX_BYTES = 6 * MAX_DATASET_BYTES + 32 * 1_024;
 export const INTERNAL_API_KEY_REQUEST_MAX_BYTES = 8 * 1_024;
 export const WEBHOOK_REQUEST_MAX_BYTES = 64 * 1_024;
 
@@ -361,6 +361,9 @@ export function createApp(dependencies: AppDependencies = {}) {
       durationMs: 0,
     };
     let generated: Awaited<ReturnType<typeof generateChart>>;
+    let usage: UsageWrite;
+    let actualCredits: number;
+    let responseTemplate: z.infer<typeof createChartResponseSchema>;
     try {
       const client =
         dependencies.generationClient ??
@@ -374,27 +377,8 @@ export function createApp(dependencies: AppDependencies = {}) {
         rows: dataset.rows,
         theme: parsed.data.theme,
       });
-    } catch (error) {
-      const failedUsage =
-        error instanceof GenerationError
-          ? usageFromCalls(parsed.data.mode, error.usage, Math.max(0, clock() - startedAt))
-          : { ...emptyUsage, durationMs: Math.max(0, clock() - startedAt) };
-      await repository.releaseGeneration(account.id, requestId, failedUsage, 'GENERATION_FAILED');
-      return errorResponse(
-        context,
-        502,
-        'GENERATION_FAILED',
-        error instanceof GenerationError ? error.message : 'Chart generation failed',
-      );
-    }
-    const usage = usageFromCalls(
-      parsed.data.mode,
-      generated.usage,
-      Math.max(0, clock() - startedAt),
-    );
-    const actualCredits = calculateCreditCharge(parsed.data.mode, generated.usage);
-    let responseTemplate;
-    try {
+      usage = usageFromCalls(parsed.data.mode, generated.usage, Math.max(0, clock() - startedAt));
+      actualCredits = calculateCreditCharge(parsed.data.mode, generated.usage);
       responseTemplate = createChartResponseSchema.parse({
         id,
         status: 'ready',
@@ -403,9 +387,23 @@ export function createApp(dependencies: AppDependencies = {}) {
         embed_url: embedUrl,
         credits: { charged: actualCredits, balance: 0 },
       });
-    } catch {
-      await repository.releaseGeneration(account.id, requestId, usage, 'GENERATION_FAILED');
-      return errorResponse(context, 502, 'GENERATION_FAILED', 'Chart generation failed');
+    } catch (error) {
+      const durationMs = Math.max(0, clock() - startedAt);
+      let failedUsage = { ...emptyUsage, durationMs };
+      if (error instanceof GenerationError) {
+        try {
+          failedUsage = usageFromCalls(parsed.data.mode, error.usage, durationMs);
+        } catch {
+          // Untrusted or overflowing token usage is persisted only as sanitized zero usage.
+        }
+      }
+      await repository.releaseGeneration(account.id, requestId, failedUsage, 'GENERATION_FAILED');
+      return errorResponse(
+        context,
+        502,
+        'GENERATION_FAILED',
+        error instanceof GenerationError ? error.message : 'Chart generation failed',
+      );
     }
     let completion: Awaited<ReturnType<D1Repository['completeGeneration']>>;
     try {
