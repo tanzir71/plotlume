@@ -1,19 +1,10 @@
-import {
-  BarChart3,
-  BookOpen,
-  CreditCard,
-  KeyRound,
-  Menu,
-  Moon,
-  PlaySquare,
-  Sun,
-  X,
-} from 'lucide-react';
+import { BarChart3, BookOpen, CreditCard, KeyRound, Menu, PlaySquare, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 
 import { Wordmark } from '../components/Brand';
 import type { RuntimeConfig } from '../config/runtime';
+import { ThemeControl, useTheme } from '../theme/ThemeProvider';
 
 const navigation = [
   { to: '/app/playground', label: 'Playground', icon: PlaySquare },
@@ -39,14 +30,13 @@ export function DashboardShell({
   config: RuntimeConfig;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const { resolvedTheme } = useTheme();
   const location = useLocation();
-  const toggleTheme = () => setTheme((current) => (current === 'light' ? 'dark' : 'light'));
 
   return (
     <div
       className="dashboard"
-      data-theme={theme}
+      data-theme={resolvedTheme}
       data-testid="application-root"
       data-preview-mode={config.previewMode}
       data-api-access={config.apiBaseUrl === null ? 'disabled' : 'enabled'}
@@ -98,13 +88,7 @@ export function DashboardShell({
           <strong>{titles[location.pathname] ?? 'Plotlume'}</strong>
           <div>
             <span>48 credits</span>
-            <button
-              className="icon-button"
-              onClick={toggleTheme}
-              aria-label={`Use ${theme === 'light' ? 'dark' : 'light'} theme`}
-            >
-              {theme === 'light' ? <Sun /> : <Moon />}
-            </button>
+            <ThemeControl />
             <a href="/docs">
               Docs <BookOpen />
             </a>

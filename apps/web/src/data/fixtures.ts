@@ -36,10 +36,20 @@ export const playgroundSpec: ChartSpecV1 = {
 };
 
 export const revenueInsight = {
-  summary: 'Revenue increased from 50 in 2022 to 93 in 2026, with growth accelerating after 2024.',
+  summary:
+    'Revenue increased from 50 in 2022 to 93 in 2026, a 38% total growth. Growth accelerated after 2024, with the largest gain in the final year.',
   findings: [
-    { title: 'New high', body: 'Revenue reached 93 in 2026, up 20% year over year.' },
-    { title: 'Momentum strengthened', body: 'The largest gains arrived in the final two years.' },
+    { body: 'Revenue reached a new high in 2026 at 93, up 20% year over year.' },
+    { body: 'Growth accelerated after 2024, adding 29 units across the last two years.' },
+  ],
+};
+
+export const docsInsight = {
+  summary:
+    'Revenue increased from $50M in 2022 to $93M in 2026, a total growth of 86%. Growth accelerated in 2025, with year-over-year expansion of 30%.',
+  findings: [
+    { body: 'Growth momentum strengthened in 2025, adding $19M versus 2024.' },
+    { body: 'Five-year CAGR of 16% reflects consistent expansion.' },
   ],
 };
 

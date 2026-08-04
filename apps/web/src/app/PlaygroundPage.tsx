@@ -1,38 +1,52 @@
+import type { CreateChartResponse, Mode } from '@plotlume/contracts';
 import { Check, Code2, Copy, MoreHorizontal, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 
-import { createChart, sanitizeApiError } from '../api/client';
-import { useAuthToken } from '../auth/token';
-import { InsightCard } from '../components/InsightCard';
+import { createChart, parseChartInput, sanitizeApiError } from '../api/client';
+import { appendChartHistory } from '../api/history';
+import { InsightCard, type Finding } from '../components/InsightCard';
 import type { RuntimeConfig } from '../config/runtime';
 import { fixtureCsv, fixtureJson, playgroundInsight, playgroundSpec } from '../data/fixtures';
 
-type Model = 'flash' | 'pro';
 type DataFormat = 'json' | 'csv';
 type ResultTab = 'spec' | 'embed' | 'response';
 
-const embedCode = `<iframe src="https://plotlume.com/e/fixture-revenue" width="100%" height="560" loading="lazy"></iframe>`;
-const responseCode = JSON.stringify(
-  {
-    id: 'chart_fixture_q2',
-    status: 'ready',
-    embed_url: 'https://plotlume.com/e/fixture-revenue',
-    chart: playgroundSpec,
+interface PlaygroundResult {
+  response: CreateChartResponse;
+  findings: Finding[];
+}
+
+const fixtureResponse: CreateChartResponse = {
+  id: 'chart_fixture_q2',
+  status: 'ready',
+  chart: playgroundSpec,
+  card: {
+    title: playgroundSpec.title,
+    summary: playgroundInsight.summary,
+    findings: playgroundInsight.findings.map((finding) => finding.body),
   },
-  null,
-  2,
-);
+  embed_url: 'https://plotlume.com/e/fixture-revenue',
+  credits: { charged: 0, balance: 48 },
+};
+
+const fixtureResult: PlaygroundResult = {
+  response: fixtureResponse,
+  findings: playgroundInsight.findings,
+};
+
+function embedCode(url: string): string {
+  return `<iframe src="${url}" width="100%" height="560" loading="lazy"></iframe>`;
+}
 
 export function PlaygroundPage({ config }: { config: RuntimeConfig }) {
-  const getToken = useAuthToken();
-  const [model, setModel] = useState<Model>('flash');
+  const [model, setModel] = useState<Mode>('flash');
   const [format, setFormat] = useState<DataFormat>('json');
   const [prompt, setPrompt] = useState(
     'Show monthly revenue and highlight the strongest growth period.',
   );
   const [data, setData] = useState({ json: fixtureJson, csv: fixtureCsv });
   const [resultTab, setResultTab] = useState<ResultTab>('spec');
-  const [generated, setGenerated] = useState(true);
+  const [result, setResult] = useState<PlaygroundResult | null>(fixtureResult);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -42,46 +56,66 @@ export function PlaygroundPage({ config }: { config: RuntimeConfig }) {
   const generate = async () => {
     if (!prompt.trim()) {
       setError('Add a prompt before generating a chart.');
-      setGenerated(false);
+      setResult(null);
       return;
     }
     if (!data[format].trim()) {
       setError('Add JSON or CSV data before generating a chart.');
-      setGenerated(false);
+      setResult(null);
+      return;
+    }
+    if (config.previewMode === 'live' && !apiKey.trim()) {
+      setError('Add an API key or keep one for this browser session.');
       return;
     }
     setError(null);
     setLoading(true);
     try {
       if (config.previewMode === 'live' && config.apiBaseUrl) {
-        if (rememberSession && apiKey) sessionStorage.setItem('plotlume-api-key', apiKey);
-        const token = await getToken();
-        await createChart(
-          { apiBaseUrl: config.apiBaseUrl, apiKey, token },
-          { prompt, data: data[format], format, model },
+        const request = {
+          prompt: prompt.trim(),
+          mode: model,
+          data: parseChartInput(format, data[format]),
+        };
+        const response = await createChart(
+          { apiBaseUrl: config.apiBaseUrl, apiKey: apiKey.trim() },
+          request,
         );
+        if (rememberSession) sessionStorage.setItem('plotlume-api-key', apiKey.trim());
+        appendChartHistory(response, model);
+        setResult({
+          response,
+          findings: response.card.findings.map((body) => ({ body })),
+        });
+      } else {
+        setResult(fixtureResult);
       }
-      setGenerated(true);
     } catch (caught) {
-      setGenerated(false);
-      setError(sanitizeApiError(caught));
+      setResult(null);
+      setError(
+        caught instanceof Error && caught.message.startsWith('JSON data')
+          ? caught.message
+          : sanitizeApiError(caught),
+      );
     } finally {
       setLoading(false);
     }
   };
 
   const copySpec = async () => {
-    await navigator.clipboard.writeText(JSON.stringify(playgroundSpec, null, 2));
+    if (!result) return;
+    await navigator.clipboard.writeText(JSON.stringify(result.response.chart, null, 2));
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   };
 
-  const resultCode =
-    resultTab === 'spec'
-      ? JSON.stringify(playgroundSpec, null, 2)
+  const resultCode = !result
+    ? ''
+    : resultTab === 'spec'
+      ? JSON.stringify(result.response.chart, null, 2)
       : resultTab === 'embed'
-        ? embedCode
-        : responseCode;
+        ? embedCode(result.response.embed_url)
+        : JSON.stringify(result.response, null, 2);
 
   return (
     <main className="playground-page">
@@ -168,19 +202,20 @@ export function PlaygroundPage({ config }: { config: RuntimeConfig }) {
       </section>
 
       <section className="playground-result" aria-live="polite">
-        {generated ? (
+        {result ? (
           <>
             <InsightCard
-              spec={playgroundSpec}
-              summary={playgroundInsight.summary}
-              findings={playgroundInsight.findings}
+              spec={result.response.chart}
+              title={result.response.card.title}
+              summary={result.response.card.summary}
+              findings={result.findings}
               actions={
                 <>
                   <button type="button" onClick={copySpec}>
                     {copied ? <Check /> : <Copy />}
                     {copied ? 'Copied' : 'Copy spec'}
                   </button>
-                  <a href="/e/fixture-revenue" target="_blank" rel="noreferrer">
+                  <a href={result.response.embed_url} target="_blank" rel="noreferrer">
                     <Code2 />
                     Open embed
                   </a>

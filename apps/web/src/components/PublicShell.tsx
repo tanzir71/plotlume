@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 
+import { ThemeControl, useTheme } from '../theme/ThemeProvider';
 import { Wordmark } from './Brand';
 
 export function PublicShell({ children, docs = false }: { children: ReactNode; docs?: boolean }) {
+  const { resolvedTheme } = useTheme();
   return (
-    <div className="public-shell">
+    <div className="public-shell" data-theme={resolvedTheme}>
       <header className={`public-header ${docs ? 'docs-header' : ''}`}>
         <NavLink to="/" className="brand-link" aria-label="Plotlume home">
           <Wordmark />
@@ -26,6 +28,7 @@ export function PublicShell({ children, docs = false }: { children: ReactNode; d
           )}
         </nav>
         <div className="header-actions">
+          <ThemeControl />
           {docs ? (
             <span className="doc-search">
               ⌕&nbsp; Search docs… <kbd>/</kbd>

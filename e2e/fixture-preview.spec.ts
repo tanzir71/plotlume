@@ -12,6 +12,7 @@ test.describe('desktop fixture product', () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
   test('homepage presents the approved promise and safe runtime', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(
       page.getByRole('heading', { name: 'Make your data impossible to miss.' }),
@@ -24,6 +25,9 @@ test.describe('desktop fixture product', () => {
     await expect(
       page.getByRole('heading', { name: 'Revenue grew 38% as expansion accelerated' }),
     ).toBeVisible();
+    await page.getByRole('combobox', { name: 'Theme' }).selectOption('system');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await page.evaluate(() => localStorage.getItem('plotlume-theme'))).toBe('system');
     await expectNoHorizontalOverflow(page);
   });
 
@@ -41,6 +45,12 @@ test.describe('desktop fixture product', () => {
     await expect(page.getByText('Generated locally — no credits used.')).toBeVisible();
     await page.getByRole('tab', { name: 'Response' }).click();
     await expect(page.getByTestId('result-code')).toContainText('embed_url');
+    await page.goto('/app/charts');
+    await expect(page.getByRole('heading', { name: 'Charts' })).toBeVisible();
+    await expect(page.getByText('Monthly revenue gained momentum in Q2')).toBeVisible();
+    await page.goto('/app/usage');
+    await expect(page.getByRole('heading', { name: 'Usage' })).toBeVisible();
+    await expect(page.locator('.balance-card strong')).toHaveText('48 credits');
     await expectNoHorizontalOverflow(page);
   });
 

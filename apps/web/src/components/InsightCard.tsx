@@ -11,6 +11,7 @@ export interface Finding {
 
 interface InsightCardProps {
   spec: ChartSpecV1;
+  title?: string;
   summary: string;
   findings: Finding[];
   source?: string;
@@ -20,6 +21,7 @@ interface InsightCardProps {
 
 export function InsightCard({
   spec,
+  title,
   summary,
   findings,
   source = 'customer data',
@@ -29,7 +31,7 @@ export function InsightCard({
   return (
     <article className={`insight-card ${compact ? 'is-compact' : ''}`}>
       <header className="insight-header">
-        <h2>{spec.title}</h2>
+        <h2>{title ?? spec.title}</h2>
         {actions ? <div className="insight-actions">{actions}</div> : null}
       </header>
       <ChartRenderer spec={spec} compact={compact} />

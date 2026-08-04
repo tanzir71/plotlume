@@ -3,20 +3,23 @@ import { useState } from 'react';
 import { InsightCard } from '../components/InsightCard';
 import { PublicFooter, PublicShell } from '../components/PublicShell';
 import { Seo } from '../components/Seo';
-import { revenueInsight, revenueSpec } from '../data/fixtures';
+import { docsInsight, revenueSpec } from '../data/fixtures';
+import type { ThemePreference } from '../theme/ThemeProvider';
 
 const examples = {
   cURL: `curl https://api.plotlume.com/v1/charts \\
   -H "Authorization: Bearer $PLOTLUME_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"prompt":"Show revenue growth","data":{"type":"json","rows":[]}}'`,
+  -d '{"prompt":"Show revenue growth","mode":"flash","data":{"format":"json","rows":[]}}'`,
   TypeScript: `const chart = await plotlume.charts.create({
   prompt: "Show revenue growth",
-  data: { type: "json", rows }
+  mode: "flash",
+  data: { format: "json", rows }
 });`,
   Python: `chart = plotlume.charts.create(
     prompt="Show revenue growth",
-    data={"type": "json", "rows": rows},
+    mode="flash",
+    data={"format": "json", "rows": rows},
 )`,
 };
 
@@ -31,7 +34,7 @@ const iframeCode = `<iframe
 
 export function DocsPage() {
   const [language, setLanguage] = useState<keyof typeof examples>('cURL');
-  const [previewTheme, setPreviewTheme] = useState<'light' | 'dark'>('light');
+  const [previewTheme, setPreviewTheme] = useState<ThemePreference>('light');
   return (
     <PublicShell docs>
       <Seo
@@ -51,8 +54,8 @@ export function DocsPage() {
         <section className="docs-preview" data-theme={previewTheme}>
           <InsightCard
             spec={revenueSpec}
-            summary={revenueInsight.summary}
-            findings={revenueInsight.findings}
+            summary={docsInsight.summary}
+            findings={docsInsight.findings}
             actions={
               <>
                 <button type="button" onClick={() => setPreviewTheme('light')}>
@@ -60,6 +63,9 @@ export function DocsPage() {
                 </button>
                 <button type="button" onClick={() => setPreviewTheme('dark')}>
                   Dark preview
+                </button>
+                <button type="button" onClick={() => setPreviewTheme('system')}>
+                  System preview
                 </button>
               </>
             }
@@ -69,10 +75,7 @@ export function DocsPage() {
         <section className="embed-docs" id="examples">
           <div className="embed-heading">
             <h2>Embed anywhere</h2>
-            <p>
-              Every generated chart can include a responsive, unlisted URL. The embed carries no
-              dashboard navigation.
-            </p>
+            <p>Every generated chart includes a responsive, unlisted URL.</p>
           </div>
           <div className="embed-builder">
             <div className="embed-code">
@@ -88,10 +91,11 @@ export function DocsPage() {
                 Theme
                 <select
                   value={previewTheme}
-                  onChange={(event) => setPreviewTheme(event.target.value as 'light' | 'dark')}
+                  onChange={(event) => setPreviewTheme(event.target.value as ThemePreference)}
                 >
                   <option>light</option>
                   <option>dark</option>
+                  <option>system</option>
                 </select>
               </label>
               <label>
@@ -109,8 +113,8 @@ export function DocsPage() {
           <div className="dark-embed-preview" data-theme="dark">
             <InsightCard
               spec={revenueSpec}
-              summary={revenueInsight.summary}
-              findings={revenueInsight.findings}
+              summary={docsInsight.summary}
+              findings={docsInsight.findings}
               compact
             />
           </div>

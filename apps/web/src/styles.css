@@ -193,6 +193,19 @@ pre {
   height: 18px;
   stroke-width: 1.6;
 }
+.theme-control {
+  display: inline-flex;
+}
+.theme-control select {
+  height: 34px;
+  max-width: 86px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 25px 0 9px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
 
 .wordmark {
   display: inline-flex;
@@ -1236,6 +1249,14 @@ pre {
 .table-row a,
 .table-row button {
   color: var(--primary-strong);
+}
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.usage-table .table-row {
+  grid-template-columns: repeat(2, 1fr);
 }
 .table-row button {
   justify-self: start;

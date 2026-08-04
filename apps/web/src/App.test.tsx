@@ -23,6 +23,7 @@ describe('public routes', () => {
     document.documentElement.removeAttribute('data-theme');
     document.head.querySelectorAll('[data-plotlume-meta]').forEach((node) => node.remove());
     sessionStorage.clear();
+    localStorage.clear();
   });
 
   it('renders the exact homepage promise and deterministic metadata', async () => {
@@ -32,6 +33,17 @@ describe('public routes', () => {
       screen.getByRole('heading', { name: 'Make your data impossible to miss.' }),
     ).toBeTruthy();
     expect(screen.getByText('The AI chart API for JSON and CSV.', { exact: false })).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Revenue increased from 50 in 2022 to 93 in 2026, a 38% total growth. Growth accelerated after 2024, with the largest gain in the final year.',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('Revenue reached a new high in 2026 at 93, up 20% year over year.'),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('Growth accelerated after 2024, adding 29 units across the last two years.'),
+    ).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Get API key' })[0]?.getAttribute('href')).toBe(
       '/app/api-keys',
     );
@@ -69,6 +81,19 @@ describe('public routes', () => {
     expect(screen.getByText('GET /v1/usage')).toBeTruthy();
     expect(screen.getByText(/<iframe/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Dark preview' })).toBeTruthy();
+    expect(
+      screen.getByText('Every generated chart includes a responsive, unlisted URL.'),
+    ).toBeTruthy();
+    expect(screen.getByText(/"format":"json"/)).toBeTruthy();
+    expect(screen.queryByText(/"type":"json"/)).toBeNull();
+  });
+
+  it('applies the shared system theme preference to the public product', async () => {
+    const user = userEvent.setup();
+    renderRoute('/');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Theme' }), 'system');
+    expect(localStorage.getItem('plotlume-theme')).toBe('system');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 
   it('renders stable not-found UI for /404 and unknown routes', () => {

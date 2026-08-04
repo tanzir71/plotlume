@@ -1,32 +1,63 @@
+import {
+  chartSpecV1Schema,
+  generatedCardSchema,
+  themeTokensSchema,
+  type ChartSpecV1,
+} from '@plotlume/contracts';
 import { Check, Copy, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { chartSpecV1Schema, type ChartSpecV1 } from '@plotlume/contracts';
 
-import { InsightCard, type Finding } from '../components/InsightCard';
+import { InsightCard } from '../components/InsightCard';
 import { Seo } from '../components/Seo';
 import type { RuntimeConfig } from '../config/runtime';
 import { revenueInsight, revenueSpec } from '../data/fixtures';
+import { useTheme, type ThemePreference } from '../theme/ThemeProvider';
 
-type EmbedTheme = 'light' | 'dark' | 'system';
 interface EmbedContent {
   spec: ChartSpecV1;
-  summary: string;
-  findings: Finding[];
-  source?: string;
+  card: { title: string; summary: string; findings: string[] };
+  returnedTheme: 'light' | 'dark' | null;
 }
 
-function parseTheme(value: string | null): EmbedTheme {
-  return value === 'dark' || value === 'system' ? value : 'light';
+function queryTheme(value: string | null): ThemePreference | null {
+  return value === 'light' || value === 'dark' || value === 'system' ? value : null;
+}
+
+function parseEmbedPayload(value: unknown): EmbedContent {
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    throw new Error('Invalid embed response');
+  const payload = value as Record<string, unknown>;
+  const chart = chartSpecV1Schema.safeParse(payload['chart']);
+  const card = generatedCardSchema.safeParse(payload['card']);
+  const theme = payload['theme'] === null ? null : themeTokensSchema.safeParse(payload['theme']);
+  if (!chart.success || !card.success || (theme !== null && !theme.success))
+    throw new Error('Invalid embed response');
+  return {
+    spec: chart.data,
+    card: card.data,
+    returnedTheme: theme === null ? null : theme.data.mode,
+  };
 }
 
 export function EmbedPage({ config }: { config: RuntimeConfig }) {
   const { opaqueId = '' } = useParams();
   const [searchParams] = useSearchParams();
-  const [theme, setTheme] = useState<EmbedTheme>(() => parseTheme(searchParams.get('theme')));
+  const { theme: productTheme } = useTheme();
+  const [themeOverride, setThemeOverride] = useState<ThemePreference | null>(() =>
+    queryTheme(searchParams.get('theme')),
+  );
   const [content, setContent] = useState<EmbedContent | null>(() =>
     config.previewMode === 'fixture'
-      ? { spec: revenueSpec, summary: revenueInsight.summary, findings: revenueInsight.findings }
+      ? {
+          spec: revenueSpec,
+          card: {
+            title: revenueSpec.title,
+            summary: revenueInsight.summary,
+            findings: revenueInsight.findings.map((finding) => finding.body),
+          },
+          returnedTheme: null,
+        }
       : null,
   );
   const [status, setStatus] = useState<'loading' | 'ready' | 'not-found' | 'error'>(() =>
@@ -47,21 +78,7 @@ export function EmbedPage({ config }: { config: RuntimeConfig }) {
           return;
         }
         if (!response.ok) throw new Error('Embed unavailable');
-        const payload = (await response.json()) as Record<string, unknown>;
-        const parsed = chartSpecV1Schema.safeParse(payload['chart'] ?? payload['spec']);
-        if (!parsed.success) throw new Error('Invalid chart response');
-        setContent({
-          spec: parsed.data,
-          summary: String(payload['summary'] ?? ''),
-          findings: Array.isArray(payload['findings'])
-            ? payload['findings'].filter(
-                (item): item is Finding =>
-                  typeof item === 'object' &&
-                  item !== null &&
-                  typeof (item as Finding).body === 'string',
-              )
-            : [],
-        });
+        setContent(parseEmbedPayload(await response.json()));
         setStatus('ready');
       })
       .catch((error) => {
@@ -70,16 +87,18 @@ export function EmbedPage({ config }: { config: RuntimeConfig }) {
     return () => controller.abort();
   }, [config.apiBaseUrl, config.previewMode, opaqueId]);
 
+  const effectiveTheme: ThemePreference = themeOverride ?? content?.returnedTheme ?? productTheme;
+  const nextTheme: ThemePreference =
+    effectiveTheme === 'light' ? 'dark' : effectiveTheme === 'dark' ? 'system' : 'light';
   const copyLink = async () => {
     await navigator.clipboard.writeText(window.location.href);
     setCopied(true);
   };
-  const nextTheme = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light';
 
   return (
-    <main className="embed-page" data-testid="embed-root" data-theme={theme}>
+    <main className="embed-page" data-testid="embed-root" data-theme={effectiveTheme}>
       <Seo
-        title={content?.spec.title ?? 'Plotlume chart'}
+        title={content?.card.title ?? 'Plotlume chart'}
         description={content?.spec.description ?? 'Hosted Plotlume chart'}
         path={`/e/${opaqueId}`}
         noindex
@@ -89,11 +108,11 @@ export function EmbedPage({ config }: { config: RuntimeConfig }) {
         <div>
           <button
             type="button"
-            onClick={() => setTheme(nextTheme)}
+            onClick={() => setThemeOverride(nextTheme)}
             aria-label={`Use ${nextTheme} theme`}
           >
-            {theme === 'dark' ? <Moon /> : <Sun />}
-            {theme}
+            {effectiveTheme === 'dark' ? <Moon /> : <Sun />}
+            {effectiveTheme}
           </button>
           <button type="button" onClick={copyLink}>
             {copied ? <Check /> : <Copy />}
@@ -121,9 +140,9 @@ export function EmbedPage({ config }: { config: RuntimeConfig }) {
       {status === 'ready' && content ? (
         <InsightCard
           spec={content.spec}
-          summary={content.summary}
-          findings={content.findings}
-          {...(content.source ? { source: content.source } : {})}
+          title={content.card.title}
+          summary={content.card.summary}
+          findings={content.card.findings.map((body) => ({ body }))}
         />
       ) : null}
     </main>

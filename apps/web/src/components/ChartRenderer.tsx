@@ -1,5 +1,5 @@
 import type { ChartSpecV1 } from '@plotlume/contracts';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useId } from 'react';
 
 const GraphicalChartRenderer = lazy(() => import('./GraphicalChartRenderer'));
 
@@ -9,6 +9,7 @@ function formatCell(value: unknown): string {
 }
 
 export function ChartRenderer({ spec, compact = false }: { spec: ChartSpecV1; compact?: boolean }) {
+  const accessibleId = useId().replaceAll(':', '');
   if (spec.type === 'kpi') {
     const value = spec.data.at(-1)?.[spec.valueKey];
     return (
@@ -51,13 +52,13 @@ export function ChartRenderer({ spec, compact = false }: { spec: ChartSpecV1; co
     <figure
       className={`chart-renderer ${compact ? 'is-compact' : ''}`}
       data-testid={`chart-${spec.type}`}
-      aria-labelledby={`chart-title-${spec.title.replace(/\W/g, '-')}`}
-      aria-describedby={`chart-description-${spec.title.replace(/\W/g, '-')}`}
+      aria-labelledby={`chart-title-${accessibleId}`}
+      aria-describedby={`chart-description-${accessibleId}`}
     >
-      <figcaption id={`chart-title-${spec.title.replace(/\W/g, '-')}`} className="sr-only">
+      <figcaption id={`chart-title-${accessibleId}`} className="sr-only">
         {spec.title}
       </figcaption>
-      <p id={`chart-description-${spec.title.replace(/\W/g, '-')}`} className="sr-only">
+      <p id={`chart-description-${accessibleId}`} className="sr-only">
         {spec.description}
       </p>
       <Suspense fallback={<div className="chart-loading" aria-label="Loading chart" />}>

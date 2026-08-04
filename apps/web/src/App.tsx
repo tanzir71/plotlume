@@ -11,6 +11,7 @@ import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PricingPage } from './pages/PricingPage';
 import { SeoLandingPage } from './pages/SeoLandingPage';
+import { ThemeProvider } from './theme/ThemeProvider';
 
 const ClerkRuntime = lazy(() => import('./auth/ClerkRuntime'));
 
@@ -35,7 +36,7 @@ function AppRoutes({ config }: { config: RuntimeConfig }) {
       <Route path="/app/playground" element={dashboard(<PlaygroundPage config={config} />)} />
       <Route path="/app/charts" element={dashboard(<ChartsPage config={config} />)} />
       <Route path="/app/api-keys" element={dashboard(<ApiKeysPage config={config} />)} />
-      <Route path="/app/usage" element={dashboard(<UsagePage />)} />
+      <Route path="/app/usage" element={dashboard(<UsagePage config={config} />)} />
       <Route path="/app/billing" element={dashboard(<BillingPage config={config} />)} />
       <Route path="/404" element={<NotFoundPage />} />
       <Route path="*" element={<NotFoundPage />} />
@@ -52,15 +53,17 @@ export function App({ config = runtimeConfig }: AppProps = {}) {
       data-api-access={config.apiBaseUrl === null ? 'disabled' : 'enabled'}
       data-billing-access={config.billingEnabled ? 'enabled' : 'disabled'}
     >
-      <BrowserRouter>
-        {config.clerkPublishableKey ? (
-          <Suspense fallback={<div className="page-loading">Loading account…</div>}>
-            <ClerkRuntime publishableKey={config.clerkPublishableKey}>{content}</ClerkRuntime>
-          </Suspense>
-        ) : (
-          content
-        )}
-      </BrowserRouter>
+      <ThemeProvider>
+        <BrowserRouter>
+          {config.clerkPublishableKey ? (
+            <Suspense fallback={<div className="page-loading">Loading account…</div>}>
+              <ClerkRuntime publishableKey={config.clerkPublishableKey}>{content}</ClerkRuntime>
+            </Suspense>
+          ) : (
+            content
+          )}
+        </BrowserRouter>
+      </ThemeProvider>
     </div>
   );
 }

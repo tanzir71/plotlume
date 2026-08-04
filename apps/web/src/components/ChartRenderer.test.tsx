@@ -64,4 +64,20 @@ describe('ChartRenderer', () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it('uses unique accessible IDs for duplicate chart titles', () => {
+    const { container } = render(
+      <>
+        <ChartRenderer spec={spec('line')} />
+        <ChartRenderer spec={spec('line')} />
+      </>,
+    );
+    const figures = Array.from(container.querySelectorAll('figure'));
+    const labelledBy = figures.map((figure) => figure.getAttribute('aria-labelledby'));
+    const describedBy = figures.map((figure) => figure.getAttribute('aria-describedby'));
+    expect(new Set(labelledBy).size).toBe(2);
+    expect(new Set(describedBy).size).toBe(2);
+    for (const id of [...labelledBy, ...describedBy])
+      expect(id && document.getElementById(id)).toBeTruthy();
+  });
 });
