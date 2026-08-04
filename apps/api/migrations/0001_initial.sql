@@ -38,12 +38,13 @@ CREATE TABLE credit_reservations (
   request_id TEXT NOT NULL UNIQUE,
   account_id TEXT NOT NULL REFERENCES accounts(id),
   amount INTEGER NOT NULL CHECK (amount > 0),
-  status TEXT NOT NULL CHECK (status IN ('reserved', 'settled', 'released')),
+  status TEXT NOT NULL CHECK (status IN ('reserved', 'settled', 'released', 'expired')),
   created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
   settled_at INTEGER
 );
 CREATE INDEX credit_reservations_account_status_idx
-  ON credit_reservations(account_id, status);
+  ON credit_reservations(account_id, status, expires_at);
 
 CREATE TABLE credit_ledger (
   id TEXT PRIMARY KEY,

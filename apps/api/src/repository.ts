@@ -73,6 +73,9 @@ export interface OrderMutationResult {
   balance: number;
 }
 
+/** Ten minutes exceeds the 120-second Pro timeout and leaves recovery headroom. */
+export const CREDIT_RESERVATION_TTL_MS = 10 * 60 * 1_000;
+
 function accountFromRow(row: AccountRow): Account {
   return {
     id: row.id,
@@ -240,15 +243,32 @@ export class D1Repository {
       throw new RangeError('Invalid reservation amount');
     const id = this.randomId();
     const now = this.now();
+    const expiresAt = now + CREDIT_RESERVATION_TTL_MS;
     await this.db.batch([
       this.db
         .prepare(
+          `UPDATE accounts
+           SET reserved_credits = reserved_credits - COALESCE((
+             SELECT SUM(amount) FROM credit_reservations
+             WHERE account_id = ? AND status = 'reserved' AND expires_at <= ?
+           ), 0), updated_at = ?
+           WHERE id = ?`,
+        )
+        .bind(accountId, now, now, accountId),
+      this.db
+        .prepare(
+          `UPDATE credit_reservations SET status = 'expired', settled_at = ?
+           WHERE account_id = ? AND status = 'reserved' AND expires_at <= ?`,
+        )
+        .bind(now, accountId, now),
+      this.db
+        .prepare(
           `INSERT OR IGNORE INTO credit_reservations
-             (id, request_id, account_id, amount, status, created_at)
-           SELECT ?, ?, id, ?, 'reserved', ? FROM accounts
+             (id, request_id, account_id, amount, status, created_at, expires_at)
+           SELECT ?, ?, id, ?, 'reserved', ?, ? FROM accounts
            WHERE id = ? AND credits >= 0 AND credits - reserved_credits >= ?`,
         )
-        .bind(id, requestId, amount, now, accountId, amount),
+        .bind(id, requestId, amount, now, expiresAt, accountId, amount),
       this.db
         .prepare(
           `UPDATE accounts SET reserved_credits = reserved_credits + ?, updated_at = ?
@@ -278,15 +298,20 @@ export class D1Repository {
       .bind(accountId)
       .first<{ paid: number }>();
     const limit = paid ? 30 : 5;
-    const bucket = await this.db
-      .prepare(
-        `INSERT INTO rate_limit_buckets (account_id, minute, count) VALUES (?, ?, 1)
-         ON CONFLICT(account_id, minute) DO UPDATE SET count = count + 1
-         WHERE count < ?
-         RETURNING count`,
-      )
-      .bind(accountId, minute, limit)
-      .first<{ count: number }>();
+    const results = await this.db.batch([
+      this.db
+        .prepare('DELETE FROM rate_limit_buckets WHERE account_id = ? AND minute < ?')
+        .bind(accountId, minute - 24 * 60),
+      this.db
+        .prepare(
+          `INSERT INTO rate_limit_buckets (account_id, minute, count) VALUES (?, ?, 1)
+           ON CONFLICT(account_id, minute) DO UPDATE SET count = count + 1
+           WHERE count < ?
+           RETURNING count`,
+        )
+        .bind(accountId, minute, limit),
+    ]);
+    const bucket = results[1]?.results[0] as { count: number } | undefined;
     return bucket
       ? { allowed: true, limit, remaining: limit - bucket.count }
       : { allowed: false, limit, remaining: 0 };
@@ -301,9 +326,9 @@ export class D1Repository {
     const reservation = await this.db
       .prepare(
         `SELECT id, amount FROM credit_reservations
-         WHERE request_id = ? AND account_id = ? AND status = 'reserved'`,
+         WHERE request_id = ? AND account_id = ? AND status = 'reserved' AND expires_at > ?`,
       )
-      .bind(requestId, accountId)
+      .bind(requestId, accountId, this.now())
       .first<{ id: string; amount: number }>();
     if (!reservation) return;
     const now = this.now();
@@ -315,16 +340,24 @@ export class D1Repository {
            WHERE id = ? AND reserved_credits >= ?
              AND EXISTS (
                SELECT 1 FROM credit_reservations
-               WHERE id = ? AND account_id = ? AND status = 'reserved'
+               WHERE id = ? AND account_id = ? AND status = 'reserved' AND expires_at > ?
              )`,
         )
-        .bind(reservation.amount, now, accountId, reservation.amount, reservation.id, accountId),
+        .bind(
+          reservation.amount,
+          now,
+          accountId,
+          reservation.amount,
+          reservation.id,
+          accountId,
+          now,
+        ),
       this.db
         .prepare(
           `UPDATE credit_reservations SET status = 'released', settled_at = ?
-           WHERE id = ? AND status = 'reserved'`,
+           WHERE id = ? AND status = 'reserved' AND expires_at > ?`,
         )
-        .bind(now, reservation.id),
+        .bind(now, reservation.id, now),
       this.db
         .prepare(
           `INSERT OR IGNORE INTO usage_events
@@ -347,13 +380,17 @@ export class D1Repository {
     ]);
   }
 
-  async settleGeneration(input: SettlementInput): Promise<{ balance: number }> {
+  async completeGeneration(input: SettlementInput): Promise<{
+    balance: number;
+    chartId: string;
+    opaqueId: string;
+  }> {
     const reservation = await this.db
       .prepare(
         `SELECT id, amount FROM credit_reservations
-         WHERE request_id = ? AND account_id = ? AND status = 'reserved'`,
+         WHERE request_id = ? AND account_id = ? AND status = 'reserved' AND expires_at > ?`,
       )
-      .bind(input.reservationRequestId, input.accountId)
+      .bind(input.reservationRequestId, input.accountId, this.now())
       .first<{ id: string; amount: number }>();
     if (!reservation) throw new Error('Reservation is not active');
     if (input.actualCredits > reservation.amount) {
@@ -369,7 +406,7 @@ export class D1Repository {
       throw new RangeError('Invalid actual credit charge');
     }
     const now = this.now();
-    await this.db.batch([
+    const results = await this.db.batch([
       this.db
         .prepare(
           `INSERT INTO charts
@@ -377,6 +414,7 @@ export class D1Repository {
            SELECT ?, ?, ?, ?, ?, ?, ?
            FROM credit_reservations r JOIN accounts a ON a.id = r.account_id
            WHERE r.id = ? AND r.request_id = ? AND r.account_id = ? AND r.status = 'reserved'
+             AND r.expires_at > ?
              AND r.amount >= ? AND a.credits >= 0 AND a.reserved_credits >= r.amount
              AND a.credits - a.reserved_credits >= 0`,
         )
@@ -391,6 +429,7 @@ export class D1Repository {
           reservation.id,
           input.reservationRequestId,
           input.accountId,
+          now,
           input.actualCredits,
         ),
       this.db
@@ -452,9 +491,19 @@ export class D1Repository {
           now,
           input.chart.id,
         ),
+      this.db
+        .prepare(
+          `SELECT a.credits AS balance, c.id AS chart_id, c.opaque_id
+           FROM accounts a
+           JOIN charts c ON c.account_id = a.id
+           JOIN credit_reservations r ON r.account_id = a.id
+           WHERE a.id = ? AND c.id = ? AND r.id = ? AND r.status = 'settled'`,
+        )
+        .bind(input.accountId, input.chart.id, reservation.id),
     ]);
-    const persisted = await this.getChartForAccount(input.chart.id, input.accountId);
-    if (!persisted) {
+    const completion = results.at(-1)?.results[0] as
+      { balance: number; chart_id: string; opaque_id: string } | undefined;
+    if (!completion) {
       await this.releaseGeneration(
         input.accountId,
         input.reservationRequestId,
@@ -463,9 +512,11 @@ export class D1Repository {
       );
       throw new Error('Settlement authorization failed');
     }
-    const account = await this.getAccount(input.accountId);
-    if (!account) throw new Error('Account disappeared during settlement');
-    return { balance: account.credits };
+    return {
+      balance: completion.balance,
+      chartId: completion.chart_id,
+      opaqueId: completion.opaque_id,
+    };
   }
 
   async getChartForAccount(id: string, accountId: string): Promise<StoredChart | null> {

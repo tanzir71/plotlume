@@ -1,6 +1,6 @@
 export class BodyTooLargeError extends Error {
-  constructor() {
-    super('Request body exceeds 256 KiB');
+  constructor(maximumBytes: number) {
+    super(`Request body exceeds ${Math.floor(maximumBytes / 1_024)} KiB`);
     this.name = 'BodyTooLargeError';
   }
 }
@@ -10,7 +10,7 @@ export async function readLimitedBody(request: Request, maximumBytes: number): P
   if (declaredLength !== null) {
     const parsedLength = Number(declaredLength);
     if (Number.isFinite(parsedLength) && parsedLength > maximumBytes) {
-      throw new BodyTooLargeError();
+      throw new BodyTooLargeError(maximumBytes);
     }
   }
   if (!request.body) return '';
@@ -24,7 +24,7 @@ export async function readLimitedBody(request: Request, maximumBytes: number): P
     byteLength += chunk.value.byteLength;
     if (byteLength > maximumBytes) {
       await reader.cancel();
-      throw new BodyTooLargeError();
+      throw new BodyTooLargeError(maximumBytes);
     }
     body += decoder.decode(chunk.value, { stream: true });
   }

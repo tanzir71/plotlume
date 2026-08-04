@@ -24,7 +24,9 @@ import {
 import { D1Repository, type Account, type UsageWrite } from './repository';
 import { processLemonWebhook, verifyLemonSignature } from './webhook';
 
-const MAX_REQUEST_BYTES = MAX_DATASET_BYTES;
+export const CREATE_CHART_REQUEST_MAX_BYTES = 2 * MAX_DATASET_BYTES + 32 * 1_024;
+export const INTERNAL_API_KEY_REQUEST_MAX_BYTES = 8 * 1_024;
+export const WEBHOOK_REQUEST_MAX_BYTES = 64 * 1_024;
 
 export interface Bindings {
   DB: D1Database;
@@ -51,6 +53,11 @@ type AppContext = Context<{ Bindings: Bindings; Variables: Variables }>;
 
 export interface AppDependencies {
   sessionVerifier?: SessionVerifier;
+  sessionVerifierFactory?: (configuration: {
+    jwksUrl: string;
+    issuer: string;
+    audience: string;
+  }) => SessionVerifier;
   generationClient?: ChatCompletionClient;
   now?: () => number;
 }
@@ -89,6 +96,25 @@ function opaqueId(): string {
   return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
+function httpsApplicationOrigin(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol !== 'https:' ||
+      url.username !== '' ||
+      url.password !== '' ||
+      url.pathname !== '/' ||
+      url.search !== '' ||
+      url.hash !== ''
+    ) {
+      return null;
+    }
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
 function usageFromCalls(
   mode: 'flash' | 'pro',
   calls: ReadonlyArray<{ inputTokens: number; outputTokens: number }>,
@@ -106,6 +132,24 @@ function usageFromCalls(
 export function createApp(dependencies: AppDependencies = {}) {
   const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
   const clock = dependencies.now ?? Date.now;
+  const sessionVerifierCache = new Map<string, SessionVerifier>();
+
+  const sessionVerifierFor = (bindings: Bindings): SessionVerifier => {
+    if (dependencies.sessionVerifier) return dependencies.sessionVerifier;
+    const configuration = {
+      jwksUrl: bindings.CLERK_JWKS_URL,
+      issuer: bindings.CLERK_ISSUER,
+      audience: bindings.CLERK_AUDIENCE,
+    };
+    const key = JSON.stringify(configuration);
+    const cached = sessionVerifierCache.get(key);
+    if (cached) return cached;
+    const verifier = dependencies.sessionVerifierFactory
+      ? dependencies.sessionVerifierFactory(configuration)
+      : new ClerkJwtVerifier(configuration.jwksUrl, configuration.issuer, configuration.audience);
+    sessionVerifierCache.set(key, verifier);
+    return verifier;
+  };
 
   app.use('*', async (context, next) => {
     const requestId = crypto.randomUUID();
@@ -124,7 +168,7 @@ export function createApp(dependencies: AppDependencies = {}) {
   app.post('/webhooks/lemon-squeezy', async (context) => {
     let rawBody: string;
     try {
-      rawBody = await readLimitedBody(context.req.raw, MAX_REQUEST_BYTES);
+      rawBody = await readLimitedBody(context.req.raw, WEBHOOK_REQUEST_MAX_BYTES);
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
         return errorResponse(context, 400, 'INVALID_REQUEST', error.message);
@@ -157,13 +201,7 @@ export function createApp(dependencies: AppDependencies = {}) {
   const requireSession = async (context: AppContext, next: Next) => {
     const token = bearerToken(context);
     if (!token) return errorResponse(context, 401, 'INVALID_REQUEST', 'Authentication required');
-    const verifier =
-      dependencies.sessionVerifier ??
-      new ClerkJwtVerifier(
-        context.env.CLERK_JWKS_URL,
-        context.env.CLERK_ISSUER,
-        context.env.CLERK_AUDIENCE,
-      );
+    const verifier = sessionVerifierFor(context.env);
     let verified: { sub: string };
     try {
       verified = await verifier.verify(token);
@@ -206,7 +244,7 @@ export function createApp(dependencies: AppDependencies = {}) {
   app.post('/internal/api-keys', async (context) => {
     let body: unknown;
     try {
-      const rawBody = await readLimitedBody(context.req.raw, MAX_REQUEST_BYTES);
+      const rawBody = await readLimitedBody(context.req.raw, INTERNAL_API_KEY_REQUEST_MAX_BYTES);
       body = JSON.parse(rawBody) as unknown;
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
@@ -255,7 +293,7 @@ export function createApp(dependencies: AppDependencies = {}) {
   app.post('/v1/charts', async (context) => {
     let rawBody: string;
     try {
-      rawBody = await readLimitedBody(context.req.raw, MAX_REQUEST_BYTES);
+      rawBody = await readLimitedBody(context.req.raw, CREATE_CHART_REQUEST_MAX_BYTES);
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
         return errorResponse(context, 400, 'INVALID_REQUEST', error.message);
@@ -290,6 +328,13 @@ export function createApp(dependencies: AppDependencies = {}) {
       }
       return errorResponse(context, 400, 'INVALID_DATASET', 'Invalid dataset');
     }
+    const appOrigin = httpsApplicationOrigin(context.env.APP_URL);
+    if (!appOrigin) {
+      return errorResponse(context, 500, 'INTERNAL_ERROR', 'Invalid application configuration');
+    }
+    const id = crypto.randomUUID();
+    const embedId = opaqueId();
+    const embedUrl = `${appOrigin}/e/${embedId}`;
     const repository = new D1Repository(context.env.DB, clock);
     const account = context.get('account');
     const now = clock();
@@ -308,13 +353,14 @@ export function createApp(dependencies: AppDependencies = {}) {
       return errorResponse(context, 402, 'INSUFFICIENT_CREDITS', 'Insufficient credits');
     }
     const startedAt = clock();
-    let usage: UsageWrite = {
+    const emptyUsage: UsageWrite = {
       mode: parsed.data.mode,
       inputTokens: 0,
       outputTokens: 0,
       weightedTokens: 0,
       durationMs: 0,
     };
+    let generated: Awaited<ReturnType<typeof generateChart>>;
     try {
       const client =
         dependencies.generationClient ??
@@ -322,17 +368,48 @@ export function createApp(dependencies: AppDependencies = {}) {
           context.env.DEEPSEEK_API_KEY,
           context.env.DEEPSEEK_BASE_URL ?? 'https://api.deepseek.com',
         );
-      const generated = await generateChart(client, {
+      generated = await generateChart(client, {
         mode: parsed.data.mode,
         prompt: parsed.data.prompt,
         rows: dataset.rows,
         theme: parsed.data.theme,
       });
-      usage = usageFromCalls(parsed.data.mode, generated.usage, Math.max(0, clock() - startedAt));
-      const actualCredits = calculateCreditCharge(parsed.data.mode, generated.usage);
-      const id = crypto.randomUUID();
-      const embedId = opaqueId();
-      const settlement = await repository.settleGeneration({
+    } catch (error) {
+      const failedUsage =
+        error instanceof GenerationError
+          ? usageFromCalls(parsed.data.mode, error.usage, Math.max(0, clock() - startedAt))
+          : { ...emptyUsage, durationMs: Math.max(0, clock() - startedAt) };
+      await repository.releaseGeneration(account.id, requestId, failedUsage, 'GENERATION_FAILED');
+      return errorResponse(
+        context,
+        502,
+        'GENERATION_FAILED',
+        error instanceof GenerationError ? error.message : 'Chart generation failed',
+      );
+    }
+    const usage = usageFromCalls(
+      parsed.data.mode,
+      generated.usage,
+      Math.max(0, clock() - startedAt),
+    );
+    const actualCredits = calculateCreditCharge(parsed.data.mode, generated.usage);
+    let responseTemplate;
+    try {
+      responseTemplate = createChartResponseSchema.parse({
+        id,
+        status: 'ready',
+        chart: generated.chart,
+        card: generated.card,
+        embed_url: embedUrl,
+        credits: { charged: actualCredits, balance: 0 },
+      });
+    } catch {
+      await repository.releaseGeneration(account.id, requestId, usage, 'GENERATION_FAILED');
+      return errorResponse(context, 502, 'GENERATION_FAILED', 'Chart generation failed');
+    }
+    let completion: Awaited<ReturnType<D1Repository['completeGeneration']>>;
+    try {
+      completion = await repository.completeGeneration({
         reservationRequestId: requestId,
         accountId: account.id,
         actualCredits,
@@ -345,28 +422,17 @@ export function createApp(dependencies: AppDependencies = {}) {
         },
         usage,
       });
-      const response = createChartResponseSchema.parse({
-        id,
-        status: 'ready',
-        chart: generated.chart,
-        card: generated.card,
-        embed_url: `${context.env.APP_URL.replace(/\/$/, '')}/e/${embedId}`,
-        credits: { charged: actualCredits, balance: settlement.balance },
-      });
-      return context.json(response, 201);
-    } catch (error) {
-      usage =
-        error instanceof GenerationError
-          ? usageFromCalls(parsed.data.mode, error.usage, Math.max(0, clock() - startedAt))
-          : { ...usage, durationMs: Math.max(0, clock() - startedAt) };
+    } catch {
       await repository.releaseGeneration(account.id, requestId, usage, 'GENERATION_FAILED');
-      return errorResponse(
-        context,
-        502,
-        'GENERATION_FAILED',
-        error instanceof GenerationError ? error.message : 'Chart generation failed',
-      );
+      return errorResponse(context, 502, 'GENERATION_FAILED', 'Chart generation failed');
     }
+    return context.json(
+      {
+        ...responseTemplate,
+        credits: { charged: actualCredits, balance: completion.balance },
+      },
+      201,
+    );
   });
 
   app.get('/v1/charts/:id', async (context) => {

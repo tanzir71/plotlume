@@ -207,7 +207,7 @@ describe('API integration', () => {
         headers: {
           Authorization: `Bearer ${owner.key}`,
           'Content-Type': 'application/json',
-          'Content-Length': '300000',
+          'Content-Length': '600000',
         },
         body: '{}',
       },
@@ -217,6 +217,64 @@ describe('API integration', () => {
     expect((await tooLarge.json()) as object).toMatchObject({
       error: { code: 'INVALID_REQUEST' },
     });
+  });
+
+  it('accepts a valid JSON dataset near 256 KiB despite request-envelope overhead', async () => {
+    const { app } = testApp();
+    const owner = await bootstrapAndKey(app, 'near-limit-json-owner');
+    const body = JSON.stringify({
+      prompt: 'p'.repeat(1_000),
+      mode: 'flash',
+      data: {
+        format: 'json',
+        rows: [
+          {
+            month: 'Jan',
+            revenue: 1,
+            note: 'x'.repeat(MAX_DATASET_BYTES - 200),
+          },
+        ],
+      },
+    });
+    expect(new TextEncoder().encode(body).byteLength).toBeGreaterThan(MAX_DATASET_BYTES);
+
+    const response = await app.request(
+      '/v1/charts',
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${owner.key}`, 'Content-Type': 'application/json' },
+        body,
+      },
+      environment(),
+    );
+
+    expect(response.status).toBe(201);
+  });
+
+  it('accepts quote-and-newline-heavy CSV when escaping expands only the envelope', async () => {
+    const { app } = testApp();
+    const owner = await bootstrapAndKey(app, 'escaped-csv-owner');
+    const note = '"\n'.repeat(60_000);
+    const csv = `month,revenue,note\nJan,1,"${note.replaceAll('"', '""')}"`;
+    expect(new TextEncoder().encode(csv).byteLength).toBeLessThan(MAX_DATASET_BYTES);
+    const body = JSON.stringify({
+      prompt: 'chart',
+      mode: 'flash',
+      data: { format: 'csv', content: csv },
+    });
+    expect(new TextEncoder().encode(body).byteLength).toBeGreaterThan(MAX_DATASET_BYTES);
+
+    const response = await app.request(
+      '/v1/charts',
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${owner.key}`, 'Content-Type': 'application/json' },
+        body,
+      },
+      environment(),
+    );
+
+    expect(response.status).toBe(201);
   });
 
   it('bounds internal API-key bodies before parsing or inserting a key', async () => {
@@ -245,7 +303,7 @@ describe('API integration', () => {
 
     expect(response.status).toBe(400);
     expect((await response.json()) as object).toMatchObject({
-      error: { message: 'Request body exceeds 256 KiB' },
+      error: { message: 'Request body exceeds 8 KiB' },
     });
     expect(await env.DB.prepare('SELECT COUNT(*) AS count FROM api_keys').first()).toEqual(before);
   });
@@ -271,7 +329,7 @@ describe('API integration', () => {
 
     expect(response.status).toBe(400);
     expect((await response.json()) as object).toMatchObject({
-      error: { message: 'Request body exceeds 256 KiB' },
+      error: { message: 'Request body exceeds 8 KiB' },
     });
   });
 
@@ -412,6 +470,44 @@ describe('API integration', () => {
     expect(modelCalls).toBe(10);
   });
 
+  it('rejects an invalid APP_URL before rate limit, reservation, or model work', async () => {
+    const { app, calls } = testApp();
+    const owner = await bootstrapAndKey(app, 'invalid-app-url-owner');
+    const response = await app.request(
+      '/v1/charts',
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${owner.key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: 'chart',
+          mode: 'flash',
+          data: { format: 'json', rows: [{ month: 'Jan', revenue: 1 }] },
+        }),
+      },
+      { ...environment(), APP_URL: 'http://insecure.example/path' },
+    );
+
+    expect(response.status).toBe(500);
+    expect((await response.json()) as object).toMatchObject({
+      error: { code: 'INTERNAL_ERROR', message: 'Invalid application configuration' },
+    });
+    expect(calls).toHaveLength(0);
+    expect(await new D1Repository(env.DB).getAccount(owner.accountId)).toMatchObject({
+      credits: 50,
+      reservedCredits: 0,
+    });
+    expect(
+      await env.DB.prepare('SELECT COUNT(*) AS count FROM charts WHERE account_id = ?')
+        .bind(owner.accountId)
+        .first(),
+    ).toEqual({ count: 0 });
+    expect(
+      await env.DB.prepare('SELECT COUNT(*) AS count FROM rate_limit_buckets WHERE account_id = ?')
+        .bind(owner.accountId)
+        .first(),
+    ).toEqual({ count: 0 });
+  });
+
   it('returns 401 only when Clerk verification fails', async () => {
     const { app } = testApp();
     const response = await app.request(
@@ -424,6 +520,30 @@ describe('API integration', () => {
     expect((await response.json()) as object).toMatchObject({
       error: { code: 'INVALID_REQUEST', message: 'Authentication failed' },
     });
+  });
+
+  it('reuses one Clerk verifier for repeated requests with the same JWT configuration', async () => {
+    let factoryCalls = 0;
+    const app = createApp({
+      sessionVerifierFactory() {
+        factoryCalls += 1;
+        return {
+          async verify() {
+            return { sub: 'cached-verifier-user' };
+          },
+        };
+      },
+    });
+
+    for (let request = 0; request < 2; request += 1) {
+      const response = await app.request(
+        '/internal/bootstrap',
+        { method: 'POST', headers: { Authorization: 'Bearer cached-token' } },
+        environment(),
+      );
+      expect(response.status).toBe(200);
+    }
+    expect(factoryCalls).toBe(1);
   });
 
   it('lets downstream internal database failures reach the stable 500 handler', async () => {

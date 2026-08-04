@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 
-import { D1Repository } from './repository';
+import { CREDIT_RESERVATION_TTL_MS, D1Repository } from './repository';
 
 describe('D1 schema', () => {
   it('creates the accounts table with nonnegative reserved credits', async () => {
@@ -86,12 +86,71 @@ describe('D1Repository', () => {
     ]);
   });
 
+  it('reclaims a Worker-terminated expired hold and rejects its late settlement', async () => {
+    let now = 1_000;
+    const repository = new D1Repository(env.DB, () => now);
+    const account = await repository.bootstrapAccount('expired-hold-user');
+    await repository.reserveCredits(account.id, 'abandoned-request', 40);
+    now += CREDIT_RESERVATION_TTL_MS + 1;
+
+    await expect(
+      repository.reserveCredits(account.id, 'replacement-request', 40),
+    ).resolves.toMatchObject({
+      amount: 40,
+      status: 'reserved',
+    });
+    expect(await repository.getAccount(account.id)).toMatchObject({ reservedCredits: 40 });
+    const abandoned = await env.DB.prepare(
+      'SELECT status, expires_at FROM credit_reservations WHERE request_id = ?',
+    )
+      .bind('abandoned-request')
+      .first();
+    expect(abandoned).toEqual({ status: 'expired', expires_at: 1_000 + CREDIT_RESERVATION_TTL_MS });
+    await expect(
+      repository.completeGeneration({
+        reservationRequestId: 'abandoned-request',
+        accountId: account.id,
+        actualCredits: 1,
+        chart: { id: 'late-chart', opaqueId: 'late-opaque', spec: {}, card: {}, theme: null },
+        usage: {
+          mode: 'flash',
+          inputTokens: 1,
+          outputTokens: 1,
+          weightedTokens: 3,
+          durationMs: 1,
+        },
+      }),
+    ).rejects.toThrow('not active');
+    expect(await repository.getAccount(account.id)).toMatchObject({ reservedCredits: 40 });
+  });
+
+  it('reclaims an expired hold only once under concurrent reservations', async () => {
+    let now = 10_000;
+    const first = new D1Repository(env.DB, () => now);
+    const second = new D1Repository(env.DB, () => now);
+    const account = await first.bootstrapAccount('concurrent-expiry-user');
+    await first.reserveCredits(account.id, 'expired-concurrent', 40);
+    now += CREDIT_RESERVATION_TTL_MS + 1;
+
+    const replacements = await Promise.all([
+      first.reserveCredits(account.id, 'replacement-a', 10),
+      second.reserveCredits(account.id, 'replacement-b', 10),
+    ]);
+
+    expect(replacements.every(Boolean)).toBe(true);
+    expect(await first.getAccount(account.id)).toMatchObject({ reservedCredits: 20 });
+    const expired = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM credit_reservations WHERE request_id = 'expired-concurrent' AND status = 'expired'",
+    ).first();
+    expect(expired).toEqual({ count: 1 });
+  });
+
   it('settles a reservation and persists only rendered chart artifacts', async () => {
     const repository = new D1Repository(env.DB);
     const account = await repository.bootstrapAccount('settle-user');
     await repository.reserveCredits(account.id, 'settle-request', 10);
 
-    const settlement = await repository.settleGeneration({
+    const settlement = await repository.completeGeneration({
       reservationRequestId: 'settle-request',
       accountId: account.id,
       actualCredits: 3,
@@ -121,13 +180,59 @@ describe('D1Repository', () => {
     expect(columns.results.map((column) => column.name)).not.toContain('prompt');
   });
 
+  it('returns the committed balance without any D1 read after the settlement batch', async () => {
+    const setup = new D1Repository(env.DB);
+    const account = await setup.bootstrapAccount('no-post-settlement-read');
+    await setup.reserveCredits(account.id, 'no-read-request', 10);
+    let committed = false;
+    const guardedDb = {
+      prepare(query: string) {
+        if (committed) throw new Error('post-settlement read attempted');
+        return env.DB.prepare(query);
+      },
+      async batch(statements: D1PreparedStatement[]) {
+        const results = await env.DB.batch(statements);
+        committed = true;
+        return results;
+      },
+    } as unknown as D1Database;
+    const repository = new D1Repository(guardedDb);
+
+    const result = await repository.completeGeneration({
+      reservationRequestId: 'no-read-request',
+      accountId: account.id,
+      actualCredits: 2,
+      chart: {
+        id: 'no-read-chart',
+        opaqueId: 'no-read-opaque',
+        spec: { safe: true },
+        card: { title: 'Safe' },
+        theme: null,
+      },
+      usage: {
+        mode: 'flash',
+        inputTokens: 1,
+        outputTokens: 1,
+        weightedTokens: 3,
+        durationMs: 1,
+      },
+    });
+
+    expect(result).toEqual({
+      balance: 48,
+      chartId: 'no-read-chart',
+      opaqueId: 'no-read-opaque',
+    });
+    expect(committed).toBe(true);
+  });
+
   it('fails closed and releases when actual credits exceed the reservation', async () => {
     const repository = new D1Repository(env.DB);
     const account = await repository.bootstrapAccount('fail-closed-user');
     await repository.reserveCredits(account.id, 'over-request', 2);
 
     await expect(
-      repository.settleGeneration({
+      repository.completeGeneration({
         reservationRequestId: 'over-request',
         accountId: account.id,
         actualCredits: 3,
@@ -162,7 +267,7 @@ describe('D1Repository', () => {
     await env.DB.prepare('UPDATE accounts SET credits = -1 WHERE id = ?').bind(account.id).run();
 
     await expect(
-      repository.settleGeneration({
+      repository.completeGeneration({
         reservationRequestId: 'reversed-request',
         accountId: account.id,
         actualCredits: 1,
@@ -193,7 +298,7 @@ describe('D1Repository', () => {
     const repository = new D1Repository(env.DB);
     const account = await repository.bootstrapAccount('delete-user');
     await repository.reserveCredits(account.id, 'delete-request', 2);
-    await repository.settleGeneration({
+    await repository.completeGeneration({
       reservationRequestId: 'delete-request',
       accountId: account.id,
       actualCredits: 1,
@@ -260,5 +365,40 @@ describe('D1Repository', () => {
       limit: 30,
       remaining: 0,
     });
+  });
+
+  it('removes only same-account rate buckets older than 24 hours without changing current count', async () => {
+    const repository = new D1Repository(env.DB);
+    const account = await repository.bootstrapAccount('rate-cleanup-user');
+    const other = await repository.bootstrapAccount('rate-cleanup-other');
+    await env.DB.batch([
+      env.DB.prepare(
+        'INSERT INTO rate_limit_buckets (account_id, minute, count) VALUES (?, ?, ?)',
+      ).bind(account.id, 1_000, 5),
+      env.DB.prepare(
+        'INSERT INTO rate_limit_buckets (account_id, minute, count) VALUES (?, ?, ?)',
+      ).bind(account.id, 2_999, 2),
+      env.DB.prepare(
+        'INSERT INTO rate_limit_buckets (account_id, minute, count) VALUES (?, ?, ?)',
+      ).bind(other.id, 1_000, 4),
+    ]);
+
+    await expect(repository.consumeGenerationRateLimit(account.id, 3_000)).resolves.toEqual({
+      allowed: true,
+      limit: 5,
+      remaining: 4,
+    });
+    const buckets = await env.DB.prepare(
+      `SELECT account_id, minute, count FROM rate_limit_buckets
+       WHERE account_id IN (?, ?)
+       ORDER BY CASE WHEN account_id = ? THEN 0 ELSE 1 END, minute`,
+    )
+      .bind(account.id, other.id, account.id)
+      .all();
+    expect(buckets.results).toEqual([
+      { account_id: account.id, minute: 2_999, count: 2 },
+      { account_id: account.id, minute: 3_000, count: 1 },
+      { account_id: other.id, minute: 1_000, count: 4 },
+    ]);
   });
 });
