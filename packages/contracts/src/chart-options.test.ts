@@ -28,4 +28,16 @@ describe('number format options', () => {
     });
     expect(() => new Intl.NumberFormat(parsed.locale, parsed.value).format(1_234)).not.toThrow();
   });
+
+  it.each(['en-12', 'abc-12', 'en-US-12'])(
+    'rejects locale %s when Intl cannot construct it',
+    (locale) => {
+      expect(() => formatOptionsSchema.parse({ locale })).toThrow(/locale/i);
+    },
+  );
+
+  it.each(['de-DE', 'zh-Hant-TW', 'en-001'])('accepts canonicalizable Intl locale %s', (locale) => {
+    const parsed = formatOptionsSchema.parse({ locale });
+    expect(() => new Intl.NumberFormat(parsed.locale)).not.toThrow();
+  });
 });

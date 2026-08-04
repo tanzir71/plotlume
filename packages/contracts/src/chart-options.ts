@@ -19,6 +19,16 @@ export const legendOptionsSchema = z.strictObject({
   position: z.enum(['top', 'right', 'bottom', 'left']),
 });
 
+function isValidIntlLocale(locale: string): boolean {
+  try {
+    Intl.getCanonicalLocales(locale);
+    new Intl.NumberFormat(locale);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const valueFormatSchema = z
   .strictObject({
     style: z.enum(['decimal', 'percent', 'currency']).optional(),
@@ -61,6 +71,7 @@ export const formatOptionsSchema = z.strictObject({
   locale: z
     .string()
     .regex(/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/)
+    .refine(isValidIntlLocale, 'Invalid Intl locale')
     .optional(),
   value: valueFormatSchema.optional(),
   date: z

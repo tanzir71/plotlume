@@ -132,6 +132,63 @@ describe('derived metrics, sorting, and limits', () => {
 });
 
 describe('transform validation and purity', () => {
+  it('preserves numeric metadata through an empty filter and returns the empty sum identity', () => {
+    expect(
+      executeTransformPlan([{ amount: 1 }], {
+        filters: [{ column: 'amount', operator: 'gt', value: 10 }],
+        aggregates: [{ operation: 'sum', column: 'amount', as: 'total' }],
+      }),
+    ).toEqual([{ total: 0 }]);
+  });
+
+  it('uses preserved metadata for later filters and date buckets after rows become empty', () => {
+    expect(
+      executeTransformPlan([{ date: '2026-01-15T00:00:00Z' }], {
+        filters: [
+          { column: 'date', operator: 'eq', value: 'not-present' },
+          { column: 'date', operator: 'neq', value: 'also-not-present' },
+        ],
+        dateBucket: { column: 'date', unit: 'month' },
+      }),
+    ).toEqual([]);
+  });
+
+  it('updates empty-stage metadata when date bucketing changes a column to string', () => {
+    expect(() =>
+      executeTransformPlan([{ date: Date.UTC(2026, 0, 15) }], {
+        filters: [{ column: 'date', operator: 'gt', value: Date.UTC(2027, 0, 1) }],
+        dateBucket: { column: 'date', unit: 'month' },
+        aggregates: [{ operation: 'sum', column: 'date', as: 'total' }],
+      }),
+    ).toThrow(/numeric/i);
+  });
+
+  it('preserves grouped aggregate metadata for derived metrics when no groups remain', () => {
+    expect(
+      executeTransformPlan([{ region: 'North', amount: 1 }], {
+        filters: [{ column: 'amount', operator: 'gt', value: 10 }],
+        groupBy: ['region'],
+        aggregates: [{ operation: 'sum', column: 'amount', as: 'total' }],
+        derived: [{ operation: 'percent_of_total', column: 'total', as: 'share' }],
+      }),
+    ).toEqual([]);
+  });
+
+  it('preserves genuine mixed-type rejection even after filtering to zero rows', () => {
+    expect(() =>
+      executeTransformPlan(
+        [
+          { kind: 'present', amount: 1 },
+          { kind: 'present', amount: 'bad' },
+        ],
+        {
+          filters: [{ column: 'kind', operator: 'eq', value: 'missing' }],
+          aggregates: [{ operation: 'sum', column: 'amount', as: 'total' }],
+        },
+      ),
+    ).toThrow(/numeric/i);
+  });
+
   it('type-checks numeric aggregation after filters have run', () => {
     expect(
       executeTransformPlan(

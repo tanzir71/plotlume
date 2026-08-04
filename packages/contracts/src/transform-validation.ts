@@ -1,5 +1,14 @@
 import { PlotlumeValidationError } from './errors.js';
 import type { ScalarRow, ScalarValue } from './scalar.js';
+import {
+  metadataAfterDateBucket,
+  metadataAfterDerived,
+  metadataAfterGrouping,
+  metadataFromRows,
+  scalarType,
+  type ScalarType,
+  type TransformMetadata,
+} from './transform-metadata.js';
 import type {
   Aggregate,
   DateBucket,
@@ -12,31 +21,32 @@ function invalid(message: string, path = 'transform'): never {
   throw new PlotlumeValidationError('INVALID_TRANSFORM', message, [{ path, message }]);
 }
 
-function requireColumn(columns: ReadonlySet<string>, column: string, path: string): void {
-  if (!columns.has(column)) invalid(`Unknown column: ${column}`, path);
+function requireColumn(metadata: TransformMetadata, column: string, path: string): void {
+  if (!metadata.has(column)) invalid(`Unknown column: ${column}`, path);
 }
 
-function columnValues(rows: readonly ScalarRow[], column: string): ScalarValue[] {
-  return rows.map((row) => row[column] ?? null);
+function compatibleTypes(
+  metadata: TransformMetadata,
+  column: string,
+  allowed: ReadonlySet<ScalarType>,
+  required: ScalarType,
+): boolean {
+  const types = metadata.get(column) ?? new Set<ScalarType>();
+  return types.has(required) && [...types].every((type) => allowed.has(type));
 }
 
-function requireNumeric(rows: readonly ScalarRow[], column: string, path: string): void {
-  const values = columnValues(rows, column).filter((value) => value !== null);
-  if (values.length === 0 || values.some((value) => typeof value !== 'number')) {
+function requireNumeric(metadata: TransformMetadata, column: string, path: string): void {
+  if (!compatibleTypes(metadata, column, new Set(['number', 'null']), 'number')) {
     invalid(`Column ${column} must contain numeric values`, path);
   }
 }
 
-function scalarType(value: ScalarValue): string {
-  return value === null ? 'null' : typeof value;
-}
-
 function validateEqualityOperand(
-  rows: readonly ScalarRow[],
+  metadata: TransformMetadata,
   filter: TransformFilter,
   path: string,
 ): void {
-  const columnTypes = new Set(columnValues(rows, filter.column).map(scalarType));
+  const columnTypes = metadata.get(filter.column) ?? new Set<ScalarType>();
   const operands = Array.isArray(filter.value) ? filter.value : [filter.value];
   for (const operand of operands) {
     const operandType = scalarType(operand);
@@ -49,30 +59,26 @@ function validateEqualityOperand(
   }
 }
 
-export function validateTransformInput(rows: readonly ScalarRow[]): Set<string> {
-  const columns = new Set(rows.flatMap((row) => Object.keys(row)));
+export function validateTransformInput(rows: readonly ScalarRow[]): TransformMetadata {
   if (rows.length === 0) invalid('Transforms require at least one input row', 'rows');
-  if (columns.size === 0) invalid('Transforms require at least one input column', 'rows');
-  return columns;
+  const metadata = metadataFromRows(rows);
+  if (metadata.size === 0) invalid('Transforms require at least one input column', 'rows');
+  return metadata;
 }
 
 export function validateFilterStage(
-  rows: readonly ScalarRow[],
-  columns: ReadonlySet<string>,
+  metadata: TransformMetadata,
   filter: TransformFilter,
   index: number,
 ): void {
   const path = `filters.${index}.column`;
-  requireColumn(columns, filter.column, path);
+  requireColumn(metadata, filter.column, path);
   if (filter.operator === 'eq' || filter.operator === 'neq' || filter.operator === 'in') {
-    validateEqualityOperand(rows, filter, `filters.${index}.value`);
+    validateEqualityOperand(metadata, filter, `filters.${index}.value`);
   } else if (['gt', 'gte', 'lt', 'lte'].includes(filter.operator)) {
-    requireNumeric(rows, filter.column, path);
-  } else {
-    const values = columnValues(rows, filter.column).filter((value) => value !== null);
-    if (values.length === 0 || values.some((value) => typeof value !== 'string')) {
-      invalid(`Column ${filter.column} must contain string values for contains`, path);
-    }
+    requireNumeric(metadata, filter.column, path);
+  } else if (!compatibleTypes(metadata, filter.column, new Set(['string', 'null']), 'string')) {
+    invalid(`Column ${filter.column} must contain string values for contains`, path);
   }
 }
 
@@ -84,63 +90,67 @@ function validDate(value: ScalarValue): boolean {
 
 export function validateDateBucketStage(
   rows: readonly ScalarRow[],
-  columns: ReadonlySet<string>,
+  metadata: TransformMetadata,
   bucket: DateBucket,
-): Set<string> {
-  requireColumn(columns, bucket.column, 'dateBucket.column');
-  const values = columnValues(rows, bucket.column);
-  if (!values.some((value) => value !== null) || values.some((value) => !validDate(value))) {
+): TransformMetadata {
+  requireColumn(metadata, bucket.column, 'dateBucket.column');
+  const types = metadata.get(bucket.column) ?? new Set<ScalarType>();
+  if (
+    ![...types].some((type) => type === 'string' || type === 'number') ||
+    [...types].some((type) => type !== 'string' && type !== 'number' && type !== 'null') ||
+    rows.some((row) => !validDate(row[bucket.column] ?? null))
+  ) {
     invalid(`Column ${bucket.column} must contain valid date values`, 'dateBucket.column');
   }
   const alias = bucket.as ?? bucket.column;
-  if (alias !== bucket.column && columns.has(alias)) {
+  if (alias !== bucket.column && metadata.has(alias)) {
     invalid(`Date bucket alias already exists: ${alias}`, 'dateBucket.as');
   }
-  return new Set([...columns, alias]);
+  return metadataAfterDateBucket(metadata, bucket);
 }
 
-function addAlias(columns: Set<string>, alias: string, path: string): void {
-  if (columns.has(alias)) invalid(`Duplicate output alias: ${alias}`, path);
-  columns.add(alias);
+function addAlias(metadata: TransformMetadata, alias: string, path: string): void {
+  if (metadata.has(alias)) invalid(`Duplicate output alias: ${alias}`, path);
 }
 
 export function validateGroupingStage(
-  rows: readonly ScalarRow[],
-  columns: ReadonlySet<string>,
+  metadata: TransformMetadata,
   groupBy: readonly string[],
   aggregates: readonly Aggregate[],
-): Set<string> {
+): TransformMetadata {
   if (new Set(groupBy).size !== groupBy.length) {
     invalid('groupBy columns must be unique', 'groupBy');
   }
-  groupBy.forEach((column, index) => requireColumn(columns, column, `groupBy.${index}`));
-  const outputColumns = new Set(groupBy);
+  groupBy.forEach((column, index) => requireColumn(metadata, column, `groupBy.${index}`));
+  const aliases: TransformMetadata = new Map(
+    groupBy.map((column) => [column, metadata.get(column) ?? new Set<ScalarType>()]),
+  );
   for (const [index, aggregate] of aggregates.entries()) {
     const path = `aggregates.${index}`;
-    if (aggregate.column) requireColumn(columns, aggregate.column, `${path}.column`);
-    if (aggregate.operation !== 'count') requireNumeric(rows, aggregate.column!, `${path}.column`);
-    addAlias(outputColumns, aggregate.as, `${path}.as`);
+    if (aggregate.column) requireColumn(metadata, aggregate.column, `${path}.column`);
+    if (aggregate.operation !== 'count')
+      requireNumeric(metadata, aggregate.column!, `${path}.column`);
+    addAlias(aliases, aggregate.as, `${path}.as`);
+    aliases.set(aggregate.as, new Set(['number']));
   }
-  return groupBy.length > 0 || aggregates.length > 0 ? outputColumns : new Set(columns);
+  return metadataAfterGrouping(metadata, groupBy, aggregates);
 }
 
 export function validateDerivedStage(
-  rows: readonly ScalarRow[],
-  columns: ReadonlySet<string>,
+  metadata: TransformMetadata,
   metric: DerivedMetric,
   index: number,
-): Set<string> {
+): TransformMetadata {
   const path = `derived.${index}`;
-  requireColumn(columns, metric.column, `${path}.column`);
-  requireNumeric(rows, metric.column, `${path}.column`);
-  const outputColumns = new Set(columns);
-  addAlias(outputColumns, metric.as, `${path}.as`);
-  return outputColumns;
+  requireColumn(metadata, metric.column, `${path}.column`);
+  requireNumeric(metadata, metric.column, `${path}.column`);
+  addAlias(metadata, metric.as, `${path}.as`);
+  return metadataAfterDerived(metadata, metric);
 }
 
 export function validateSortStage(
-  columns: ReadonlySet<string>,
+  metadata: TransformMetadata,
   sorts: readonly TransformSort[],
 ): void {
-  sorts.forEach((sort, index) => requireColumn(columns, sort.column, `sort.${index}.column`));
+  sorts.forEach((sort, index) => requireColumn(metadata, sort.column, `sort.${index}.column`));
 }

@@ -16,6 +16,7 @@ import {
   validateSortStage,
   validateTransformInput,
 } from './transform-validation.js';
+import { refreshMetadataAfterFilter } from './transform-metadata.js';
 
 export * from './transform-schema.js';
 
@@ -43,20 +44,21 @@ export function executeTransformPlan(
   }
   const rows = parsedRows.data.map((row) => ({ ...row }));
   const plan = parsedPlan.data;
-  let columns = validateTransformInput(rows);
+  let metadata = validateTransformInput(rows);
   let output = rows;
   for (const [index, filter] of (plan.filters ?? []).entries()) {
-    validateFilterStage(output, columns, filter, index);
+    validateFilterStage(metadata, filter, index);
     output = applyFilters(output, [filter]);
+    metadata = refreshMetadataAfterFilter(metadata, output);
   }
   if (plan.dateBucket) {
-    columns = validateDateBucketStage(output, columns, plan.dateBucket);
+    metadata = validateDateBucketStage(output, metadata, plan.dateBucket);
     output = applyDateBucket(output, plan.dateBucket);
   }
-  columns = validateGroupingStage(output, columns, plan.groupBy ?? [], plan.aggregates ?? []);
+  metadata = validateGroupingStage(metadata, plan.groupBy ?? [], plan.aggregates ?? []);
   output = applyGrouping(output, plan.groupBy ?? [], plan.aggregates ?? []);
   for (const [index, metric] of (plan.derived ?? []).entries()) {
-    columns = validateDerivedStage(output, columns, metric, index);
+    metadata = validateDerivedStage(metadata, metric, index);
     output = applyDerived(output, [metric]);
   }
   if (!scalarRowsSchema.safeParse(output).success) {
@@ -65,7 +67,7 @@ export function executeTransformPlan(
       'Transform arithmetic must produce finite scalar values',
     );
   }
-  validateSortStage(columns, plan.sort ?? []);
+  validateSortStage(metadata, plan.sort ?? []);
   output = applySort(output, plan.sort ?? []);
   return plan.limit === undefined ? output : output.slice(0, plan.limit);
 }
