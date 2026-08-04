@@ -5,7 +5,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     name: 'web',
-    environment: 'node',
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
   },
 });

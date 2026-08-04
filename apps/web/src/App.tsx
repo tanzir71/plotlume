@@ -1,17 +1,66 @@
+import { lazy, Suspense, type ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+
+import { ApiKeysPage, BillingPage, ChartsPage, UsagePage } from './app/AccountPages';
+import { DashboardShell } from './app/DashboardShell';
+import { PlaygroundPage } from './app/PlaygroundPage';
 import { runtimeConfig, type RuntimeConfig } from './config/runtime';
+import { EmbedPage } from './embed/EmbedPage';
+import { DocsPage } from './pages/DocsPage';
+import { HomePage } from './pages/HomePage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { PricingPage } from './pages/PricingPage';
+import { SeoLandingPage } from './pages/SeoLandingPage';
+
+const ClerkRuntime = lazy(() => import('./auth/ClerkRuntime'));
 
 export interface AppProps {
   config?: RuntimeConfig;
 }
 
-export function App({ config = runtimeConfig }: AppProps = {}) {
+function AppRoutes({ config }: { config: RuntimeConfig }) {
+  const dashboard = (content: ReactNode) => (
+    <DashboardShell config={config}>{content}</DashboardShell>
+  );
   return (
-    <main
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/ai-chart-api" element={<SeoLandingPage path="/ai-chart-api" />} />
+      <Route path="/json-to-chart" element={<SeoLandingPage path="/json-to-chart" />} />
+      <Route path="/csv-to-chart" element={<SeoLandingPage path="/csv-to-chart" />} />
+      <Route path="/pricing" element={<PricingPage />} />
+      <Route path="/docs" element={<DocsPage />} />
+      <Route path="/e/:opaqueId" element={<EmbedPage config={config} />} />
+      <Route path="/app" element={<Navigate to="/app/playground" replace />} />
+      <Route path="/app/playground" element={dashboard(<PlaygroundPage config={config} />)} />
+      <Route path="/app/charts" element={dashboard(<ChartsPage config={config} />)} />
+      <Route path="/app/api-keys" element={dashboard(<ApiKeysPage config={config} />)} />
+      <Route path="/app/usage" element={dashboard(<UsagePage />)} />
+      <Route path="/app/billing" element={dashboard(<BillingPage config={config} />)} />
+      <Route path="/404" element={<NotFoundPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}
+
+export function App({ config = runtimeConfig }: AppProps = {}) {
+  const content = <AppRoutes config={config} />;
+  return (
+    <div
+      className="app-root"
       data-preview-mode={config.previewMode}
       data-api-access={config.apiBaseUrl === null ? 'disabled' : 'enabled'}
       data-billing-access={config.billingEnabled ? 'enabled' : 'disabled'}
     >
-      <h1>Plotlume</h1>
-    </main>
+      <BrowserRouter>
+        {config.clerkPublishableKey ? (
+          <Suspense fallback={<div className="page-loading">Loading account…</div>}>
+            <ClerkRuntime publishableKey={config.clerkPublishableKey}>{content}</ClerkRuntime>
+          </Suspense>
+        ) : (
+          content
+        )}
+      </BrowserRouter>
+    </div>
   );
 }

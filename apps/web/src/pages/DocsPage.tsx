@@ -1,0 +1,174 @@
+import { useState } from 'react';
+
+import { InsightCard } from '../components/InsightCard';
+import { PublicFooter, PublicShell } from '../components/PublicShell';
+import { Seo } from '../components/Seo';
+import { revenueInsight, revenueSpec } from '../data/fixtures';
+
+const examples = {
+  cURL: `curl https://api.plotlume.com/v1/charts \\
+  -H "Authorization: Bearer $PLOTLUME_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"prompt":"Show revenue growth","data":{"type":"json","rows":[]}}'`,
+  TypeScript: `const chart = await plotlume.charts.create({
+  prompt: "Show revenue growth",
+  data: { type: "json", rows }
+});`,
+  Python: `chart = plotlume.charts.create(
+    prompt="Show revenue growth",
+    data={"type": "json", "rows": rows},
+)`,
+};
+
+const iframeCode = `<iframe
+  src="https://plotlume.com/e/7xk9p2r4?theme=light"
+  width="100%"
+  height="560"
+  loading="lazy"
+  title="Revenue grew 38% as expansion accelerated"
+  allow="clipboard-write"
+></iframe>`;
+
+export function DocsPage() {
+  const [language, setLanguage] = useState<keyof typeof examples>('cURL');
+  const [previewTheme, setPreviewTheme] = useState<'light' | 'dark'>('light');
+  return (
+    <PublicShell docs>
+      <Seo
+        title="Docs — Plotlume AI Chart API"
+        description="Create, retrieve, delete, and embed Plotlume charts."
+        path="/docs"
+      />
+      <main className="docs-page">
+        <section className="docs-intro">
+          <h1>Create clear charts from one API call</h1>
+          <p>
+            Send JSON or CSV with a plain-language prompt. Plotlume returns a validated chart
+            specification, grounded findings, and an optional hosted embed.
+          </p>
+        </section>
+
+        <section className="docs-preview" data-theme={previewTheme}>
+          <InsightCard
+            spec={revenueSpec}
+            summary={revenueInsight.summary}
+            findings={revenueInsight.findings}
+            actions={
+              <>
+                <button type="button" onClick={() => setPreviewTheme('light')}>
+                  Light preview
+                </button>
+                <button type="button" onClick={() => setPreviewTheme('dark')}>
+                  Dark preview
+                </button>
+              </>
+            }
+          />
+        </section>
+
+        <section className="embed-docs" id="examples">
+          <div className="embed-heading">
+            <h2>Embed anywhere</h2>
+            <p>
+              Every generated chart can include a responsive, unlisted URL. The embed carries no
+              dashboard navigation.
+            </p>
+          </div>
+          <div className="embed-builder">
+            <div className="embed-code">
+              <div className="code-tabs">
+                <strong>HTML</strong>
+                <span>React</span>
+                <span>Next.js</span>
+              </div>
+              <pre>{iframeCode}</pre>
+            </div>
+            <div className="embed-controls">
+              <label>
+                Theme
+                <select
+                  value={previewTheme}
+                  onChange={(event) => setPreviewTheme(event.target.value as 'light' | 'dark')}
+                >
+                  <option>light</option>
+                  <option>dark</option>
+                </select>
+              </label>
+              <label>
+                Accent
+                <select>
+                  <option>Teal</option>
+                </select>
+              </label>
+              <label>
+                Height
+                <input value="560" readOnly />
+              </label>
+            </div>
+          </div>
+          <div className="dark-embed-preview" data-theme="dark">
+            <InsightCard
+              spec={revenueSpec}
+              summary={revenueInsight.summary}
+              findings={revenueInsight.findings}
+              compact
+            />
+          </div>
+        </section>
+
+        <section className="api-overview" id="api-reference">
+          <div>
+            <h2>API overview</h2>
+            <p>
+              Use bearer authentication for private chart routes. Public embed responses expose only
+              the chart content intended for sharing.
+            </p>
+          </div>
+          <dl>
+            <div>
+              <dt>POST /v1/charts</dt>
+              <dd>Create a chart and findings.</dd>
+            </div>
+            <div>
+              <dt>GET /v1/charts/:id</dt>
+              <dd>Retrieve a chart you own.</dd>
+            </div>
+            <div>
+              <dt>DELETE /v1/charts/:id</dt>
+              <dd>Delete a saved chart.</dd>
+            </div>
+            <div>
+              <dt>GET /v1/usage</dt>
+              <dd>Read credit balance and recent use.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="request-examples">
+          <div className="code-tabs" role="tablist">
+            {(Object.keys(examples) as Array<keyof typeof examples>).map((item) => (
+              <button
+                key={item}
+                role="tab"
+                aria-selected={language === item}
+                onClick={() => setLanguage(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+          <pre>{examples[language]}</pre>
+          <div className="response-errors">
+            <h2>Responses and errors</h2>
+            <pre>{`{ "id": "chart_01HZX…", "status": "ready", "embed_url": "https://plotlume.com/e/7xk9p2r4" }`}</pre>
+            <p>
+              Validation errors use a stable code and safe message. Authentication and quota errors
+              never include secrets.
+            </p>
+          </div>
+        </section>
+      </main>
+      <PublicFooter />
+    </PublicShell>
+  );
+}
