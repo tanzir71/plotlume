@@ -30,9 +30,31 @@ const valueFormatSchema = z
     maximumFractionDigits: z.number().int().min(0).max(20).optional(),
     notation: z.enum(['standard', 'compact']).optional(),
   })
-  .refine((format) => format.style === 'currency' || format.currency === undefined, {
-    message: 'currency requires currency style',
-    path: ['currency'],
+  .superRefine((format, context) => {
+    if (format.style === 'currency' && format.currency === undefined) {
+      context.addIssue({
+        code: 'custom',
+        message: 'currency style requires a currency code',
+        path: ['currency'],
+      });
+    } else if (format.style !== 'currency' && format.currency !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        message: 'currency requires currency style',
+        path: ['currency'],
+      });
+    }
+    if (
+      format.minimumFractionDigits !== undefined &&
+      format.maximumFractionDigits !== undefined &&
+      format.minimumFractionDigits > format.maximumFractionDigits
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: 'minimum fraction digits cannot exceed maximum fraction digits',
+        path: ['minimumFractionDigits'],
+      });
+    }
   });
 
 export const formatOptionsSchema = z.strictObject({

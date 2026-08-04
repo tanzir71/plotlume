@@ -132,6 +132,58 @@ describe('derived metrics, sorting, and limits', () => {
 });
 
 describe('transform validation and purity', () => {
+  it('type-checks numeric aggregation after filters have run', () => {
+    expect(
+      executeTransformPlan(
+        [
+          { kind: 'keep', value: 10 },
+          { kind: 'drop', value: 'not numeric' },
+        ],
+        {
+          filters: [{ column: 'kind', operator: 'eq', value: 'keep' }],
+          aggregates: [{ operation: 'sum', column: 'value', as: 'total' }],
+        },
+      ),
+    ).toEqual([{ total: 10 }]);
+  });
+
+  it('rejects numeric aggregation after date bucketing changes the column type', () => {
+    expect(() =>
+      executeTransformPlan([{ date: Date.UTC(2026, 0, 15) }], {
+        dateBucket: { column: 'date', unit: 'month' },
+        aggregates: [{ operation: 'sum', column: 'date', as: 'total' }],
+      }),
+    ).toThrow(/numeric/i);
+  });
+
+  it.each([
+    ['eq', '1'],
+    ['neq', '1'],
+    ['in', ['1']],
+  ])(
+    'rejects an incompatible %s operand instead of silently producing empty output',
+    (operator, value) => {
+      expect(() =>
+        executeTransformPlan([{ amount: 1 }, { amount: 2 }], {
+          filters: [{ column: 'amount', operator, value }],
+        }),
+      ).toThrow(/type/i);
+    },
+  );
+
+  it('allows null equality operands only for columns that actually contain null', () => {
+    expect(
+      executeTransformPlan([{ amount: 1 }, { amount: null }], {
+        filters: [{ column: 'amount', operator: 'eq', value: null }],
+      }),
+    ).toEqual([{ amount: null }]);
+    expect(() =>
+      executeTransformPlan([{ amount: 1 }], {
+        filters: [{ column: 'amount', operator: 'eq', value: null }],
+      }),
+    ).toThrow(/type/i);
+  });
+
   it('rejects unknown plan keys and bounds limits', () => {
     expect(() => transformPlanSchema.parse({ eval: 'return rows' })).toThrow();
     expect(() => transformPlanSchema.parse({ limit: 0 })).toThrow();

@@ -8,7 +8,14 @@ import {
   applySort,
 } from './transform-operations.js';
 import { transformPlanSchema } from './transform-schema.js';
-import { validateTransformPlan } from './transform-validation.js';
+import {
+  validateDateBucketStage,
+  validateDerivedStage,
+  validateFilterStage,
+  validateGroupingStage,
+  validateSortStage,
+  validateTransformInput,
+} from './transform-validation.js';
 
 export * from './transform-schema.js';
 
@@ -36,18 +43,29 @@ export function executeTransformPlan(
   }
   const rows = parsedRows.data.map((row) => ({ ...row }));
   const plan = parsedPlan.data;
-  validateTransformPlan(rows, plan);
-
-  let output = applyFilters(rows, plan.filters ?? []);
-  if (plan.dateBucket) output = applyDateBucket(output, plan.dateBucket);
+  let columns = validateTransformInput(rows);
+  let output = rows;
+  for (const [index, filter] of (plan.filters ?? []).entries()) {
+    validateFilterStage(output, columns, filter, index);
+    output = applyFilters(output, [filter]);
+  }
+  if (plan.dateBucket) {
+    columns = validateDateBucketStage(output, columns, plan.dateBucket);
+    output = applyDateBucket(output, plan.dateBucket);
+  }
+  columns = validateGroupingStage(output, columns, plan.groupBy ?? [], plan.aggregates ?? []);
   output = applyGrouping(output, plan.groupBy ?? [], plan.aggregates ?? []);
-  output = applyDerived(output, plan.derived ?? []);
+  for (const [index, metric] of (plan.derived ?? []).entries()) {
+    columns = validateDerivedStage(output, columns, metric, index);
+    output = applyDerived(output, [metric]);
+  }
   if (!scalarRowsSchema.safeParse(output).success) {
     throw new PlotlumeValidationError(
       'INVALID_TRANSFORM',
       'Transform arithmetic must produce finite scalar values',
     );
   }
+  validateSortStage(columns, plan.sort ?? []);
   output = applySort(output, plan.sort ?? []);
   return plan.limit === undefined ? output : output.slice(0, plan.limit);
 }

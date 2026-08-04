@@ -113,6 +113,11 @@ describe('ChartSpecV1', () => {
     { type: 'line', series: [{ key: 'revenue', label: 'Revenue' }] },
     { type: 'area', xKey: 'month' },
     { type: 'bar', xKey: 'month', series: [] },
+    {
+      type: 'stacked-bar',
+      xKey: 'month',
+      series: [{ key: 'revenue', label: 'Revenue' }],
+    },
     { type: 'pie', categoryKey: 'month' },
     { type: 'donut', valueKey: 'revenue' },
     { type: 'scatter', xKey: 'revenue' },

@@ -53,7 +53,7 @@
   "scripts": {
     "build": "tsc -b",
     "test": "vitest run --config vitest.config.ts",
-    "typecheck": "tsc -b --pretty false"
+    "typecheck": "tsc -b --pretty false && tsc --noEmit -p tsconfig.type-tests.json --pretty false"
   },
   "dependencies": {
     "zod": "4.4.3"
