@@ -1,0 +1,40 @@
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import process from 'node:process';
+
+const workspaceRoot = fileURLToPath(new URL('../', import.meta.url));
+const publicImports = [
+  {
+    cwd: path.join(workspaceRoot, 'packages', 'contracts'),
+    specifier: '@plotlume/contracts/schemas/bootstrap',
+  },
+  {
+    cwd: path.join(workspaceRoot, 'packages', 'sdk'),
+    specifier: '@plotlume/sdk/client',
+  },
+] as const;
+
+for (const publicImport of publicImports) {
+  const result = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `await import(${JSON.stringify(publicImport.specifier)})`],
+    {
+      cwd: publicImport.cwd,
+      encoding: 'utf8',
+    },
+  );
+
+  if (result.error) {
+    throw result.error;
+  }
+
+  if (result.status !== 0) {
+    process.stderr.write(result.stderr);
+    throw new Error(
+      `Compiled public import ${publicImport.specifier} failed with status ${result.status ?? 'unknown'}`,
+    );
+  }
+}
+
+console.log(`Verified ${publicImports.length} compiled public package imports.`);

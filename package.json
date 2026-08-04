@@ -10,6 +10,9 @@
   "scripts": {
     "dev": "pnpm --parallel --filter @plotlume/api --filter @plotlume/web dev",
     "build": "pnpm -r --if-present build",
+    "postbuild": "pnpm check:public-exports",
+    "build:fixture-preview": "node scripts/build-fixture-preview.ts",
+    "check:public-exports": "node scripts/check-public-exports.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -18,7 +21,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "pnpm format:check",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e:list"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm check:public-exports && pnpm test:e2e"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",

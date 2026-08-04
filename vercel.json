@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm --filter @plotlume/web build:preview",
+  "buildCommand": "pnpm build:fixture-preview",
   "outputDirectory": "apps/web/dist"
 }
