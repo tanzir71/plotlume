@@ -17,6 +17,7 @@ coverage/
 .vercel/
 playwright-report/
 test-results/
+artifacts/visual-qa/
 
 .DS_Store
 Thumbs.db
