@@ -235,3 +235,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T028` -> `GATE PASS T028`
 - Deviations: none
 - Learnings: none
+
+### T029: Render the Sankey chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/flow/sankey.ts`, `packages/render/src/charts/flow/sankey.test.ts`, `packages/render/src/charts/flow/index.ts`
+- Commands run: `verify.ps1 -Card T029` -> `GATE PASS T029`
+- Deviations: none
+- Learnings: none
