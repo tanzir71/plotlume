@@ -641,3 +641,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T072` -> `GATE PASS T072`
 - Deviations: none
 - Learnings: none
+
+### T073: Build the studio data panel
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/DataPanel.tsx`, `apps/web/src/studio/data-panel.css`, `apps/web/src/studio/DataPanel.test.tsx`
+- Commands run: `verify.ps1 -Card T073` -> `GATE PASS T073`
+- Deviations: none
+- Learnings: none
