@@ -46,3 +46,10 @@ checkpoint.
 - Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T003` -> `GATE PASS T003`
 - Deviations: none
 - Learnings: none
+
+### T004: Render the Step line chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/time/step-line.ts`, `packages/render/src/charts/time/step-line.test.ts`, `packages/render/src/charts/time/index.ts`
+- Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T004` -> `GATE PASS T004`
+- Deviations: none
+- Learnings: none
