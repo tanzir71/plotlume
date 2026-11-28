@@ -466,3 +466,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card S004` -> `GATE PASS S004`
 - Deviations: none
 - Learnings: heavy web render tests need `VITEST_MAX_WORKERS=2`; with the default worker count the full web suite hits 5 s timeouts from CPU contention.
+
+### C8: Final checkpoint: the whole repository is green and builds
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C8` -> `GATE PASS C8`
+- Deviations: none
+- Learnings: none
