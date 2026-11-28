@@ -473,3 +473,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C8` -> `GATE PASS C8`
 - Deviations: none
 - Learnings: none
+
+### T053: Redesign the public header and footer
+- Result: GATE PASS
+- Files changed: `apps/web/src/components/public-shell.css`, `apps/web/src/components/PublicShell.test.tsx`, `apps/web/src/components/PublicShell.tsx`, `apps/web/src/auth/AuthRuntime.test.tsx`
+- Commands run: `verify.ps1 -Card T053` -> `GATE PASS T053`
+- Deviations: none
+- Learnings: none

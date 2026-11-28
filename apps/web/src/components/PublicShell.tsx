@@ -1,74 +1,106 @@
+import { ArrowRight, GitBranch } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 
 import { useAuthRuntime } from '../auth/AuthRuntime';
+import { ButtonLink } from '../design/ui';
 import { ThemeControl, useTheme } from '../theme/ThemeProvider';
 import { Wordmark } from './Brand';
+import './public-shell.css';
 
+export const GITHUB_URL = 'https://github.com/plotlume/plotlume';
+
+const productLinks = [
+  { label: 'Product', href: '/#product' },
+  { label: 'Docs', to: '/docs' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Pricing', to: '/pricing' },
+  { label: 'Changelog', href: `${GITHUB_URL}/releases` },
+] as const;
+
+const docsLinks = [
+  { label: 'Docs', to: '/docs' },
+  { label: 'API reference', href: '#api-reference' },
+  { label: 'Examples', href: '#examples' },
+] as const;
+
+function NavItems({ docs }: { docs: boolean }) {
+  return (
+    <>
+      {(docs ? docsLinks : productLinks).map((link) =>
+        'to' in link ? (
+          <NavLink key={link.label} to={link.to}>
+            {link.label}
+          </NavLink>
+        ) : (
+          <a key={link.label} href={link.href}>
+            {link.label}
+          </a>
+        ),
+      )}
+    </>
+  );
+}
+
+function SignIn() {
+  const auth = useAuthRuntime();
+  if (auth.status === 'fixture' || auth.status === 'signed-in') {
+    return (
+      <NavLink to="/app/studio" className="site-text-link">
+        {auth.status === 'signed-in' ? 'Dashboard' : 'Sign in'}
+      </NavLink>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className="site-text-link"
+      onClick={auth.openSignIn}
+      disabled={auth.status !== 'signed-out'}
+    >
+      Sign in
+    </button>
+  );
+}
+
+/** Public site frame: the Figma navigation bar above every marketing and docs page. */
 export function PublicShell({ children, docs = false }: { children: ReactNode; docs?: boolean }) {
   const { resolvedTheme } = useTheme();
-  const auth = useAuthRuntime();
-  const getKey =
-    auth.status === 'fixture' || auth.status === 'signed-in' ? (
-      <NavLink to="/app/api-keys" className="button primary small">
-        Get API key
-      </NavLink>
-    ) : (
-      <button
-        type="button"
-        className="button primary small"
-        onClick={auth.openSignIn}
-        disabled={auth.status !== 'signed-out'}
-      >
-        Get API key
-      </button>
-    );
   return (
     <div className="public-shell" data-theme={resolvedTheme}>
-      <header className={`public-header ${docs ? 'docs-header' : ''}`}>
-        <NavLink to="/" className="brand-link" aria-label="Plotlume home">
-          <Wordmark />
-        </NavLink>
-        <nav aria-label="Primary navigation">
-          {docs ? (
-            <>
-              <NavLink to="/docs">Docs</NavLink>
-              <a href="#api-reference">API reference</a>
-              <a href="#examples">Examples</a>
-            </>
-          ) : (
-            <>
-              <a href="/#product">Product</a>
-              <NavLink to="/docs">Docs</NavLink>
-              <NavLink to="/pricing">Pricing</NavLink>
-            </>
-          )}
-        </nav>
-        <div className="header-actions">
-          <ThemeControl />
-          {docs ? (
-            <span className="doc-search">
-              ⌕&nbsp; Search docs… <kbd>/</kbd>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link to="/" className="site-brand" aria-label="Plotlume home">
+            <Wordmark />
+          </Link>
+          <nav aria-label="Primary navigation" className="site-nav">
+            <NavItems docs={docs} />
+          </nav>
+          <div className="site-actions">
+            <a className="site-text-link site-github" href={GITHUB_URL}>
+              <GitBranch size={15} aria-hidden="true" />
+              GitHub
+            </a>
+            <ThemeControl />
+            <span className="site-signin">
+              <SignIn />
             </span>
-          ) : auth.status === 'fixture' ? (
-            <NavLink to="/app/playground" className="text-link">
-              Sign in
-            </NavLink>
-          ) : auth.status === 'signed-in' ? (
-            <NavLink to="/app/playground" className="text-link">
-              Dashboard
-            </NavLink>
-          ) : (
-            <button
-              type="button"
-              className="text-link auth-text-button"
-              onClick={auth.openSignIn}
-              disabled={auth.status !== 'signed-out'}
+            <ButtonLink
+              to="/app/studio"
+              size="s"
+              icon={<ArrowRight size={14} aria-hidden="true" />}
             >
-              Sign in
-            </button>
-          )}
-          {getKey}
+              Open studio
+            </ButtonLink>
+            <details className="site-menu">
+              <summary>Menu</summary>
+              <nav aria-label="Mobile navigation">
+                <NavItems docs={docs} />
+                <a href={GITHUB_URL}>GitHub</a>
+                <SignIn />
+              </nav>
+            </details>
+          </div>
         </div>
       </header>
       {children}
@@ -76,19 +108,69 @@ export function PublicShell({ children, docs = false }: { children: ReactNode; d
   );
 }
 
+const footerColumns = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Studio', href: '/app/studio' },
+      { label: 'Gallery', href: '/gallery' },
+      { label: 'Pricing', href: '/pricing' },
+      { label: 'Changelog', href: `${GITHUB_URL}/releases` },
+    ],
+  },
+  {
+    title: 'Developers',
+    links: [
+      { label: 'Docs', href: '/docs' },
+      { label: 'Chart spec', href: '/charts/line' },
+      { label: 'GitHub', href: GITHUB_URL },
+      { label: 'Embed component', href: `${GITHUB_URL}/tree/main/packages/embed` },
+    ],
+  },
+  {
+    title: 'Compare',
+    links: [
+      { label: 'vs Datawrapper', href: '/#compare' },
+      { label: 'vs Flourish', href: '/#compare' },
+      { label: 'vs Tako', href: '/#compare' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'Privacy', href: '/privacy' },
+      { label: 'Terms', href: '/terms' },
+      { label: 'Status', href: '/status' },
+    ],
+  },
+] as const;
+
 export function PublicFooter() {
   return (
-    <footer className="public-footer">
-      <Wordmark />
-      <nav aria-label="Footer navigation">
-        <a href="/docs">Documentation</a>
-        <a href="/pricing">Pricing</a>
-        <a href="/app/playground">Playground</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
-        <a href="/status">Status</a>
-      </nav>
-      <span>© 2026 Plotlume</span>
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <div className="site-footer-brand">
+          <Wordmark />
+          <p>AI charts you can commit, built on an open spec.</p>
+        </div>
+        {footerColumns.map((column) => (
+          <nav key={column.title} aria-label={`${column.title} links`}>
+            <h2>{column.title}</h2>
+            {column.links.map((link) => (
+              <a key={link.label} href={link.href}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        ))}
+      </div>
+      <div className="site-footer-base">
+        <span>© 2026 Plotlume</span>
+        <a href="/status" className="site-status">
+          <span aria-hidden="true" />
+          All systems normal
+        </a>
+      </div>
     </footer>
   );
 }

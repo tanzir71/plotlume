@@ -48,9 +48,11 @@ describe('authentication runtime UI', () => {
       ),
     );
 
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    await user.click(screen.getByRole('button', { name: 'Get API key' }));
-    expect(openSignIn).toHaveBeenCalledTimes(2);
+    await user.click(screen.getAllByRole('button', { name: 'Sign in' })[0]!);
+    expect(openSignIn).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('link', { name: /Open studio/ }).getAttribute('href')).toBe(
+      '/app/studio',
+    );
     expect(screen.queryByText('Secret dashboard')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Sign in to Plotlume' })).toBeTruthy();
   });
