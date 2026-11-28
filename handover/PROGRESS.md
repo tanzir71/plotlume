@@ -396,3 +396,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T047` -> `GATE PASS T047`
 - Deviations: none
 - Learnings: none
+
+### T048: Add the GitHub Pages demo page
+- Result: GATE PASS
+- Files changed: `packages/embed/demo/index.html`, `packages/embed/demo/revenue-by-channel.json`, `packages/embed/src/demo.test.ts`
+- Commands run: `verify.ps1 -Card T048` -> `GATE PASS T048`
+- Deviations: none
+- Learnings: none
