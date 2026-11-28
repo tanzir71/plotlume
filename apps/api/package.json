@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "wrangler dev",
     "build": "tsc -b",
+    "pretest": "pnpm --filter @plotlume/contracts build && pnpm --filter @plotlume/render build",
     "test": "vitest run --config vitest.config.ts",
     "typecheck": "tsc -b --pretty false"
   },
   "dependencies": {
     "@plotlume/contracts": "workspace:*",
+    "@plotlume/render": "workspace:*",
     "hono": "4.13.0",
     "jose": "6.1.0",
     "zod": "4.4.3"

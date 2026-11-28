@@ -35,6 +35,9 @@ importers:
       '@plotlume/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@plotlume/render':
+        specifier: workspace:*
+        version: link:../../packages/render
       hono:
         specifier: 4.13.0
         version: 4.13.0
@@ -69,6 +72,9 @@ importers:
       '@plotlume/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@plotlume/render':
+        specifier: workspace:*
+        version: link:../../packages/render
       '@plotlume/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -115,6 +121,28 @@ importers:
       zod:
         specifier: 4.4.3
         version: 4.4.3
+
+  packages/embed:
+    dependencies:
+      '@plotlume/contracts':
+        specifier: workspace:^
+        version: link:../contracts
+      '@plotlume/render':
+        specifier: workspace:^
+        version: link:../render
+    devDependencies:
+      esbuild:
+        specifier: 0.28.1
+        version: 0.28.1
+      jsdom:
+        specifier: 28.0.0
+        version: 28.0.0
+
+  packages/render:
+    dependencies:
+      '@plotlume/contracts':
+        specifier: workspace:^
+        version: link:../contracts
 
   packages/sdk:
     dependencies:

@@ -5,7 +5,20 @@ import process from 'node:process';
 
 const workspaceRoot = fileURLToPath(new URL('../', import.meta.url));
 const publicImports = [
-  ...['api', 'chart-spec', 'dataset', 'transforms', 'billing', 'errors'].map((subpath) => ({
+  ...[
+    'api',
+    'chart-spec',
+    'dataset',
+    'transforms',
+    'billing',
+    'errors',
+    'chart-catalog',
+    'spec-v2',
+    'palette',
+    'render-api',
+    'fixtures-v2',
+    'render-conformance',
+  ].map((subpath) => ({
     cwd: path.join(workspaceRoot, 'packages', 'contracts'),
     specifier: `@plotlume/contracts/${subpath}`,
   })),
@@ -20,6 +33,14 @@ const publicImports = [
   {
     cwd: path.join(workspaceRoot, 'packages', 'sdk'),
     specifier: '@plotlume/sdk/client',
+  },
+  {
+    cwd: path.join(workspaceRoot, 'packages', 'render'),
+    specifier: '@plotlume/render',
+  },
+  {
+    cwd: path.join(workspaceRoot, 'packages', 'embed'),
+    specifier: '@plotlume/embed',
   },
 ];
 

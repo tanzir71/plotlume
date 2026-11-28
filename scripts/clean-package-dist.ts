@@ -7,6 +7,8 @@ const workspaceRoot = fileURLToPath(new URL('../', import.meta.url));
 const packageDirectories: Readonly<Record<string, string>> = {
   contracts: path.join(workspaceRoot, 'packages', 'contracts'),
   sdk: path.join(workspaceRoot, 'packages', 'sdk'),
+  render: path.join(workspaceRoot, 'packages', 'render'),
+  embed: path.join(workspaceRoot, 'packages', 'embed'),
 };
 const packageName = process.argv[2] ?? '';
 const packageDirectory = packageDirectories[packageName];

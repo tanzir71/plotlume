@@ -14,6 +14,7 @@ import { InformationPage } from './pages/InformationPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PricingPage } from './pages/PricingPage';
 import { SeoLandingPage } from './pages/SeoLandingPage';
+// @seam:web-imports
 import { ThemeProvider } from './theme/ThemeProvider';
 
 const ClerkRuntime = lazy(() => import('./auth/ClerkRuntime'));
@@ -107,6 +108,7 @@ export function AppRoutes({ config }: { config: RuntimeConfig }) {
         path="/app/billing"
         element={dashboard('/app/billing', 'Billing', <BillingPage config={config} />)}
       />
+      {/* @seam:web-routes */}
       <Route path="/404" element={<NotFoundPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

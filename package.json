@@ -22,7 +22,7 @@
     "deploy:web:preview": "node scripts/build-pages-release.ts preview --deploy",
     "deploy:web:production": "node scripts/build-pages-release.ts production --deploy",
     "check:public-exports": "node scripts/check-public-exports.ts",
-    "test": "pnpm --filter @plotlume/contracts build && vitest run",
+    "test": "pnpm --filter @plotlume/contracts build && pnpm --filter @plotlume/render build && vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:list": "playwright test --list",

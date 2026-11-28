@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node ../../scripts/prerender.ts",
     "preview": "vite preview",
+    "pretest": "pnpm --filter @plotlume/contracts build && pnpm --filter @plotlume/render build",
     "test": "vitest run --config vitest.config.ts",
     "typecheck": "tsc -b --pretty false"
   },
@@ -15,6 +16,7 @@
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",
     "@plotlume/contracts": "workspace:*",
+    "@plotlume/render": "workspace:*",
     "@plotlume/sdk": "workspace:*",
     "lucide-react": "1.28.0",
     "react": "19.2.8",

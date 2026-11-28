@@ -52,6 +52,30 @@
       "types": "./dist/errors.d.ts",
       "import": "./dist/errors.js"
     },
+    "./chart-catalog": {
+      "types": "./dist/chart-catalog.d.ts",
+      "import": "./dist/chart-catalog.js"
+    },
+    "./spec-v2": {
+      "types": "./dist/spec-v2.d.ts",
+      "import": "./dist/spec-v2.js"
+    },
+    "./palette": {
+      "types": "./dist/palette.d.ts",
+      "import": "./dist/palette.js"
+    },
+    "./render-api": {
+      "types": "./dist/render-api.d.ts",
+      "import": "./dist/render-api.js"
+    },
+    "./fixtures-v2": {
+      "types": "./dist/fixtures-v2.d.ts",
+      "import": "./dist/fixtures-v2.js"
+    },
+    "./render-conformance": {
+      "types": "./dist/render-conformance.d.ts",
+      "import": "./dist/render-conformance.js"
+    },
     "./schemas/*": {
       "types": "./dist/schemas/*.d.ts",
       "import": "./dist/schemas/*.js"

@@ -9,6 +9,7 @@ export default defineConfig({
       const migrations = await readD1Migrations(path.join(import.meta.dirname, 'migrations'));
       return {
         miniflare: {
+          compatibilityDate: '2026-08-04',
           d1Databases: { DB: 'plotlume-test' },
           bindings: {
             ENVIRONMENT: 'local',

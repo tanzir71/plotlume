@@ -22,3 +22,8 @@ artifacts/visual-qa/
 .DS_Store
 Thumbs.db
 *.log
+# deepseek-handover run artifacts (logs, prompts)
+handover/.run/
+
+# local agent configuration
+.commandcode/

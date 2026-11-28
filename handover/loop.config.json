@@ -1,0 +1,37 @@
+{
+  "harness": "command-code",
+  "session_timeout_min": 30,
+  "max_session_restarts": 1,
+  "stop_after_blocked": 2,
+  "harnesses": {
+    "command-code": {
+      "description": "Command Code CLI with its built-in DeepSeek model (sign in once with 'cmdc login'; no API key). Windows exe is 'cmdc'; on macOS or Linux change exe to 'cmd'. To pin a model, run 'cmdc --list-models' and put the DeepSeek id in 'model'. One fresh print-mode session per card.",
+      "exe": "cmdc",
+      "prompt_mode": "file-ref",
+      "model": "",
+      "model_args": ["-m", "{MODEL}"],
+      "args": [
+        "-p",
+        "Read handover/.run/PREFIX.md (your rules and the project contracts). Then read {PROMPT_FILE} and execute that card exactly.",
+        "--permission-mode",
+        "accept-edits",
+        "--max-turns",
+        "{MAX_TURNS}",
+        "--effort",
+        "{EFFORT}",
+        "--no-session",
+        "--trust",
+        "--skip-onboarding",
+        "--no-auto-update"
+      ],
+      "env": {}
+    },
+    "manual": {
+      "description": "Any IDE with DeepSeek built in. The loop prints one instruction per card and copies it to the clipboard; paste it into a NEW agent session at the repo root, then press Enter so the loop runs the gate and commits.",
+      "exe": "",
+      "prompt_mode": "manual",
+      "args": [],
+      "env": {}
+    }
+  }
+}

@@ -7,3 +7,6 @@ playwright-report
 test-results
 pnpm-lock.yaml
 docs/concepts/*.png
+
+# DeepSeek handover (ledgers are written by the run loop)
+handover/

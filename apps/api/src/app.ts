@@ -26,6 +26,7 @@ import {
 } from './generation';
 import { D1Repository, type Account, type UsageWrite } from './repository';
 import { processLemonWebhook, verifyLemonSignature } from './webhook';
+// @seam:api-imports
 
 export const CREATE_CHART_REQUEST_MAX_BYTES = 6 * MAX_DATASET_BYTES + 32 * 1_024;
 export const INTERNAL_API_KEY_REQUEST_MAX_BYTES = 8 * 1_024;
@@ -582,6 +583,8 @@ export function createApp(dependencies: AppDependencies = {}) {
     if (!chart) return errorResponse(context, 404, 'NOT_FOUND', 'Chart not found');
     return context.redirect(`${context.env.APP_URL.replace(/\/$/, '')}/e/${embedId}`, 302);
   });
+
+  // @seam:api-routes
 
   app.notFound((context) => errorResponse(context, 404, 'NOT_FOUND', 'Route not found'));
 

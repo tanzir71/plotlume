@@ -1,0 +1,33 @@
+{
+  "name": "@plotlume/render",
+  "version": "0.1.0",
+  "description": "Framework-free SVG renderer for Plotlume chart spec v2 (46 chart types)",
+  "license": "MIT",
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node ../../scripts/clean-package-dist.ts render && tsc -b --force",
+    "pretest": "pnpm --filter @plotlume/contracts build",
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc -b --pretty false",
+    "gallery": "pnpm build && node scripts/build-gallery.ts"
+  },
+  "dependencies": {
+    "@plotlume/contracts": "workspace:^"
+  }
+}

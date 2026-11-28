@@ -1,0 +1,4042 @@
+{
+  "schema": "deepseek-handover/v1",
+  "project": {
+    "name": "plotlume",
+    "summary": "Portable charts core: chart spec v2 with 46 types, framework-free SVG renderer, <plotlume-chart> embed, exports and v2 public API",
+    "stack": "node-ts (pnpm workspace, TypeScript strict, vitest, Hono on Cloudflare Workers, React + Vite)",
+    "requires": [
+      {
+        "name": "git",
+        "check": "git --version"
+      },
+      {
+        "name": "node",
+        "check": "node --version"
+      },
+      {
+        "name": "pnpm",
+        "check": "pnpm --version"
+      }
+    ],
+    "init": [
+      {
+        "cmd": "pnpm install --frozen-lockfile",
+        "timeout_sec": 600
+      }
+    ]
+  },
+  "executor": {
+    "model": "deepseek (Command Code built-in)",
+    "default_effort": "high",
+    "max_turns": 40,
+    "max_attempts": 3
+  },
+  "contracts": {
+    "files": [
+      "packages/contracts/src/chart-catalog.ts",
+      "packages/contracts/src/spec-v2.ts",
+      "packages/contracts/src/palette.ts",
+      "packages/contracts/src/render-api.ts"
+    ],
+    "hashes": {
+      "packages/contracts/src/chart-catalog.ts": "sha256:e5043db25939878474e34953570d99a251361653880b2e9d157ded73d3a95db8",
+      "packages/contracts/src/spec-v2.ts": "sha256:c6d4425340b936e0733e68461bffce18cab73f92601cc57f5f178af0d1ec0dfe",
+      "packages/contracts/src/palette.ts": "sha256:eb33ff9f405cd47821330d6c02779759b26acdb30ba7e529f5f55b2e84cdbc59",
+      "packages/contracts/src/render-api.ts": "sha256:872eeacfb720466d6b1e173694c702e110b9694f3ebf02328d70c6c7dc062353"
+    }
+  },
+  "modules": [
+    {
+      "name": "render-time",
+      "paths": [
+        "packages/render/src/charts/time/**"
+      ],
+      "provides": [
+        "timeRenderers"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "render-compare",
+      "paths": [
+        "packages/render/src/charts/compare/**"
+      ],
+      "provides": [
+        "compareRenderers"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "render-part",
+      "paths": [
+        "packages/render/src/charts/part/**"
+      ],
+      "provides": [
+        "partRenderers"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "render-distribution",
+      "paths": [
+        "packages/render/src/charts/distribution/**"
+      ],
+      "provides": [
+        "distributionRenderers"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "render-relationship",
+      "paths": [
+        "packages/render/src/charts/relationship/**"
+      ],
+      "provides": [
+        "relationshipRenderers"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "render-flow",
+      "paths": [
+        "packages/render/src/charts/flow/**"
+      ],
+      "provides": [
+        "flowRenderers"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "render-maps",
+      "paths": [
+        "packages/render/src/charts/maps/**"
+      ],
+      "provides": [
+        "mapsRenderers"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "render-numbers",
+      "paths": [
+        "packages/render/src/charts/numbers/**"
+      ],
+      "provides": [
+        "numbersRenderers"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "render-exports",
+      "paths": [
+        "packages/render/src/exports/**",
+        "packages/render/src/upgrade.ts",
+        "packages/render/src/recommend.ts"
+      ],
+      "provides": [
+        "toHtmlDocument",
+        "toMermaid",
+        "toCanonicalJson",
+        "toEmbedSnippet",
+        "upgradeSpecV1",
+        "recommendCharts"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "render-entry",
+      "paths": [
+        "packages/render/src/index.ts"
+      ],
+      "provides": [],
+      "consumes": [
+        "toHtmlDocument",
+        "toMermaid",
+        "toCanonicalJson",
+        "toEmbedSnippet",
+        "upgradeSpecV1",
+        "recommendCharts"
+      ]
+    },
+    {
+      "name": "render-gallery",
+      "paths": [
+        "packages/render/scripts/**"
+      ],
+      "provides": [],
+      "consumes": []
+    },
+    {
+      "name": "embed-element",
+      "paths": [
+        "packages/embed/src/element.ts"
+      ],
+      "provides": [
+        "definePlotlumeChart",
+        "createPlotlumeChartElement"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "embed-entry",
+      "paths": [
+        "packages/embed/src/index.ts"
+      ],
+      "provides": [],
+      "consumes": [
+        "definePlotlumeChart",
+        "createPlotlumeChartElement"
+      ]
+    },
+    {
+      "name": "embed-bundle",
+      "paths": [
+        "packages/embed/scripts/**"
+      ],
+      "provides": [],
+      "consumes": []
+    },
+    {
+      "name": "embed-demo",
+      "paths": [
+        "packages/embed/demo/**"
+      ],
+      "provides": [],
+      "consumes": []
+    },
+    {
+      "name": "api-v2",
+      "paths": [
+        "apps/api/src/v2-public.ts"
+      ],
+      "provides": [
+        "createV2PublicRoutes"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "api-app",
+      "paths": [
+        "apps/api/src/app.ts"
+      ],
+      "provides": [],
+      "consumes": [
+        "createV2PublicRoutes"
+      ]
+    },
+    {
+      "name": "web-gallery",
+      "paths": [
+        "apps/web/src/components/PortableChart.tsx",
+        "apps/web/src/pages/GalleryPage.tsx",
+        "apps/web/src/styles.css"
+      ],
+      "provides": [
+        "GalleryPage"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "web-app",
+      "paths": [
+        "apps/web/src/App.tsx"
+      ],
+      "provides": [],
+      "consumes": [
+        "GalleryPage"
+      ]
+    },
+    {
+      "name": "docs",
+      "paths": [
+        "packages/render/README.md",
+        "packages/embed/README.md"
+      ],
+      "provides": [],
+      "consumes": []
+    }
+  ],
+  "seams": [
+    {
+      "id": "S001",
+      "producer": "render-exports",
+      "consumer": "render-entry",
+      "symbols": [
+        "toHtmlDocument",
+        "toMermaid",
+        "toCanonicalJson",
+        "toEmbedSnippet",
+        "upgradeSpecV1",
+        "recommendCharts"
+      ],
+      "type": "register",
+      "anchor": "// @seam:public-exports"
+    },
+    {
+      "id": "S002",
+      "producer": "embed-element",
+      "consumer": "embed-entry",
+      "symbols": [
+        "definePlotlumeChart",
+        "createPlotlumeChartElement"
+      ],
+      "type": "wire-call",
+      "anchor": "// @seam:embed-entry"
+    },
+    {
+      "id": "S003",
+      "producer": "api-v2",
+      "consumer": "api-app",
+      "symbols": [
+        "createV2PublicRoutes"
+      ],
+      "type": "wire-call",
+      "anchor": "// @seam:api-imports, // @seam:api-routes"
+    },
+    {
+      "id": "S004",
+      "producer": "web-gallery",
+      "consumer": "web-app",
+      "symbols": [
+        "GalleryPage"
+      ],
+      "type": "register",
+      "anchor": "// @seam:web-imports, {/* @seam:web-routes */}"
+    }
+  ],
+  "phases": [
+    {
+      "id": 0,
+      "name": "Baseline"
+    },
+    {
+      "id": 1,
+      "name": "Time and compare charts"
+    },
+    {
+      "id": 2,
+      "name": "Part-to-whole and distribution charts"
+    },
+    {
+      "id": 3,
+      "name": "Relationship and flow charts"
+    },
+    {
+      "id": 4,
+      "name": "Maps and number charts"
+    },
+    {
+      "id": 5,
+      "name": "Exports and adapters"
+    },
+    {
+      "id": 6,
+      "name": "Embed"
+    },
+    {
+      "id": 7,
+      "name": "API"
+    },
+    {
+      "id": 8,
+      "name": "Web and docs"
+    }
+  ],
+  "baseline": [
+    {
+      "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts",
+      "expect_not_contains": [
+        " failed"
+      ],
+      "timeout_sec": 300
+    }
+  ],
+  "always_allowed": [
+    "handover/PROGRESS.md",
+    "handover/BLOCKED.md"
+  ],
+  "protected": [
+    "handover/TASK-GRAPH.json",
+    "handover/cards/*",
+    "handover/*.ps1",
+    "handover/EXECUTOR-RULES.md",
+    "handover/00-OVERVIEW.md",
+    "handover/01-CONTRACTS.md",
+    "handover/STATE.json",
+    "handover/loop.config.json",
+    "handover/README.md"
+  ],
+  "cards": [
+    {
+      "id": "C0",
+      "type": "checkpoint",
+      "title": "Baseline checkpoint: the planner baseline is green",
+      "phase": 0,
+      "file": "cards/C0-baseline.md",
+      "depends_on": [],
+      "scope": "phase",
+      "effort": "high",
+      "requirements": [
+        "R13"
+      ],
+      "files": {
+        "create": [],
+        "modify": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm install --frozen-lockfile",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm typecheck",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm check:public-exports",
+          "expect_contains": [
+            "Verified 17 compiled public package imports."
+          ],
+          "timeout_sec": 300
+        }
+      ]
+    },
+    {
+      "id": "T001",
+      "type": "build",
+      "title": "Render the Multi-line chart",
+      "phase": 1,
+      "file": "cards/T001-multi-line.md",
+      "module": "render-time",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "C0"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/time/multi-line.ts",
+          "packages/render/src/charts/time/multi-line.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/time/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/time/line.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/time/line.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/time/multi-line.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "multi-line conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/time/multi-line.ts packages/render/src/charts/time/multi-line.test.ts packages/render/src/charts/time/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "type": "build",
+      "title": "Render the Area chart",
+      "phase": 1,
+      "file": "cards/T002-area.md",
+      "module": "render-time",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T001"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/time/area.ts",
+          "packages/render/src/charts/time/area.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/time/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/time/line.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/time/line.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/time/area.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "area conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/time/area.ts packages/render/src/charts/time/area.test.ts packages/render/src/charts/time/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "type": "build",
+      "title": "Render the Stacked area chart",
+      "phase": 1,
+      "file": "cards/T003-stacked-area.md",
+      "module": "render-time",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T002"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/time/stacked-area.ts",
+          "packages/render/src/charts/time/stacked-area.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/time/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/time/line.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/time/line.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/time/stacked-area.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "stacked-area conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/time/stacked-area.ts packages/render/src/charts/time/stacked-area.test.ts packages/render/src/charts/time/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "type": "build",
+      "title": "Render the Step line chart",
+      "phase": 1,
+      "file": "cards/T004-step-line.md",
+      "module": "render-time",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T003"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/time/step-line.ts",
+          "packages/render/src/charts/time/step-line.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/time/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/time/line.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/time/line.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/time/step-line.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "step-line conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/time/step-line.ts packages/render/src/charts/time/step-line.test.ts packages/render/src/charts/time/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "type": "build",
+      "title": "Render the Slope chart",
+      "phase": 1,
+      "file": "cards/T005-slope.md",
+      "module": "render-time",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T004"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/time/slope.ts",
+          "packages/render/src/charts/time/slope.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/time/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/time/line.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/time/line.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/time/slope.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "slope conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/time/slope.ts packages/render/src/charts/time/slope.test.ts packages/render/src/charts/time/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "type": "build",
+      "title": "Render the Bump chart",
+      "phase": 1,
+      "file": "cards/T006-bump.md",
+      "module": "render-time",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T005"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/time/bump.ts",
+          "packages/render/src/charts/time/bump.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/time/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/time/line.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/time/line.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/time/bump.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "bump conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/time/bump.ts packages/render/src/charts/time/bump.test.ts packages/render/src/charts/time/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "type": "build",
+      "title": "Render the Small multiples chart",
+      "phase": 1,
+      "file": "cards/T007-small-multiples.md",
+      "module": "render-time",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T006"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/time/small-multiples.ts",
+          "packages/render/src/charts/time/small-multiples.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/time/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/time/line.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/time/line.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/time/small-multiples.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "small-multiples conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/time/small-multiples.ts packages/render/src/charts/time/small-multiples.test.ts packages/render/src/charts/time/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "type": "build",
+      "title": "Render the Column + line chart",
+      "phase": 1,
+      "file": "cards/T008-column-line.md",
+      "module": "render-time",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T007"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/time/column-line.ts",
+          "packages/render/src/charts/time/column-line.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/time/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/time/line.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/time/line.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/time/column-line.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "column-line conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/time/column-line.ts packages/render/src/charts/time/column-line.test.ts packages/render/src/charts/time/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "type": "build",
+      "title": "Render the Bar chart",
+      "phase": 1,
+      "file": "cards/T009-bar.md",
+      "module": "render-compare",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T008"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/compare/bar.ts",
+          "packages/render/src/charts/compare/bar.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/compare/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/compare/column.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/compare/column.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/compare/bar.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "bar conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/compare/bar.ts packages/render/src/charts/compare/bar.test.ts packages/render/src/charts/compare/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "type": "build",
+      "title": "Render the Grouped column chart",
+      "phase": 1,
+      "file": "cards/T010-grouped-column.md",
+      "module": "render-compare",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T009"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/compare/grouped-column.ts",
+          "packages/render/src/charts/compare/grouped-column.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/compare/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/compare/column.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/compare/column.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/compare/grouped-column.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "grouped-column conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/compare/grouped-column.ts packages/render/src/charts/compare/grouped-column.test.ts packages/render/src/charts/compare/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "type": "build",
+      "title": "Render the Stacked column chart",
+      "phase": 1,
+      "file": "cards/T011-stacked-column.md",
+      "module": "render-compare",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T010"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/compare/stacked-column.ts",
+          "packages/render/src/charts/compare/stacked-column.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/compare/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/compare/column.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/compare/column.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/compare/stacked-column.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "stacked-column conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/compare/stacked-column.ts packages/render/src/charts/compare/stacked-column.test.ts packages/render/src/charts/compare/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T012",
+      "type": "build",
+      "title": "Render the 100% stacked bar chart",
+      "phase": 1,
+      "file": "cards/T012-stacked-bar-100.md",
+      "module": "render-compare",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T011"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/compare/stacked-bar-100.ts",
+          "packages/render/src/charts/compare/stacked-bar-100.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/compare/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/compare/column.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/compare/column.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/compare/stacked-bar-100.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "stacked-bar-100 conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/compare/stacked-bar-100.ts packages/render/src/charts/compare/stacked-bar-100.test.ts packages/render/src/charts/compare/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T013",
+      "type": "build",
+      "title": "Render the Diverging bar chart",
+      "phase": 1,
+      "file": "cards/T013-diverging-bar.md",
+      "module": "render-compare",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T012"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/compare/diverging-bar.ts",
+          "packages/render/src/charts/compare/diverging-bar.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/compare/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/compare/column.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/compare/column.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/compare/diverging-bar.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "diverging-bar conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/compare/diverging-bar.ts packages/render/src/charts/compare/diverging-bar.test.ts packages/render/src/charts/compare/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T014",
+      "type": "build",
+      "title": "Render the Dot plot chart",
+      "phase": 1,
+      "file": "cards/T014-dot-plot.md",
+      "module": "render-compare",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T013"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/compare/dot-plot.ts",
+          "packages/render/src/charts/compare/dot-plot.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/compare/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/compare/column.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/compare/column.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/compare/dot-plot.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "dot-plot conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/compare/dot-plot.ts packages/render/src/charts/compare/dot-plot.test.ts packages/render/src/charts/compare/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T015",
+      "type": "build",
+      "title": "Render the Lollipop chart",
+      "phase": 1,
+      "file": "cards/T015-lollipop.md",
+      "module": "render-compare",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T014"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/compare/lollipop.ts",
+          "packages/render/src/charts/compare/lollipop.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/compare/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/compare/column.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/compare/column.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/compare/lollipop.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "lollipop conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/compare/lollipop.ts packages/render/src/charts/compare/lollipop.test.ts packages/render/src/charts/compare/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T016",
+      "type": "build",
+      "title": "Render the Dumbbell chart",
+      "phase": 1,
+      "file": "cards/T016-dumbbell.md",
+      "module": "render-compare",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T015"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/compare/dumbbell.ts",
+          "packages/render/src/charts/compare/dumbbell.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/compare/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/compare/column.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/compare/column.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/compare/dumbbell.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "dumbbell conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/compare/dumbbell.ts packages/render/src/charts/compare/dumbbell.test.ts packages/render/src/charts/compare/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "type": "checkpoint",
+      "title": "Phase 1 checkpoint: time and compare charts render and conform",
+      "phase": 1,
+      "file": "cards/C1-checkpoint.md",
+      "depends_on": [
+        "T016"
+      ],
+      "scope": "phase",
+      "effort": "high",
+      "requirements": [
+        "R1",
+        "R2",
+        "R13"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "packages/render/src/charts/compare/bar.test.ts",
+          "packages/render/src/charts/compare/bar.ts",
+          "packages/render/src/charts/compare/diverging-bar.test.ts",
+          "packages/render/src/charts/compare/diverging-bar.ts",
+          "packages/render/src/charts/compare/dot-plot.test.ts",
+          "packages/render/src/charts/compare/dot-plot.ts",
+          "packages/render/src/charts/compare/dumbbell.test.ts",
+          "packages/render/src/charts/compare/dumbbell.ts",
+          "packages/render/src/charts/compare/grouped-column.test.ts",
+          "packages/render/src/charts/compare/grouped-column.ts",
+          "packages/render/src/charts/compare/index.ts",
+          "packages/render/src/charts/compare/lollipop.test.ts",
+          "packages/render/src/charts/compare/lollipop.ts",
+          "packages/render/src/charts/compare/stacked-bar-100.test.ts",
+          "packages/render/src/charts/compare/stacked-bar-100.ts",
+          "packages/render/src/charts/compare/stacked-column.test.ts",
+          "packages/render/src/charts/compare/stacked-column.ts",
+          "packages/render/src/charts/time/area.test.ts",
+          "packages/render/src/charts/time/area.ts",
+          "packages/render/src/charts/time/bump.test.ts",
+          "packages/render/src/charts/time/bump.ts",
+          "packages/render/src/charts/time/column-line.test.ts",
+          "packages/render/src/charts/time/column-line.ts",
+          "packages/render/src/charts/time/index.ts",
+          "packages/render/src/charts/time/multi-line.test.ts",
+          "packages/render/src/charts/time/multi-line.ts",
+          "packages/render/src/charts/time/slope.test.ts",
+          "packages/render/src/charts/time/slope.ts",
+          "packages/render/src/charts/time/small-multiples.test.ts",
+          "packages/render/src/charts/time/small-multiples.ts",
+          "packages/render/src/charts/time/stacked-area.test.ts",
+          "packages/render/src/charts/time/stacked-area.ts",
+          "packages/render/src/charts/time/step-line.test.ts",
+          "packages/render/src/charts/time/step-line.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        }
+      ]
+    },
+    {
+      "id": "T017",
+      "type": "build",
+      "title": "Render the Donut chart",
+      "phase": 2,
+      "file": "cards/T017-donut.md",
+      "module": "render-part",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "C1"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/part/donut.ts",
+          "packages/render/src/charts/part/donut.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/part/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/part/pie.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/part/pie.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/part/donut.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "donut conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/part/donut.ts packages/render/src/charts/part/donut.test.ts packages/render/src/charts/part/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T018",
+      "type": "build",
+      "title": "Render the Treemap chart",
+      "phase": 2,
+      "file": "cards/T018-treemap.md",
+      "module": "render-part",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T017"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/part/treemap.ts",
+          "packages/render/src/charts/part/treemap.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/part/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/part/pie.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/part/pie.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/part/treemap.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "treemap conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/part/treemap.ts packages/render/src/charts/part/treemap.test.ts packages/render/src/charts/part/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T019",
+      "type": "build",
+      "title": "Render the Waffle chart",
+      "phase": 2,
+      "file": "cards/T019-waffle.md",
+      "module": "render-part",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T018"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/part/waffle.ts",
+          "packages/render/src/charts/part/waffle.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/part/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/part/pie.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/part/pie.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/part/waffle.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "waffle conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/part/waffle.ts packages/render/src/charts/part/waffle.test.ts packages/render/src/charts/part/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T020",
+      "type": "build",
+      "title": "Render the Sunburst chart",
+      "phase": 2,
+      "file": "cards/T020-sunburst.md",
+      "module": "render-part",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T019"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/part/sunburst.ts",
+          "packages/render/src/charts/part/sunburst.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/part/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/part/pie.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/part/pie.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/part/sunburst.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "sunburst conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/part/sunburst.ts packages/render/src/charts/part/sunburst.test.ts packages/render/src/charts/part/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T021",
+      "type": "build",
+      "title": "Render the Box plot chart",
+      "phase": 2,
+      "file": "cards/T021-box-plot.md",
+      "module": "render-distribution",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T020"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/distribution/box-plot.ts",
+          "packages/render/src/charts/distribution/box-plot.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/distribution/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/distribution/histogram.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/distribution/histogram.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/distribution/box-plot.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "box-plot conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/distribution/box-plot.ts packages/render/src/charts/distribution/box-plot.test.ts packages/render/src/charts/distribution/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T022",
+      "type": "build",
+      "title": "Render the Beeswarm chart",
+      "phase": 2,
+      "file": "cards/T022-beeswarm.md",
+      "module": "render-distribution",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T021"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/distribution/beeswarm.ts",
+          "packages/render/src/charts/distribution/beeswarm.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/distribution/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/distribution/histogram.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/distribution/histogram.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/distribution/beeswarm.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "beeswarm conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/distribution/beeswarm.ts packages/render/src/charts/distribution/beeswarm.test.ts packages/render/src/charts/distribution/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T023",
+      "type": "build",
+      "title": "Render the Ridgeline chart",
+      "phase": 2,
+      "file": "cards/T023-ridgeline.md",
+      "module": "render-distribution",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T022"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/distribution/ridgeline.ts",
+          "packages/render/src/charts/distribution/ridgeline.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/distribution/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/distribution/histogram.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/distribution/histogram.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/distribution/ridgeline.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "ridgeline conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/distribution/ridgeline.ts packages/render/src/charts/distribution/ridgeline.test.ts packages/render/src/charts/distribution/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T024",
+      "type": "build",
+      "title": "Render the Violin chart",
+      "phase": 2,
+      "file": "cards/T024-violin.md",
+      "module": "render-distribution",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T023"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/distribution/violin.ts",
+          "packages/render/src/charts/distribution/violin.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/distribution/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/distribution/histogram.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/distribution/histogram.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/distribution/violin.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "violin conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/distribution/violin.ts packages/render/src/charts/distribution/violin.test.ts packages/render/src/charts/distribution/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "type": "checkpoint",
+      "title": "Phase 2 checkpoint: part-to-whole and distribution charts render and conform",
+      "phase": 2,
+      "file": "cards/C2-checkpoint.md",
+      "depends_on": [
+        "T024"
+      ],
+      "scope": "phase",
+      "effort": "high",
+      "requirements": [
+        "R1",
+        "R2",
+        "R13"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "packages/render/src/charts/distribution/beeswarm.test.ts",
+          "packages/render/src/charts/distribution/beeswarm.ts",
+          "packages/render/src/charts/distribution/box-plot.test.ts",
+          "packages/render/src/charts/distribution/box-plot.ts",
+          "packages/render/src/charts/distribution/index.ts",
+          "packages/render/src/charts/distribution/ridgeline.test.ts",
+          "packages/render/src/charts/distribution/ridgeline.ts",
+          "packages/render/src/charts/distribution/violin.test.ts",
+          "packages/render/src/charts/distribution/violin.ts",
+          "packages/render/src/charts/part/donut.test.ts",
+          "packages/render/src/charts/part/donut.ts",
+          "packages/render/src/charts/part/index.ts",
+          "packages/render/src/charts/part/sunburst.test.ts",
+          "packages/render/src/charts/part/sunburst.ts",
+          "packages/render/src/charts/part/treemap.test.ts",
+          "packages/render/src/charts/part/treemap.ts",
+          "packages/render/src/charts/part/waffle.test.ts",
+          "packages/render/src/charts/part/waffle.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        }
+      ]
+    },
+    {
+      "id": "T025",
+      "type": "build",
+      "title": "Render the Bubble chart",
+      "phase": 3,
+      "file": "cards/T025-bubble.md",
+      "module": "render-relationship",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "C2"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/relationship/bubble.ts",
+          "packages/render/src/charts/relationship/bubble.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/relationship/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/relationship/scatter.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/relationship/scatter.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/relationship/bubble.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "bubble conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/relationship/bubble.ts packages/render/src/charts/relationship/bubble.test.ts packages/render/src/charts/relationship/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T026",
+      "type": "build",
+      "title": "Render the Connected scatter chart",
+      "phase": 3,
+      "file": "cards/T026-connected-scatter.md",
+      "module": "render-relationship",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T025"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/relationship/connected-scatter.ts",
+          "packages/render/src/charts/relationship/connected-scatter.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/relationship/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/relationship/scatter.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/relationship/scatter.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/relationship/connected-scatter.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "connected-scatter conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/relationship/connected-scatter.ts packages/render/src/charts/relationship/connected-scatter.test.ts packages/render/src/charts/relationship/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T027",
+      "type": "build",
+      "title": "Render the Heatmap chart",
+      "phase": 3,
+      "file": "cards/T027-heatmap.md",
+      "module": "render-relationship",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T026"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/relationship/heatmap.ts",
+          "packages/render/src/charts/relationship/heatmap.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/relationship/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/relationship/scatter.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/relationship/scatter.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/relationship/heatmap.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "heatmap conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/relationship/heatmap.ts packages/render/src/charts/relationship/heatmap.test.ts packages/render/src/charts/relationship/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T028",
+      "type": "build",
+      "title": "Render the Scatter + trend chart",
+      "phase": 3,
+      "file": "cards/T028-scatter-trend.md",
+      "module": "render-relationship",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T027"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/relationship/scatter-trend.ts",
+          "packages/render/src/charts/relationship/scatter-trend.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/relationship/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/relationship/scatter.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/relationship/scatter.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/relationship/scatter-trend.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "scatter-trend conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/relationship/scatter-trend.ts packages/render/src/charts/relationship/scatter-trend.test.ts packages/render/src/charts/relationship/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T029",
+      "type": "build",
+      "title": "Render the Sankey chart",
+      "phase": 3,
+      "file": "cards/T029-sankey.md",
+      "module": "render-flow",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T028"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/flow/sankey.ts",
+          "packages/render/src/charts/flow/sankey.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/flow/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/flow/waterfall.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/flow/waterfall.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/flow/sankey.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "sankey conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/flow/sankey.ts packages/render/src/charts/flow/sankey.test.ts packages/render/src/charts/flow/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T030",
+      "type": "build",
+      "title": "Render the Funnel chart",
+      "phase": 3,
+      "file": "cards/T030-funnel.md",
+      "module": "render-flow",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T029"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/flow/funnel.ts",
+          "packages/render/src/charts/flow/funnel.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/flow/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/flow/waterfall.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/flow/waterfall.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/flow/funnel.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "funnel conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/flow/funnel.ts packages/render/src/charts/flow/funnel.test.ts packages/render/src/charts/flow/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T031",
+      "type": "build",
+      "title": "Render the Gantt chart",
+      "phase": 3,
+      "file": "cards/T031-gantt.md",
+      "module": "render-flow",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T030"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/flow/gantt.ts",
+          "packages/render/src/charts/flow/gantt.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/flow/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/flow/waterfall.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/flow/waterfall.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/flow/gantt.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "gantt conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/flow/gantt.ts packages/render/src/charts/flow/gantt.test.ts packages/render/src/charts/flow/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "type": "checkpoint",
+      "title": "Phase 3 checkpoint: relationship and flow charts render and conform",
+      "phase": 3,
+      "file": "cards/C3-checkpoint.md",
+      "depends_on": [
+        "T031"
+      ],
+      "scope": "phase",
+      "effort": "high",
+      "requirements": [
+        "R1",
+        "R2",
+        "R13"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "packages/render/src/charts/flow/funnel.test.ts",
+          "packages/render/src/charts/flow/funnel.ts",
+          "packages/render/src/charts/flow/gantt.test.ts",
+          "packages/render/src/charts/flow/gantt.ts",
+          "packages/render/src/charts/flow/index.ts",
+          "packages/render/src/charts/flow/sankey.test.ts",
+          "packages/render/src/charts/flow/sankey.ts",
+          "packages/render/src/charts/relationship/bubble.test.ts",
+          "packages/render/src/charts/relationship/bubble.ts",
+          "packages/render/src/charts/relationship/connected-scatter.test.ts",
+          "packages/render/src/charts/relationship/connected-scatter.ts",
+          "packages/render/src/charts/relationship/heatmap.test.ts",
+          "packages/render/src/charts/relationship/heatmap.ts",
+          "packages/render/src/charts/relationship/index.ts",
+          "packages/render/src/charts/relationship/scatter-trend.test.ts",
+          "packages/render/src/charts/relationship/scatter-trend.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        }
+      ]
+    },
+    {
+      "id": "T032",
+      "type": "build",
+      "title": "Render the Symbol map chart",
+      "phase": 4,
+      "file": "cards/T032-symbol-map.md",
+      "module": "render-maps",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "C3"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/maps/symbol-map.ts",
+          "packages/render/src/charts/maps/symbol-map.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/maps/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/maps/choropleth.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/maps/choropleth.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/maps/symbol-map.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "symbol-map conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/maps/symbol-map.ts packages/render/src/charts/maps/symbol-map.test.ts packages/render/src/charts/maps/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T033",
+      "type": "build",
+      "title": "Render the Tile grid map chart",
+      "phase": 4,
+      "file": "cards/T033-tile-grid-map.md",
+      "module": "render-maps",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T032"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/maps/tile-grid-map.ts",
+          "packages/render/src/charts/maps/tile-grid-map.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/maps/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/maps/choropleth.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/maps/choropleth.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/maps/tile-grid-map.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "tile-grid-map conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/maps/tile-grid-map.ts packages/render/src/charts/maps/tile-grid-map.test.ts packages/render/src/charts/maps/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T034",
+      "type": "build",
+      "title": "Render the Hex map chart",
+      "phase": 4,
+      "file": "cards/T034-hex-map.md",
+      "module": "render-maps",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T033"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/maps/hex-map.ts",
+          "packages/render/src/charts/maps/hex-map.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/maps/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/maps/choropleth.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/maps/choropleth.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/maps/hex-map.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "hex-map conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/maps/hex-map.ts packages/render/src/charts/maps/hex-map.test.ts packages/render/src/charts/maps/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T035",
+      "type": "build",
+      "title": "Render the KPI + sparkline chart",
+      "phase": 4,
+      "file": "cards/T035-kpi-sparkline.md",
+      "module": "render-numbers",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T034"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/numbers/kpi-sparkline.ts",
+          "packages/render/src/charts/numbers/kpi-sparkline.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/numbers/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/numbers/kpi.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/numbers/kpi.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/numbers/kpi-sparkline.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "kpi-sparkline conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/numbers/kpi-sparkline.ts packages/render/src/charts/numbers/kpi-sparkline.test.ts packages/render/src/charts/numbers/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T036",
+      "type": "build",
+      "title": "Render the Bullet chart",
+      "phase": 4,
+      "file": "cards/T036-bullet.md",
+      "module": "render-numbers",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T035"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/numbers/bullet.ts",
+          "packages/render/src/charts/numbers/bullet.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/numbers/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/numbers/kpi.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/numbers/kpi.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/numbers/bullet.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "bullet conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/numbers/bullet.ts packages/render/src/charts/numbers/bullet.test.ts packages/render/src/charts/numbers/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T037",
+      "type": "build",
+      "title": "Render the Table chart",
+      "phase": 4,
+      "file": "cards/T037-table.md",
+      "module": "render-numbers",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T036"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/numbers/table.ts",
+          "packages/render/src/charts/numbers/table.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/numbers/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/numbers/kpi.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/numbers/kpi.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/numbers/table.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "table conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/numbers/table.ts packages/render/src/charts/numbers/table.test.ts packages/render/src/charts/numbers/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T038",
+      "type": "build",
+      "title": "Render the Calendar heatmap chart",
+      "phase": 4,
+      "file": "cards/T038-calendar-heatmap.md",
+      "module": "render-numbers",
+      "requirements": [
+        "R1",
+        "R2"
+      ],
+      "depends_on": [
+        "T037"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/charts/numbers/calendar-heatmap.ts",
+          "packages/render/src/charts/numbers/calendar-heatmap.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/charts/numbers/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/charts/numbers/kpi.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/render-conformance.ts"
+        ],
+        "forbidden": [
+          "packages/render/src/kernel/**",
+          "packages/render/src/registry.ts",
+          "packages/render/src/render.ts",
+          "packages/render/src/charts/numbers/kpi.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/charts/numbers/calendar-heatmap.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/conformance.test.ts --reporter=verbose",
+          "expect_contains": [
+            "calendar-heatmap conforms in light, dark and plot-only modes"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/charts/numbers/calendar-heatmap.ts packages/render/src/charts/numbers/calendar-heatmap.test.ts packages/render/src/charts/numbers/index.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "type": "checkpoint",
+      "title": "Phase 4 checkpoint: maps and number charts render and conform",
+      "phase": 4,
+      "file": "cards/C4-checkpoint.md",
+      "depends_on": [
+        "T038"
+      ],
+      "scope": "phase",
+      "effort": "high",
+      "requirements": [
+        "R1",
+        "R2",
+        "R13"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "packages/render/src/charts/maps/hex-map.test.ts",
+          "packages/render/src/charts/maps/hex-map.ts",
+          "packages/render/src/charts/maps/index.ts",
+          "packages/render/src/charts/maps/symbol-map.test.ts",
+          "packages/render/src/charts/maps/symbol-map.ts",
+          "packages/render/src/charts/maps/tile-grid-map.test.ts",
+          "packages/render/src/charts/maps/tile-grid-map.ts",
+          "packages/render/src/charts/numbers/bullet.test.ts",
+          "packages/render/src/charts/numbers/bullet.ts",
+          "packages/render/src/charts/numbers/calendar-heatmap.test.ts",
+          "packages/render/src/charts/numbers/calendar-heatmap.ts",
+          "packages/render/src/charts/numbers/index.ts",
+          "packages/render/src/charts/numbers/kpi-sparkline.test.ts",
+          "packages/render/src/charts/numbers/kpi-sparkline.ts",
+          "packages/render/src/charts/numbers/table.test.ts",
+          "packages/render/src/charts/numbers/table.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render build",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "node -e \"import('./packages/render/dist/index.js').then((m) => console.log('supported ' + m.supportedTypes().length))\"",
+          "expect_contains": [
+            "supported 46"
+          ],
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T039",
+      "type": "build",
+      "title": "Export a chart as a standalone HTML page",
+      "phase": 5,
+      "file": "cards/T039-export-a-chart-as-a-standalone-html-page.md",
+      "module": "render-exports",
+      "requirements": [
+        "R4"
+      ],
+      "depends_on": [
+        "C4"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/exports/html.ts",
+          "packages/render/src/exports/html.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/render.ts",
+          "packages/contracts/src/fixtures-v2.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/exports/html.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/exports/html.ts packages/render/src/exports/html.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T040",
+      "type": "build",
+      "title": "Export a chart as Mermaid source",
+      "phase": 5,
+      "file": "cards/T040-export-a-chart-as-mermaid-source.md",
+      "module": "render-exports",
+      "requirements": [
+        "R4"
+      ],
+      "depends_on": [
+        "T039"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/exports/mermaid.ts",
+          "packages/render/src/exports/mermaid.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/render.ts",
+          "packages/contracts/src/fixtures-v2.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/exports/mermaid.test.ts",
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/exports/mermaid.ts packages/render/src/exports/mermaid.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T041",
+      "type": "build",
+      "title": "Export a chart as canonical JSON",
+      "phase": 5,
+      "file": "cards/T041-export-a-chart-as-canonical-json.md",
+      "module": "render-exports",
+      "requirements": [
+        "R4"
+      ],
+      "depends_on": [
+        "T040"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/exports/json.ts",
+          "packages/render/src/exports/json.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/render.ts",
+          "packages/contracts/src/fixtures-v2.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/exports/json.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/exports/json.ts packages/render/src/exports/json.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T042",
+      "type": "build",
+      "title": "Export a chart as an embed snippet for static pages",
+      "phase": 5,
+      "file": "cards/T042-export-a-chart-as-an-embed-snippet-for-s.md",
+      "module": "render-exports",
+      "requirements": [
+        "R4"
+      ],
+      "depends_on": [
+        "T041"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/exports/embed-snippet.ts",
+          "packages/render/src/exports/embed-snippet.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/render.ts",
+          "packages/contracts/src/fixtures-v2.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/exports/embed-snippet.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/exports/embed-snippet.ts packages/render/src/exports/embed-snippet.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T043",
+      "type": "build",
+      "title": "Upgrade stored v1 specs to chart spec v2",
+      "phase": 5,
+      "file": "cards/T043-upgrade-stored-v1-specs-to-chart-spec-v2.md",
+      "module": "render-exports",
+      "requirements": [
+        "R5"
+      ],
+      "depends_on": [
+        "T042"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/upgrade.ts",
+          "packages/render/src/upgrade.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/render.ts",
+          "packages/contracts/src/fixtures-v2.ts",
+          "packages/contracts/src/chart-spec.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/upgrade.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/upgrade.ts packages/render/src/upgrade.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T044",
+      "type": "build",
+      "title": "Recommend chart types for a dataset",
+      "phase": 5,
+      "file": "cards/T044-recommend-chart-types-for-a-dataset.md",
+      "module": "render-exports",
+      "requirements": [
+        "R6"
+      ],
+      "depends_on": [
+        "T043"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/recommend.ts",
+          "packages/render/src/recommend.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/render/src/kernel/index.ts",
+          "packages/render/src/render.ts",
+          "packages/contracts/src/fixtures-v2.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/recommend.test.ts",
+          "expect_contains": [
+            "Tests  4 passed (4)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/recommend.ts packages/render/src/recommend.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S001",
+      "type": "seam",
+      "seam": "S001",
+      "title": "Re-export the render exports and adapters from @plotlume/render",
+      "phase": 5,
+      "file": "cards/S001-re-export-the-render-exports-and-adapter.md",
+      "requirements": [
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "depends_on": [
+        "T044"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/src/public-api.test.ts"
+        ],
+        "modify": [
+          "packages/render/src/index.ts"
+        ],
+        "read_only": [
+          "packages/render/src/exports/html.ts",
+          "packages/render/src/upgrade.ts",
+          "packages/render/src/recommend.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/public-api.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/src/index.ts packages/render/src/public-api.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T045",
+      "type": "build",
+      "title": "Build the static chart gallery",
+      "phase": 5,
+      "file": "cards/T045-build-the-static-chart-gallery.md",
+      "module": "render-gallery",
+      "requirements": [
+        "R7"
+      ],
+      "depends_on": [
+        "S001"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/scripts/build-gallery.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/render/package.json",
+          "packages/render/src/index.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render gallery",
+          "expect_contains": [
+            "Gallery: 46 charts written to dist/gallery"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/scripts/build-gallery.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "type": "checkpoint",
+      "title": "Phase 5 checkpoint: exports, adapters and gallery work together",
+      "phase": 5,
+      "file": "cards/C5-checkpoint.md",
+      "depends_on": [
+        "T045"
+      ],
+      "scope": "phase",
+      "effort": "high",
+      "requirements": [
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R13"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "packages/render/scripts/build-gallery.ts",
+          "packages/render/src/exports/embed-snippet.test.ts",
+          "packages/render/src/exports/embed-snippet.ts",
+          "packages/render/src/exports/html.test.ts",
+          "packages/render/src/exports/html.ts",
+          "packages/render/src/exports/json.test.ts",
+          "packages/render/src/exports/json.ts",
+          "packages/render/src/exports/mermaid.test.ts",
+          "packages/render/src/exports/mermaid.ts",
+          "packages/render/src/index.ts",
+          "packages/render/src/public-api.test.ts",
+          "packages/render/src/recommend.test.ts",
+          "packages/render/src/recommend.ts",
+          "packages/render/src/upgrade.test.ts",
+          "packages/render/src/upgrade.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/render gallery",
+          "expect_contains": [
+            "Gallery: 46 charts written to dist/gallery"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        }
+      ]
+    },
+    {
+      "id": "T046",
+      "type": "build",
+      "title": "Build the plotlume-chart custom element",
+      "phase": 6,
+      "file": "cards/T046-build-the-plotlume-chart-custom-element.md",
+      "module": "embed-element",
+      "requirements": [
+        "R8"
+      ],
+      "depends_on": [
+        "C5"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/embed/src/element.ts",
+          "packages/embed/src/element.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/embed/src/index.ts",
+          "packages/embed/vitest.config.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/embed test src/element.test.ts",
+          "expect_contains": [
+            "Tests  5 passed (5)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/embed typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/embed/src/element.ts packages/embed/src/element.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S002",
+      "type": "seam",
+      "seam": "S002",
+      "title": "Register plotlume-chart with the real renderer in the embed entry",
+      "phase": 6,
+      "file": "cards/S002-register-plotlume-chart-with-the-real-re.md",
+      "requirements": [
+        "R8"
+      ],
+      "depends_on": [
+        "T046"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/embed/src/index.test.ts"
+        ],
+        "modify": [
+          "packages/embed/src/index.ts"
+        ],
+        "read_only": [
+          "packages/embed/src/element.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/embed test src/index.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/embed typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/embed/src/index.ts packages/embed/src/index.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T047",
+      "type": "build",
+      "title": "Bundle the embed as one script for static sites",
+      "phase": 6,
+      "file": "cards/T047-bundle-the-embed-as-one-script-for-stati.md",
+      "module": "embed-bundle",
+      "requirements": [
+        "R9"
+      ],
+      "depends_on": [
+        "S002"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/embed/scripts/bundle.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/embed/package.json",
+          "packages/embed/src/index.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/embed bundle",
+          "expect_contains": [
+            "Bundle: dist/plotlume-chart.js"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/embed/scripts/bundle.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T048",
+      "type": "build",
+      "title": "Add the GitHub Pages demo page",
+      "phase": 6,
+      "file": "cards/T048-add-the-github-pages-demo-page.md",
+      "module": "embed-demo",
+      "requirements": [
+        "R9"
+      ],
+      "depends_on": [
+        "T047"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/embed/demo/index.html",
+          "packages/embed/demo/revenue-by-channel.json",
+          "packages/embed/src/demo.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/embed/scripts/bundle.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/embed test src/demo.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/embed/demo/index.html packages/embed/demo/revenue-by-channel.json packages/embed/src/demo.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "type": "checkpoint",
+      "title": "Phase 6 checkpoint: the embed element renders real charts and bundles",
+      "phase": 6,
+      "file": "cards/C6-checkpoint.md",
+      "depends_on": [
+        "T048"
+      ],
+      "scope": "phase",
+      "effort": "high",
+      "requirements": [
+        "R8",
+        "R9",
+        "R13"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "packages/embed/demo/index.html",
+          "packages/embed/demo/revenue-by-channel.json",
+          "packages/embed/scripts/bundle.ts",
+          "packages/embed/src/demo.test.ts",
+          "packages/embed/src/element.test.ts",
+          "packages/embed/src/element.ts",
+          "packages/embed/src/index.test.ts",
+          "packages/embed/src/index.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/embed test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/embed typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/embed bundle",
+          "expect_contains": [
+            "Bundle: dist/plotlume-chart.js"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        }
+      ]
+    },
+    {
+      "id": "T049",
+      "type": "build",
+      "title": "Build the v2 public spec and SVG routes",
+      "phase": 7,
+      "file": "cards/T049-build-the-v2-public-spec-and-svg-routes.md",
+      "module": "api-v2",
+      "requirements": [
+        "R10"
+      ],
+      "depends_on": [
+        "C6"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/api/src/v2-public.ts",
+          "apps/api/src/v2-public.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "apps/api/src/app.ts",
+          "apps/api/vitest.config.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/api test src/v2-public.test.ts",
+          "expect_contains": [
+            "Tests  4 passed (4)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/api typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/api/src/v2-public.ts apps/api/src/v2-public.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S003",
+      "type": "seam",
+      "seam": "S003",
+      "title": "Mount the v2 public routes in the API app",
+      "phase": 7,
+      "file": "cards/S003-mount-the-v2-public-routes-in-the-api-ap.md",
+      "requirements": [
+        "R10"
+      ],
+      "depends_on": [
+        "T049"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/api/src/v2-public.integration.test.ts"
+        ],
+        "modify": [
+          "apps/api/src/app.ts"
+        ],
+        "read_only": [
+          "apps/api/src/v2-public.ts",
+          "apps/api/src/repository.ts",
+          "apps/api/src/app.integration.test.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/api test src/v2-public.integration.test.ts",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/api typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/api/src/app.ts apps/api/src/v2-public.integration.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C7",
+      "type": "checkpoint",
+      "title": "Phase 7 checkpoint: the API serves v2 specs and SVG",
+      "phase": 7,
+      "file": "cards/C7-checkpoint.md",
+      "depends_on": [
+        "S003"
+      ],
+      "scope": "phase",
+      "effort": "high",
+      "requirements": [
+        "R10",
+        "R13"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/api/src/app.ts",
+          "apps/api/src/v2-public.integration.test.ts",
+          "apps/api/src/v2-public.test.ts",
+          "apps/api/src/v2-public.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/api test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/api typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        }
+      ]
+    },
+    {
+      "id": "T050",
+      "type": "build",
+      "title": "Add the PortableChart React component",
+      "phase": 8,
+      "file": "cards/T050-add-the-portablechart-react-component.md",
+      "module": "web-gallery",
+      "requirements": [
+        "R11"
+      ],
+      "depends_on": [
+        "C7"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/components/PortableChart.tsx",
+          "apps/web/src/components/PortableChart.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [
+          "apps/web/src/components/ChartRenderer.tsx",
+          "apps/web/vitest.config.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/components/PortableChart.test.tsx",
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/components/PortableChart.tsx apps/web/src/components/PortableChart.test.tsx",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T051",
+      "type": "build",
+      "title": "Build the chart gallery page",
+      "phase": 8,
+      "file": "cards/T051-build-the-chart-gallery-page.md",
+      "module": "web-gallery",
+      "requirements": [
+        "R11"
+      ],
+      "depends_on": [
+        "T050"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/pages/GalleryPage.tsx",
+          "apps/web/src/pages/GalleryPage.test.tsx"
+        ],
+        "modify": [
+          "apps/web/src/styles.css"
+        ],
+        "read_only": [
+          "apps/web/src/components/PortableChart.tsx",
+          "apps/web/src/components/PublicShell.tsx",
+          "apps/web/src/theme/ThemeProvider.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/pages/GalleryPage.test.tsx",
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/pages/GalleryPage.tsx apps/web/src/pages/GalleryPage.test.tsx apps/web/src/styles.css",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "S004",
+      "type": "seam",
+      "seam": "S004",
+      "title": "Route /gallery to the chart gallery page",
+      "phase": 8,
+      "file": "cards/S004-route-gallery-to-the-chart-gallery-page.md",
+      "requirements": [
+        "R11"
+      ],
+      "depends_on": [
+        "T051"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/gallery-route.test.tsx"
+        ],
+        "modify": [
+          "apps/web/src/App.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/pages/GalleryPage.tsx",
+          "apps/web/src/App.test.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/gallery-route.test.tsx",
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/App.tsx apps/web/src/gallery-route.test.tsx",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "T052",
+      "type": "build",
+      "title": "Document the render and embed packages",
+      "phase": 8,
+      "file": "cards/T052-document-the-render-and-embed-packages.md",
+      "module": "docs",
+      "requirements": [
+        "R12"
+      ],
+      "depends_on": [
+        "S004"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/render/README.md",
+          "packages/embed/README.md",
+          "packages/render/src/readme.test.ts",
+          "packages/embed/src/readme.test.ts"
+        ],
+        "modify": [],
+        "read_only": [
+          "packages/render/src/index.ts",
+          "packages/embed/src/index.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/render test src/readme.test.ts",
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/embed test src/readme.test.ts",
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check packages/render/README.md packages/embed/README.md packages/render/src/readme.test.ts packages/embed/src/readme.test.ts",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C8",
+      "type": "checkpoint",
+      "title": "Final checkpoint: the whole repository is green and builds",
+      "phase": 8,
+      "file": "cards/C8-checkpoint.md",
+      "depends_on": [
+        "T052"
+      ],
+      "scope": "phase",
+      "effort": "high",
+      "requirements": [
+        "R11",
+        "R12",
+        "R13"
+      ],
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.tsx",
+          "apps/web/src/components/PortableChart.test.tsx",
+          "apps/web/src/components/PortableChart.tsx",
+          "apps/web/src/gallery-route.test.tsx",
+          "apps/web/src/pages/GalleryPage.test.tsx",
+          "apps/web/src/pages/GalleryPage.tsx",
+          "apps/web/src/styles.css",
+          "packages/embed/README.md",
+          "packages/embed/src/readme.test.ts",
+          "packages/render/README.md",
+          "packages/render/src/readme.test.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm typecheck",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm test",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 1200
+        },
+        {
+          "cmd": "pnpm build",
+          "expect_contains": [
+            "Verified 17 compiled public package imports."
+          ],
+          "timeout_sec": 1200
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/embed bundle",
+          "expect_contains": [
+            "Bundle: dist/plotlume-chart.js"
+          ],
+          "timeout_sec": 300
+        }
+      ]
+    }
+  ]
+}

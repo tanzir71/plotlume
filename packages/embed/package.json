@@ -1,0 +1,38 @@
+{
+  "name": "@plotlume/embed",
+  "version": "0.1.0",
+  "description": "<plotlume-chart> web component and script-tag bundle for Plotlume charts",
+  "license": "MIT",
+  "sideEffects": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node ../../scripts/clean-package-dist.ts embed && tsc -b --force",
+    "bundle": "pnpm --filter @plotlume/render build && node scripts/bundle.ts",
+    "pretest": "pnpm --filter @plotlume/contracts build && pnpm --filter @plotlume/render build",
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "@plotlume/contracts": "workspace:^",
+    "@plotlume/render": "workspace:^"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "jsdom": "28.0.0"
+  }
+}
