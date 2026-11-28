@@ -144,3 +144,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C1` -> `GATE PASS C1` (render tests, render typecheck, `pnpm lint`)
 - Deviations: none
 - Learnings: none
+
+### T017: Render the Donut chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/part/donut.ts`, `packages/render/src/charts/part/donut.test.ts`, `packages/render/src/charts/part/index.ts`
+- Commands run: `verify.ps1 -Card T017` -> `GATE PASS T017`
+- Deviations: none
+- Learnings: none
