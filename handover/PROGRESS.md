@@ -291,3 +291,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T035` -> `GATE PASS T035`
 - Deviations: none
 - Learnings: none
+
+### T036: Render the Bullet chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/numbers/bullet.ts`, `packages/render/src/charts/numbers/bullet.test.ts`, `packages/render/src/charts/numbers/index.ts`
+- Commands run: `verify.ps1 -Card T036` -> `GATE PASS T036`
+- Deviations: none
+- Learnings: none
