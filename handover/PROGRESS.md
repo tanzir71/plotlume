@@ -424,3 +424,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T049` -> `GATE PASS T049`
 - Deviations: none
 - Learnings: none
+
+### S003: Mount the v2 public routes in the API app
+- Result: GATE PASS
+- Files changed: `apps/api/src/app.ts`, `apps/api/src/v2-public.integration.test.ts`
+- Commands run: `verify.ps1 -Card S003` -> `GATE PASS S003`
+- Deviations: none
+- Learnings: none

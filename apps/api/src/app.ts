@@ -26,6 +26,8 @@ import {
 } from './generation';
 import { D1Repository, type Account, type UsageWrite } from './repository';
 import { processLemonWebhook, verifyLemonSignature } from './webhook';
+import { renderChart, upgradeSpecV1 } from '@plotlume/render';
+import { createV2PublicRoutes } from './v2-public';
 // @seam:api-imports
 
 export const CREATE_CHART_REQUEST_MAX_BYTES = 6 * MAX_DATASET_BYTES + 32 * 1_024;
@@ -584,6 +586,17 @@ export function createApp(dependencies: AppDependencies = {}) {
     return context.redirect(`${context.env.APP_URL.replace(/\/$/, '')}/e/${embedId}`, 302);
   });
 
+  app.route(
+    '/',
+    createV2PublicRoutes<Bindings>({
+      loadSpec: async (env, opaqueId) =>
+        (await new D1Repository(env.DB, clock).getPublicChart(opaqueId))?.spec ?? null,
+      render: renderChart,
+      upgrade: upgradeSpecV1,
+      fail: (context, status, code, message) =>
+        errorResponse(context as AppContext, status, code, message),
+    }),
+  );
   // @seam:api-routes
 
   app.notFound((context) => errorResponse(context, 404, 'NOT_FOUND', 'Route not found'));
