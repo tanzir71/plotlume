@@ -578,3 +578,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card S005` -> `GATE PASS S005`
 - Deviations: none
 - Learnings: none
+
+### C9: Phase 9 checkpoint: the public site is redesigned
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C9` -> `GATE PASS C9`
+- Deviations: none
+- Learnings: none
