@@ -270,3 +270,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T032` -> `GATE PASS T032`
 - Deviations: none
 - Learnings: none
+
+### T033: Render the Tile grid map chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/maps/tile-grid-map.ts`, `packages/render/src/charts/maps/tile-grid-map.test.ts`, `packages/render/src/charts/maps/index.ts`
+- Commands run: `verify.ps1 -Card T033` -> `GATE PASS T033`
+- Deviations: none
+- Learnings: none
