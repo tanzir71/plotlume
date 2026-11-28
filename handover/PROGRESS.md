@@ -620,3 +620,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C10` -> `GATE PASS C10`
 - Deviations: none
 - Learnings: none
+
+### T070: Match chart types to a dataset
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/fit.ts`, `apps/web/src/studio/fit.test.ts`
+- Commands run: `verify.ps1 -Card T070` -> `GATE PASS T070`
+- Deviations: none
+- Learnings: none
