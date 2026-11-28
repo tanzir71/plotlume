@@ -1,0 +1,42 @@
+.lp-open-spec {
+  padding: 112px 0;
+  border-top: 1px solid var(--pl-border);
+  background: var(--pl-surface);
+}
+.lp-open-spec-title {
+  margin: 0 0 48px;
+}
+.lp-open-spec-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.lp-open-spec-packages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-open-spec-packages li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--pl-border);
+}
+.lp-open-spec-packages li .pl-body-s {
+  grid-column: 1 / -1;
+}
+.lp-open-spec-note {
+  margin: 20px 0 0;
+}
+
+@media (max-width: 960px) {
+  .lp-open-spec {
+    padding: 56px 0;
+  }
+  .lp-open-spec-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
