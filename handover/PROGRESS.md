@@ -305,3 +305,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T037` -> `GATE PASS T037`
 - Deviations: none
 - Learnings: none
+
+### T038: Render the Calendar heatmap chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/numbers/calendar-heatmap.ts`, `packages/render/src/charts/numbers/calendar-heatmap.test.ts`, `packages/render/src/charts/numbers/index.ts`
+- Commands run: `verify.ps1 -Card T038` -> `GATE PASS T038`
+- Deviations: none
+- Learnings: none
