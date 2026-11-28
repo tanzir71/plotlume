@@ -60,3 +60,10 @@ checkpoint.
 - Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T005` -> `GATE PASS T005`
 - Deviations: none
 - Learnings: none
+
+### T006: Render the Bump chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/time/bump.ts`, `packages/render/src/charts/time/bump.test.ts`, `packages/render/src/charts/time/index.ts`
+- Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T006` -> `GATE PASS T006`
+- Deviations: none
+- Learnings: none

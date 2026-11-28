@@ -1,5 +1,6 @@
 import type { RendererMap } from '../../kernel/index.js';
 import { renderArea } from './area.js';
+import { renderBump } from './bump.js';
 import { renderLine } from './line.js';
 import { renderMultiLine } from './multi-line.js';
 import { renderSlope } from './slope.js';
@@ -15,5 +16,6 @@ export const timeRenderers: RendererMap = {
   'stacked-area': renderStackedArea,
   'step-line': renderStepLine,
   slope: renderSlope,
+  bump: renderBump,
   // @seam:time-renderers
 };
