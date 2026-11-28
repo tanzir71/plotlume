@@ -186,3 +186,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T022` -> `GATE PASS T022`
 - Deviations: none
 - Learnings: none
+
+### T023: Render the Ridgeline chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/distribution/ridgeline.ts`, `packages/render/src/charts/distribution/ridgeline.test.ts`, `packages/render/src/charts/distribution/index.ts`
+- Commands run: `verify.ps1 -Card T023` -> `GATE PASS T023`
+- Deviations: none
+- Learnings: none
