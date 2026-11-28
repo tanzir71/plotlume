@@ -557,3 +557,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T064` -> `GATE PASS T064`
 - Deviations: none
 - Learnings: none
+
+### T065: Assemble the landing page
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/LandingPage.tsx`, `apps/web/src/landing/LandingPage.test.tsx`, `apps/web/src/seo/routes.ts`, `scripts/prerender.test.ts`
+- Commands run: `verify.ps1 -Card T065` -> `GATE PASS T065`
+- Deviations: none
+- Learnings: none

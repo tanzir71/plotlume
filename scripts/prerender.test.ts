@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { PUBLIC_ROUTES, inspectPrerenderedSite } from './prerender';
 
 const REQUIRED_PUBLIC_ROUTES = [
-  { path: '/', contentNeedle: 'Make your data' },
+  { path: '/', contentNeedle: 'Charts you can commit' },
   { path: '/ai-chart-api', contentNeedle: 'AI Chart API' },
   { path: '/json-to-chart', contentNeedle: 'JSON to chart' },
   { path: '/csv-to-chart', contentNeedle: 'CSV to chart' },

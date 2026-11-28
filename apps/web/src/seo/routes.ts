@@ -21,10 +21,10 @@ const softwareApplication = {
 export const PUBLIC_ROUTES: readonly PublicRouteSeo[] = [
   {
     path: '/',
-    title: 'Plotlume — AI Chart API for JSON & CSV',
+    title: 'Plotlume — Charts you can commit',
     description:
-      'Turn JSON and CSV into clear charts, grounded findings, and hosted embeds with one API request.',
-    contentNeedle: 'Make your data',
+      'Describe a chart, get a validated spec with checked findings, and publish files that render on GitHub Pages, READMEs, docs and agents.',
+    contentNeedle: 'Charts you can commit',
     structuredData: [
       softwareApplication,
       {
