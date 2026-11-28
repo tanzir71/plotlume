@@ -109,3 +109,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T012` -> `GATE PASS T012`
 - Deviations: none
 - Learnings: none
+
+### T013: Render the Diverging bar chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/compare/diverging-bar.ts`, `packages/render/src/charts/compare/diverging-bar.test.ts`, `packages/render/src/charts/compare/index.ts`
+- Commands run: `verify.ps1 -Card T013` -> `GATE PASS T013`
+- Deviations: none
+- Learnings: none

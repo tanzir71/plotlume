@@ -4,6 +4,7 @@ import { renderBar } from './bar.js';
 import { renderGroupedColumn } from './grouped-column.js';
 import { renderStackedColumn } from './stacked-column.js';
 import { renderStackedBar100 } from './stacked-bar-100.js';
+import { renderDivergingBar } from './diverging-bar.js';
 // @seam:compare-imports
 
 /** Renderers of the 'compare' family. Each chart card adds one import above and one entry below. */
@@ -13,5 +14,6 @@ export const compareRenderers: RendererMap = {
   'grouped-column': renderGroupedColumn,
   'stacked-column': renderStackedColumn,
   'stacked-bar-100': renderStackedBar100,
+  'diverging-bar': renderDivergingBar,
   // @seam:compare-renderers
 };
