@@ -88,3 +88,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T009` -> `GATE PASS T009`
 - Deviations: none
 - Learnings: none
+
+### T010: Render the Grouped column chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/compare/grouped-column.ts`, `packages/render/src/charts/compare/grouped-column.test.ts`, `packages/render/src/charts/compare/index.ts`
+- Commands run: `verify.ps1 -Card T010` -> `GATE PASS T010`
+- Deviations: none
+- Learnings: none
