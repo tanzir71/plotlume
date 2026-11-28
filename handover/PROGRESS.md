@@ -704,3 +704,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C11` -> `GATE PASS C11`
 - Deviations: none
 - Learnings: none
+
+### T080: Build the publish exports
+- Result: GATE PASS
+- Files changed: `apps/web/src/publish/exports.ts`, `apps/web/src/publish/exports.test.ts`
+- Commands run: `verify.ps1 -Card T080` -> `GATE PASS T080`
+- Deviations: none
+- Learnings: none
