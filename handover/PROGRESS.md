@@ -746,3 +746,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card S009` -> `GATE PASS S009`
 - Deviations: none
 - Learnings: none
+
+### C12: Phase 12 checkpoint: publishing and the library work
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C12` -> `GATE PASS C12`
+- Deviations: none
+- Learnings: none
