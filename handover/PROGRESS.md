@@ -690,3 +690,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T079` -> `GATE PASS T079`
 - Deviations: none
 - Learnings: none
+
+### S007: Route the studio
+- Result: GATE PASS
+- Files changed: `apps/web/src/App.tsx`, `apps/web/src/App.test.tsx`
+- Commands run: `verify.ps1 -Card S007` -> `GATE PASS S007`
+- Deviations: none
+- Learnings: none

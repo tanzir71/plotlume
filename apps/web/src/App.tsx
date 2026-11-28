@@ -16,6 +16,7 @@ import { SeoLandingPage } from './pages/SeoLandingPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { LandingPage } from './landing/LandingPage';
 import { ChartTypePage } from './charts/ChartTypePage';
+import { StudioPage } from './studio/StudioPage';
 // @seam:web-imports
 import { ThemeProvider } from './theme/ThemeProvider';
 
@@ -126,6 +127,23 @@ export function AppRoutes({ config }: { config: RuntimeConfig }) {
         }
       />
       <Route path="/charts/:type" element={<ChartTypePage />} />
+      <Route
+        path="/app/studio"
+        element={
+          <>
+            <Seo
+              title="Studio — Plotlume"
+              description="Make a chart from your data in the Plotlume studio."
+              path="/app/studio"
+              noindex
+              structuredData={[]}
+            />
+            <ProtectedApp>
+              <StudioPage />
+            </ProtectedApp>
+          </>
+        }
+      />
       {/* @seam:web-routes */}
       <Route path="/404" element={<NotFoundPage />} />
       <Route path="*" element={<NotFoundPage />} />

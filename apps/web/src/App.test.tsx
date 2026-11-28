@@ -160,6 +160,13 @@ describe('dashboard product', () => {
     expect(root.getAttribute('data-billing-access')).toBe('disabled');
   });
 
+  it('opens the studio without the dashboard shell', async () => {
+    renderRoute('/app/studio');
+    expect(await screen.findByRole('heading', { name: 'Make your first chart' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Dashboard navigation' })).toBeNull();
+    await waitFor(() => expect(document.title).toBe('Studio — Plotlume'));
+  });
+
   it('updates model and data tab selection locally', async () => {
     const user = userEvent.setup();
     renderRoute('/app/playground');
