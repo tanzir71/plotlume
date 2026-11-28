@@ -249,3 +249,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T030` -> `GATE PASS T030`
 - Deviations: none
 - Learnings: none
+
+### T031: Render the Gantt chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/flow/gantt.ts`, `packages/render/src/charts/flow/gantt.test.ts`, `packages/render/src/charts/flow/index.ts`
+- Commands run: `verify.ps1 -Card T031` -> `GATE PASS T031`
+- Deviations: none
+- Learnings: none
