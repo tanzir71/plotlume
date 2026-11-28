@@ -277,3 +277,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T033` -> `GATE PASS T033`
 - Deviations: none
 - Learnings: none
+
+### T034: Render the Hex map chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/maps/hex-map.ts`, `packages/render/src/charts/maps/hex-map.test.ts`, `packages/render/src/charts/maps/index.ts`
+- Commands run: `verify.ps1 -Card T034` -> `GATE PASS T034`
+- Deviations: none
+- Learnings: none
