@@ -242,3 +242,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T029` -> `GATE PASS T029`
 - Deviations: none
 - Learnings: none
+
+### T030: Render the Funnel chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/flow/funnel.ts`, `packages/render/src/charts/flow/funnel.test.ts`, `packages/render/src/charts/flow/index.ts`
+- Commands run: `verify.ps1 -Card T030` -> `GATE PASS T030`
+- Deviations: none
+- Learnings: none
