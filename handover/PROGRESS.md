@@ -53,3 +53,10 @@ checkpoint.
 - Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T004` -> `GATE PASS T004`
 - Deviations: none
 - Learnings: none
+
+### T005: Render the Slope chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/time/slope.ts`, `packages/render/src/charts/time/slope.test.ts`, `packages/render/src/charts/time/index.ts`
+- Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T005` -> `GATE PASS T005`
+- Deviations: none
+- Learnings: none
