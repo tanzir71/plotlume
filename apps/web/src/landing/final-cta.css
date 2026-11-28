@@ -1,0 +1,26 @@
+.lp-final-cta {
+  padding: 96px 0;
+  border-top: 1px solid var(--pl-border);
+  background: var(--pl-surface);
+}
+.lp-final-cta-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.lp-final-cta h2 {
+  margin: 0;
+}
+.lp-final-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .lp-final-cta {
+    padding: 64px 0;
+  }
+}

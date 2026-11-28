@@ -550,3 +550,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T063` -> `GATE PASS T063`
 - Deviations: none
 - Learnings: none
+
+### T064: Build the closing call to action
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/FinalCta.tsx`, `apps/web/src/landing/final-cta.css`, `apps/web/src/landing/FinalCta.test.tsx`
+- Commands run: `verify.ps1 -Card T064` -> `GATE PASS T064`
+- Deviations: none
+- Learnings: none
