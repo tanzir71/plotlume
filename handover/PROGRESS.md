@@ -151,3 +151,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T017` -> `GATE PASS T017`
 - Deviations: none
 - Learnings: none
+
+### T018: Render the Treemap chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/part/treemap.ts`, `packages/render/src/charts/part/treemap.test.ts`, `packages/render/src/charts/part/index.ts`
+- Commands run: `verify.ps1 -Card T018` -> `GATE PASS T018`
+- Deviations: none
+- Learnings: none
