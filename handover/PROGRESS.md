@@ -382,3 +382,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C5` -> `GATE PASS C5`
 - Deviations: none
 - Learnings: none
+
+### T046: Build the plotlume-chart custom element
+- Result: GATE PASS
+- Files changed: `packages/embed/src/element.ts`, `packages/embed/src/element.test.ts`
+- Commands run: `verify.ps1 -Card T046` -> `GATE PASS T046`
+- Deviations: none
+- Learnings: none
