@@ -389,3 +389,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T046` -> `GATE PASS T046`
 - Deviations: none
 - Learnings: none
+
+### T047: Bundle the embed as one script for static sites
+- Result: GATE PASS
+- Files changed: `packages/embed/scripts/bundle.ts`
+- Commands run: `verify.ps1 -Card T047` -> `GATE PASS T047`
+- Deviations: none
+- Learnings: none
