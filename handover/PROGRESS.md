@@ -347,3 +347,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T042` -> `GATE PASS T042`
 - Deviations: none
 - Learnings: none
+
+### T043: Upgrade stored v1 specs to chart spec v2
+- Result: GATE PASS
+- Files changed: `packages/render/src/upgrade.ts`, `packages/render/src/upgrade.test.ts`
+- Commands run: `verify.ps1 -Card T043` -> `GATE PASS T043`
+- Deviations: none
+- Learnings: none
