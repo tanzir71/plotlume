@@ -669,3 +669,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T076` -> `GATE PASS T076`
 - Deviations: none
 - Learnings: none
+
+### T077: Build the chart type browser
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/TypeBrowser.tsx`, `apps/web/src/studio/type-browser.css`, `apps/web/src/studio/TypeBrowser.test.tsx`
+- Commands run: `verify.ps1 -Card T077` -> `GATE PASS T077`
+- Deviations: none
+- Learnings: none
