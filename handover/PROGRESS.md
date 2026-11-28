@@ -767,3 +767,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T085` -> `GATE PASS T085`
 - Deviations: none
 - Learnings: none
+
+### T086: Build the data sources page
+- Result: GATE PASS
+- Files changed: `apps/web/src/distribution/DataSourcesPage.tsx`, `apps/web/src/distribution/data-sources.css`, `apps/web/src/distribution/DataSourcesPage.test.tsx`
+- Commands run: `verify.ps1 -Card T086` -> `GATE PASS T086`
+- Deviations: none
+- Learnings: none
