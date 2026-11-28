@@ -417,3 +417,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C6` -> `GATE PASS C6`
 - Deviations: none
 - Learnings: none
+
+### T049: Build the v2 public spec and SVG routes
+- Result: GATE PASS
+- Files changed: `apps/api/src/v2-public.ts`, `apps/api/src/v2-public.test.ts`
+- Commands run: `verify.ps1 -Card T049` -> `GATE PASS T049`
+- Deviations: none
+- Learnings: none
