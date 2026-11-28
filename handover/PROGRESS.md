@@ -508,3 +508,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T057` -> `GATE PASS T057`
 - Deviations: none
 - Learnings: none
+
+### T058: Build the GitHub Action section
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/ActionSection.tsx`, `apps/web/src/landing/action-section.css`, `apps/web/src/landing/ActionSection.test.tsx`
+- Commands run: `verify.ps1 -Card T058` -> `GATE PASS T058`
+- Deviations: none
+- Learnings: none
