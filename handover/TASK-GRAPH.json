@@ -2,7 +2,7 @@
   "schema": "deepseek-handover/v1",
   "project": {
     "name": "plotlume",
-    "summary": "Portable charts core: chart spec v2 with 46 types, framework-free SVG renderer, <plotlume-chart> embed, exports and v2 public API",
+    "summary": "Portable charts core: chart spec v2 with 46 types, framework-free SVG renderer, <plotlume-chart> embed, exports and v2 public API; phases 9-14 implement the Figma design across the web app",
     "stack": "node-ts (pnpm workspace, TypeScript strict, vitest, Hono on Cloudflare Workers, React + Vite)",
     "requires": [
       {
@@ -239,11 +239,20 @@
     {
       "name": "web-app",
       "paths": [
-        "apps/web/src/App.tsx"
+        "apps/web/src/App.tsx",
+        "apps/web/src/App.test.tsx",
+        "apps/web/src/live-hydration.test.tsx"
       ],
       "provides": [],
       "consumes": [
-        "GalleryPage"
+        "GalleryPage",
+        "LandingPage",
+        "ChartTypePage",
+        "StudioPage",
+        "LibraryPage",
+        "ActionRunsPage",
+        "AgentsPage",
+        "DataSourcesPage"
       ]
     },
     {
@@ -251,6 +260,125 @@
       "paths": [
         "packages/render/README.md",
         "packages/embed/README.md"
+      ],
+      "provides": [],
+      "consumes": []
+    },
+    {
+      "name": "web-shell",
+      "paths": [
+        "apps/web/src/components/PublicShell.tsx",
+        "apps/web/src/components/public-shell.css",
+        "apps/web/src/components/PublicShell.test.tsx"
+      ],
+      "provides": [],
+      "consumes": []
+    },
+    {
+      "name": "web-landing",
+      "paths": [
+        "apps/web/src/landing/**"
+      ],
+      "provides": [
+        "LandingPage"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "web-pricing",
+      "paths": [
+        "apps/web/src/pages/PricingPage.tsx",
+        "apps/web/src/pages/PricingPage.test.tsx"
+      ],
+      "provides": [],
+      "consumes": []
+    },
+    {
+      "name": "web-seo",
+      "paths": [
+        "apps/web/src/seo/routes.ts",
+        "scripts/prerender.ts",
+        "scripts/prerender.test.ts"
+      ],
+      "provides": [],
+      "consumes": []
+    },
+    {
+      "name": "web-charts",
+      "paths": [
+        "apps/web/src/charts/**"
+      ],
+      "provides": [
+        "ChartTypePage"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "web-studio",
+      "paths": [
+        "apps/web/src/studio/**"
+      ],
+      "provides": [
+        "StudioPage"
+      ],
+      "consumes": [
+        "PublishDialog"
+      ]
+    },
+    {
+      "name": "web-publish",
+      "paths": [
+        "apps/web/src/publish/**"
+      ],
+      "provides": [
+        "PublishDialog"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "web-dashboard",
+      "paths": [
+        "apps/web/src/app/DashboardShell.tsx",
+        "apps/web/src/app/dashboard-shell.css",
+        "apps/web/src/app/DashboardShell.test.tsx"
+      ],
+      "provides": [],
+      "consumes": []
+    },
+    {
+      "name": "web-library",
+      "paths": [
+        "apps/web/src/library/**"
+      ],
+      "provides": [
+        "LibraryPage"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "web-distribution",
+      "paths": [
+        "apps/web/src/distribution/**"
+      ],
+      "provides": [
+        "ActionRunsPage",
+        "AgentsPage",
+        "DataSourcesPage"
+      ],
+      "consumes": []
+    },
+    {
+      "name": "web-embed",
+      "paths": [
+        "apps/web/src/embed/**"
+      ],
+      "provides": [],
+      "consumes": []
+    },
+    {
+      "name": "e2e",
+      "paths": [
+        "e2e/**"
       ],
       "provides": [],
       "consumes": []
@@ -302,6 +430,68 @@
       ],
       "type": "register",
       "anchor": "// @seam:web-imports, {/* @seam:web-routes */}"
+    },
+    {
+      "id": "S005",
+      "producer": "web-landing",
+      "consumer": "web-app",
+      "symbols": [
+        "LandingPage"
+      ],
+      "type": "register",
+      "anchor": "// @seam:web-imports"
+    },
+    {
+      "id": "S006",
+      "producer": "web-charts",
+      "consumer": "web-app",
+      "symbols": [
+        "ChartTypePage"
+      ],
+      "type": "register",
+      "anchor": "// @seam:web-imports, {/* @seam:web-routes */}"
+    },
+    {
+      "id": "S007",
+      "producer": "web-studio",
+      "consumer": "web-app",
+      "symbols": [
+        "StudioPage"
+      ],
+      "type": "register",
+      "anchor": "// @seam:web-imports, {/* @seam:web-routes */}"
+    },
+    {
+      "id": "S008",
+      "producer": "web-publish",
+      "consumer": "web-studio",
+      "symbols": [
+        "PublishDialog"
+      ],
+      "type": "wire-call",
+      "anchor": "// @seam:studio-publish-import, {/* @seam:studio-publish */}"
+    },
+    {
+      "id": "S009",
+      "producer": "web-library",
+      "consumer": "web-app",
+      "symbols": [
+        "LibraryPage"
+      ],
+      "type": "register",
+      "anchor": "// @seam:web-imports"
+    },
+    {
+      "id": "S010",
+      "producer": "web-distribution",
+      "consumer": "web-app",
+      "symbols": [
+        "ActionRunsPage",
+        "AgentsPage",
+        "DataSourcesPage"
+      ],
+      "type": "register",
+      "anchor": "// @seam:web-imports, {/* @seam:web-routes */}"
     }
   ],
   "phases": [
@@ -340,6 +530,30 @@
     {
       "id": 8,
       "name": "Web and docs"
+    },
+    {
+      "id": 9,
+      "name": "Public site and landing"
+    },
+    {
+      "id": 10,
+      "name": "Chart type pages"
+    },
+    {
+      "id": 11,
+      "name": "Studio"
+    },
+    {
+      "id": 12,
+      "name": "Publish, dashboard and library"
+    },
+    {
+      "id": 13,
+      "name": "Distribution pages and embed"
+    },
+    {
+      "id": 14,
+      "name": "End to end"
     }
   ],
   "baseline": [
@@ -4033,6 +4247,2317 @@
           "cmd": "pnpm --filter @plotlume/embed bundle",
           "expect_contains": [
             "Bundle: dist/plotlume-chart.js"
+          ],
+          "timeout_sec": 300
+        }
+      ]
+    },
+    {
+      "id": "T053",
+      "type": "build",
+      "title": "Redesign the public header and footer",
+      "phase": 9,
+      "file": "cards/T053-redesign-the-public-header-and-footer.md",
+      "depends_on": [
+        "C8"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/components/public-shell.css",
+          "apps/web/src/components/PublicShell.test.tsx"
+        ],
+        "modify": [
+          "apps/web/src/components/PublicShell.tsx",
+          "apps/web/src/auth/AuthRuntime.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/auth/AuthRuntime.tsx",
+          "apps/web/src/theme/ThemeProvider.tsx",
+          "apps/web/src/components/Brand.tsx",
+          "apps/web/src/design/ui.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/components/PublicShell.test.tsx src/auth/AuthRuntime.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  5 passed (5)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/components/PublicShell.tsx apps/web/src/components/public-shell.css apps/web/src/components/PublicShell.test.tsx apps/web/src/auth/AuthRuntime.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-shell"
+    },
+    {
+      "id": "T054",
+      "type": "build",
+      "title": "Build the landing hero",
+      "phase": 9,
+      "file": "cards/T054-build-the-landing-hero.md",
+      "depends_on": [
+        "T053"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/Hero.tsx",
+          "apps/web/src/landing/hero.css",
+          "apps/web/src/landing/Hero.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [
+          "apps/web/src/components/PortableChart.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/Hero.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/Hero.tsx apps/web/src/landing/hero.css apps/web/src/landing/Hero.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T055",
+      "type": "build",
+      "title": "Build the chart types section",
+      "phase": 9,
+      "file": "cards/T055-build-the-chart-types-section.md",
+      "depends_on": [
+        "T054"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/families.ts",
+          "apps/web/src/landing/ChartTypes.tsx",
+          "apps/web/src/landing/chart-types.css",
+          "apps/web/src/landing/ChartTypes.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/ChartTypes.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/families.ts apps/web/src/landing/ChartTypes.tsx apps/web/src/landing/chart-types.css apps/web/src/landing/ChartTypes.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T056",
+      "type": "build",
+      "title": "Build the destinations section",
+      "phase": 9,
+      "file": "cards/T056-build-the-destinations-section.md",
+      "depends_on": [
+        "T055"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/Destinations.tsx",
+          "apps/web/src/landing/destinations.css",
+          "apps/web/src/landing/Destinations.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/Destinations.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/Destinations.tsx apps/web/src/landing/destinations.css apps/web/src/landing/Destinations.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T057",
+      "type": "build",
+      "title": "Build the receipts section",
+      "phase": 9,
+      "file": "cards/T057-build-the-receipts-section.md",
+      "depends_on": [
+        "T056"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/Receipts.tsx",
+          "apps/web/src/landing/receipts.css",
+          "apps/web/src/landing/Receipts.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/Receipts.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/Receipts.tsx apps/web/src/landing/receipts.css apps/web/src/landing/Receipts.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T058",
+      "type": "build",
+      "title": "Build the GitHub Action section",
+      "phase": 9,
+      "file": "cards/T058-build-the-github-action-section.md",
+      "depends_on": [
+        "T057"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/ActionSection.tsx",
+          "apps/web/src/landing/action-section.css",
+          "apps/web/src/landing/ActionSection.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/ActionSection.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/ActionSection.tsx apps/web/src/landing/action-section.css apps/web/src/landing/ActionSection.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T059",
+      "type": "build",
+      "title": "Build the agents section",
+      "phase": 9,
+      "file": "cards/T059-build-the-agents-section.md",
+      "depends_on": [
+        "T058"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/AgentsSection.tsx",
+          "apps/web/src/landing/agents-section.css",
+          "apps/web/src/landing/AgentsSection.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/AgentsSection.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/AgentsSection.tsx apps/web/src/landing/agents-section.css apps/web/src/landing/AgentsSection.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T060",
+      "type": "build",
+      "title": "Build the open spec section",
+      "phase": 9,
+      "file": "cards/T060-build-the-open-spec-section.md",
+      "depends_on": [
+        "T059"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/OpenSpec.tsx",
+          "apps/web/src/landing/open-spec.css",
+          "apps/web/src/landing/OpenSpec.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/OpenSpec.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/OpenSpec.tsx apps/web/src/landing/open-spec.css apps/web/src/landing/OpenSpec.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T061",
+      "type": "build",
+      "title": "Build the comparison section",
+      "phase": 9,
+      "file": "cards/T061-build-the-comparison-section.md",
+      "depends_on": [
+        "T060"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/Comparison.tsx",
+          "apps/web/src/landing/comparison.css",
+          "apps/web/src/landing/Comparison.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/Comparison.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/Comparison.tsx apps/web/src/landing/comparison.css apps/web/src/landing/Comparison.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T062",
+      "type": "build",
+      "title": "Build the pricing section",
+      "phase": 9,
+      "file": "cards/T062-build-the-pricing-section.md",
+      "depends_on": [
+        "T061"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/Pricing.tsx",
+          "apps/web/src/landing/pricing.css",
+          "apps/web/src/landing/Pricing.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/Pricing.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/Pricing.tsx apps/web/src/landing/pricing.css apps/web/src/landing/Pricing.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T063",
+      "type": "build",
+      "title": "Build the questions section",
+      "phase": 9,
+      "file": "cards/T063-build-the-questions-section.md",
+      "depends_on": [
+        "T062"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/Questions.tsx",
+          "apps/web/src/landing/questions.css",
+          "apps/web/src/landing/Questions.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/Questions.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/Questions.tsx apps/web/src/landing/questions.css apps/web/src/landing/Questions.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T064",
+      "type": "build",
+      "title": "Build the closing call to action",
+      "phase": 9,
+      "file": "cards/T064-build-the-closing-call-to-action.md",
+      "depends_on": [
+        "T063"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/FinalCta.tsx",
+          "apps/web/src/landing/final-cta.css",
+          "apps/web/src/landing/FinalCta.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/FinalCta.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/FinalCta.tsx apps/web/src/landing/final-cta.css apps/web/src/landing/FinalCta.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "T065",
+      "type": "build",
+      "title": "Assemble the landing page",
+      "phase": 9,
+      "file": "cards/T065-assemble-the-landing-page.md",
+      "depends_on": [
+        "T064"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/landing/LandingPage.tsx",
+          "apps/web/src/landing/LandingPage.test.tsx"
+        ],
+        "modify": [
+          "apps/web/src/seo/routes.ts",
+          "scripts/prerender.test.ts"
+        ],
+        "read_only": [
+          "apps/web/src/components/Seo.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/landing/LandingPage.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ]
+        },
+        {
+          "cmd": "pnpm exec vitest run --config scripts/vitest.config.ts scripts/prerender.test.ts",
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec tsc --noEmit -p tsconfig.tools.json",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/landing/LandingPage.tsx apps/web/src/landing/LandingPage.test.tsx apps/web/src/seo/routes.ts scripts/prerender.test.ts",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-landing"
+    },
+    {
+      "id": "S005",
+      "type": "seam",
+      "title": "Route the home page to the landing page",
+      "phase": 9,
+      "file": "cards/S005-route-the-home-page-to-the-landing-page.md",
+      "depends_on": [
+        "T065"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.tsx",
+          "apps/web/src/App.test.tsx",
+          "apps/web/src/live-hydration.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/landing/LandingPage.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/App.test.tsx src/live-hydration.test.tsx",
+          "timeout_sec": 400,
+          "expect_not_contains": [
+            " failed"
+          ],
+          "expect_contains": [
+            " passed"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/App.tsx apps/web/src/App.test.tsx apps/web/src/live-hydration.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "seam": "S005"
+    },
+    {
+      "id": "T066",
+      "type": "build",
+      "title": "Rebuild the pricing page from the landing sections",
+      "phase": 9,
+      "file": "cards/T066-rebuild-the-pricing-page-from-the-landin.md",
+      "depends_on": [
+        "S005"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/pages/PricingPage.test.tsx"
+        ],
+        "modify": [
+          "apps/web/src/pages/PricingPage.tsx",
+          "apps/web/src/seo/routes.ts",
+          "scripts/prerender.test.ts",
+          "apps/web/src/App.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/landing/Pricing.tsx",
+          "apps/web/src/landing/Questions.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/pages/PricingPage.test.tsx src/App.test.tsx",
+          "timeout_sec": 400,
+          "expect_not_contains": [
+            " failed"
+          ],
+          "expect_contains": [
+            " passed"
+          ]
+        },
+        {
+          "cmd": "pnpm exec vitest run --config scripts/vitest.config.ts scripts/prerender.test.ts",
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec tsc --noEmit -p tsconfig.tools.json",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/pages/PricingPage.tsx apps/web/src/pages/PricingPage.test.tsx apps/web/src/seo/routes.ts scripts/prerender.test.ts apps/web/src/App.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-pricing"
+    },
+    {
+      "id": "C9",
+      "type": "checkpoint",
+      "title": "Phase 9 checkpoint: the public site is redesigned",
+      "phase": 9,
+      "file": "cards/C9-checkpoint.md",
+      "depends_on": [
+        "T066"
+      ],
+      "requirements": [
+        "R14",
+        "R13"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.test.tsx",
+          "apps/web/src/App.tsx",
+          "apps/web/src/auth/AuthRuntime.test.tsx",
+          "apps/web/src/components/PublicShell.test.tsx",
+          "apps/web/src/components/PublicShell.tsx",
+          "apps/web/src/components/public-shell.css",
+          "apps/web/src/landing/ActionSection.test.tsx",
+          "apps/web/src/landing/ActionSection.tsx",
+          "apps/web/src/landing/AgentsSection.test.tsx",
+          "apps/web/src/landing/AgentsSection.tsx",
+          "apps/web/src/landing/ChartTypes.test.tsx",
+          "apps/web/src/landing/ChartTypes.tsx",
+          "apps/web/src/landing/Comparison.test.tsx",
+          "apps/web/src/landing/Comparison.tsx",
+          "apps/web/src/landing/Destinations.test.tsx",
+          "apps/web/src/landing/Destinations.tsx",
+          "apps/web/src/landing/FinalCta.test.tsx",
+          "apps/web/src/landing/FinalCta.tsx",
+          "apps/web/src/landing/Hero.test.tsx",
+          "apps/web/src/landing/Hero.tsx",
+          "apps/web/src/landing/LandingPage.test.tsx",
+          "apps/web/src/landing/LandingPage.tsx",
+          "apps/web/src/landing/OpenSpec.test.tsx",
+          "apps/web/src/landing/OpenSpec.tsx",
+          "apps/web/src/landing/Pricing.test.tsx",
+          "apps/web/src/landing/Pricing.tsx",
+          "apps/web/src/landing/Questions.test.tsx",
+          "apps/web/src/landing/Questions.tsx",
+          "apps/web/src/landing/Receipts.test.tsx",
+          "apps/web/src/landing/Receipts.tsx",
+          "apps/web/src/landing/action-section.css",
+          "apps/web/src/landing/agents-section.css",
+          "apps/web/src/landing/chart-types.css",
+          "apps/web/src/landing/comparison.css",
+          "apps/web/src/landing/destinations.css",
+          "apps/web/src/landing/families.ts",
+          "apps/web/src/landing/final-cta.css",
+          "apps/web/src/landing/hero.css",
+          "apps/web/src/landing/open-spec.css",
+          "apps/web/src/landing/pricing.css",
+          "apps/web/src/landing/questions.css",
+          "apps/web/src/landing/receipts.css",
+          "apps/web/src/live-hydration.test.tsx",
+          "apps/web/src/pages/PricingPage.test.tsx",
+          "apps/web/src/pages/PricingPage.tsx",
+          "apps/web/src/seo/routes.ts",
+          "scripts/prerender.test.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm typecheck",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 1500
+        },
+        {
+          "cmd": "pnpm test:prerender",
+          "expect_contains": [
+            "Validated 6 prerendered public routes."
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T067",
+      "type": "build",
+      "title": "Write the chart type page content",
+      "phase": 10,
+      "file": "cards/T067-write-the-chart-type-page-content.md",
+      "depends_on": [
+        "C9"
+      ],
+      "requirements": [
+        "R15"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/charts/content.ts",
+          "apps/web/src/charts/content.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/charts/content.test.ts",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/charts/content.ts apps/web/src/charts/content.test.ts",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-charts"
+    },
+    {
+      "id": "T068",
+      "type": "build",
+      "title": "Prerender one SEO page per chart type",
+      "phase": 10,
+      "file": "cards/T068-prerender-one-seo-page-per-chart-type.md",
+      "depends_on": [
+        "T067"
+      ],
+      "requirements": [
+        "R15"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/seo/routes.ts",
+          "scripts/prerender.ts",
+          "scripts/prerender.test.ts"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm exec vitest run --config scripts/vitest.config.ts scripts/prerender.test.ts",
+          "expect_contains": [
+            "Tests  4 passed (4)"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec tsc --noEmit -p tsconfig.tools.json",
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/seo/routes.ts scripts/prerender.ts scripts/prerender.test.ts",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-seo"
+    },
+    {
+      "id": "T069",
+      "type": "build",
+      "title": "Build the chart type page",
+      "phase": 10,
+      "file": "cards/T069-build-the-chart-type-page.md",
+      "depends_on": [
+        "T068"
+      ],
+      "requirements": [
+        "R15"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/charts/ChartTypePage.tsx",
+          "apps/web/src/charts/chart-type-page.css",
+          "apps/web/src/charts/ChartTypePage.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [
+          "apps/web/src/pages/NotFoundPage.tsx",
+          "apps/web/src/seo/routes.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/charts/ChartTypePage.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/charts/ChartTypePage.tsx apps/web/src/charts/chart-type-page.css apps/web/src/charts/ChartTypePage.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-charts"
+    },
+    {
+      "id": "S006",
+      "type": "seam",
+      "title": "Route chart type pages",
+      "phase": 10,
+      "file": "cards/S006-route-chart-type-pages.md",
+      "depends_on": [
+        "T069"
+      ],
+      "requirements": [
+        "R15"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.tsx",
+          "apps/web/src/App.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/charts/ChartTypePage.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/App.test.tsx",
+          "timeout_sec": 400,
+          "expect_not_contains": [
+            " failed"
+          ],
+          "expect_contains": [
+            " passed"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/App.tsx apps/web/src/App.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "seam": "S006"
+    },
+    {
+      "id": "C10",
+      "type": "checkpoint",
+      "title": "Phase 10 checkpoint: chart type pages are live and prerendered",
+      "phase": 10,
+      "file": "cards/C10-checkpoint.md",
+      "depends_on": [
+        "S006"
+      ],
+      "requirements": [
+        "R15",
+        "R13"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.test.tsx",
+          "apps/web/src/App.tsx",
+          "apps/web/src/charts/ChartTypePage.test.tsx",
+          "apps/web/src/charts/ChartTypePage.tsx",
+          "apps/web/src/charts/chart-type-page.css",
+          "apps/web/src/charts/content.test.ts",
+          "apps/web/src/charts/content.ts",
+          "apps/web/src/seo/routes.ts",
+          "scripts/prerender.test.ts",
+          "scripts/prerender.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm typecheck",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 1500
+        },
+        {
+          "cmd": "pnpm test:prerender",
+          "expect_contains": [
+            "Validated 52 prerendered public routes."
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T070",
+      "type": "build",
+      "title": "Match chart types to a dataset",
+      "phase": 11,
+      "file": "cards/T070-match-chart-types-to-a-dataset.md",
+      "depends_on": [
+        "C10"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/fit.ts",
+          "apps/web/src/studio/fit.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/fit.test.ts",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  4 passed (4)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/fit.ts apps/web/src/studio/fit.test.ts",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "T071",
+      "type": "build",
+      "title": "Write the studio state model",
+      "phase": 11,
+      "file": "cards/T071-write-the-studio-state-model.md",
+      "depends_on": [
+        "T070"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/model.ts",
+          "apps/web/src/studio/model.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/model.test.ts",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  8 passed (8)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/model.ts apps/web/src/studio/model.test.ts",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "T072",
+      "type": "build",
+      "title": "Build the studio top bar",
+      "phase": 11,
+      "file": "cards/T072-build-the-studio-top-bar.md",
+      "depends_on": [
+        "T071"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/StudioTopBar.tsx",
+          "apps/web/src/studio/studio-top-bar.css",
+          "apps/web/src/studio/StudioTopBar.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/StudioTopBar.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/StudioTopBar.tsx apps/web/src/studio/studio-top-bar.css apps/web/src/studio/StudioTopBar.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "T073",
+      "type": "build",
+      "title": "Build the studio data panel",
+      "phase": 11,
+      "file": "cards/T073-build-the-studio-data-panel.md",
+      "depends_on": [
+        "T072"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/DataPanel.tsx",
+          "apps/web/src/studio/data-panel.css",
+          "apps/web/src/studio/DataPanel.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/DataPanel.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/DataPanel.tsx apps/web/src/studio/data-panel.css apps/web/src/studio/DataPanel.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "T074",
+      "type": "build",
+      "title": "Build the studio chart canvas",
+      "phase": 11,
+      "file": "cards/T074-build-the-studio-chart-canvas.md",
+      "depends_on": [
+        "T073"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/ChartCanvas.tsx",
+          "apps/web/src/studio/chart-canvas.css",
+          "apps/web/src/studio/ChartCanvas.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/ChartCanvas.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/ChartCanvas.tsx apps/web/src/studio/chart-canvas.css apps/web/src/studio/ChartCanvas.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "T075",
+      "type": "build",
+      "title": "Build the studio inspector",
+      "phase": 11,
+      "file": "cards/T075-build-the-studio-inspector.md",
+      "depends_on": [
+        "T074"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/Inspector.tsx",
+          "apps/web/src/studio/inspector.css",
+          "apps/web/src/studio/Inspector.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/Inspector.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/Inspector.tsx apps/web/src/studio/inspector.css apps/web/src/studio/Inspector.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "T076",
+      "type": "build",
+      "title": "Build the studio prompt bar",
+      "phase": 11,
+      "file": "cards/T076-build-the-studio-prompt-bar.md",
+      "depends_on": [
+        "T075"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/PromptBar.tsx",
+          "apps/web/src/studio/prompt-bar.css",
+          "apps/web/src/studio/PromptBar.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/PromptBar.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  2 passed (2)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/PromptBar.tsx apps/web/src/studio/prompt-bar.css apps/web/src/studio/PromptBar.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "T077",
+      "type": "build",
+      "title": "Build the chart type browser",
+      "phase": 11,
+      "file": "cards/T077-build-the-chart-type-browser.md",
+      "depends_on": [
+        "T076"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/TypeBrowser.tsx",
+          "apps/web/src/studio/type-browser.css",
+          "apps/web/src/studio/TypeBrowser.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/TypeBrowser.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/TypeBrowser.tsx apps/web/src/studio/type-browser.css apps/web/src/studio/TypeBrowser.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "T078",
+      "type": "build",
+      "title": "Build the studio state screens",
+      "phase": 11,
+      "file": "cards/T078-build-the-studio-state-screens.md",
+      "depends_on": [
+        "T077"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/StudioStates.tsx",
+          "apps/web/src/studio/studio-states.css",
+          "apps/web/src/studio/StudioStates.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/StudioStates.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/StudioStates.tsx apps/web/src/studio/studio-states.css apps/web/src/studio/StudioStates.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "T079",
+      "type": "build",
+      "title": "Assemble the studio page",
+      "phase": 11,
+      "file": "cards/T079-assemble-the-studio-page.md",
+      "depends_on": [
+        "T078"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/studio/StudioPage.tsx",
+          "apps/web/src/studio/studio-page.css",
+          "apps/web/src/studio/StudioPage.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/StudioPage.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  7 passed (7)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/StudioPage.tsx apps/web/src/studio/studio-page.css apps/web/src/studio/StudioPage.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-studio"
+    },
+    {
+      "id": "S007",
+      "type": "seam",
+      "title": "Route the studio",
+      "phase": 11,
+      "file": "cards/S007-route-the-studio.md",
+      "depends_on": [
+        "T079"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.tsx",
+          "apps/web/src/App.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/studio/StudioPage.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/App.test.tsx",
+          "timeout_sec": 400,
+          "expect_not_contains": [
+            " failed"
+          ],
+          "expect_contains": [
+            " passed"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/App.tsx apps/web/src/App.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "seam": "S007"
+    },
+    {
+      "id": "C11",
+      "type": "checkpoint",
+      "title": "Phase 11 checkpoint: the studio works end to end",
+      "phase": 11,
+      "file": "cards/C11-checkpoint.md",
+      "depends_on": [
+        "S007"
+      ],
+      "requirements": [
+        "R16",
+        "R13"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.test.tsx",
+          "apps/web/src/App.tsx",
+          "apps/web/src/studio/ChartCanvas.test.tsx",
+          "apps/web/src/studio/ChartCanvas.tsx",
+          "apps/web/src/studio/DataPanel.test.tsx",
+          "apps/web/src/studio/DataPanel.tsx",
+          "apps/web/src/studio/Inspector.test.tsx",
+          "apps/web/src/studio/Inspector.tsx",
+          "apps/web/src/studio/PromptBar.test.tsx",
+          "apps/web/src/studio/PromptBar.tsx",
+          "apps/web/src/studio/StudioPage.test.tsx",
+          "apps/web/src/studio/StudioPage.tsx",
+          "apps/web/src/studio/StudioStates.test.tsx",
+          "apps/web/src/studio/StudioStates.tsx",
+          "apps/web/src/studio/StudioTopBar.test.tsx",
+          "apps/web/src/studio/StudioTopBar.tsx",
+          "apps/web/src/studio/TypeBrowser.test.tsx",
+          "apps/web/src/studio/TypeBrowser.tsx",
+          "apps/web/src/studio/chart-canvas.css",
+          "apps/web/src/studio/data-panel.css",
+          "apps/web/src/studio/fit.test.ts",
+          "apps/web/src/studio/fit.ts",
+          "apps/web/src/studio/inspector.css",
+          "apps/web/src/studio/model.test.ts",
+          "apps/web/src/studio/model.ts",
+          "apps/web/src/studio/prompt-bar.css",
+          "apps/web/src/studio/studio-page.css",
+          "apps/web/src/studio/studio-states.css",
+          "apps/web/src/studio/studio-top-bar.css",
+          "apps/web/src/studio/type-browser.css"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm typecheck",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 1500
+        },
+        {
+          "cmd": "pnpm test:prerender",
+          "expect_contains": [
+            "Validated 52 prerendered public routes."
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T080",
+      "type": "build",
+      "title": "Build the publish exports",
+      "phase": 12,
+      "file": "cards/T080-build-the-publish-exports.md",
+      "depends_on": [
+        "C11"
+      ],
+      "requirements": [
+        "R17"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/publish/exports.ts",
+          "apps/web/src/publish/exports.test.ts"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/publish/exports.test.ts",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  4 passed (4)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/publish/exports.ts apps/web/src/publish/exports.test.ts",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-publish"
+    },
+    {
+      "id": "T081",
+      "type": "build",
+      "title": "Build the publish dialog",
+      "phase": 12,
+      "file": "cards/T081-build-the-publish-dialog.md",
+      "depends_on": [
+        "T080"
+      ],
+      "requirements": [
+        "R17"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/publish/PublishDialog.tsx",
+          "apps/web/src/publish/publish-dialog.css",
+          "apps/web/src/publish/PublishDialog.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/publish/PublishDialog.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  5 passed (5)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/publish/PublishDialog.tsx apps/web/src/publish/publish-dialog.css apps/web/src/publish/PublishDialog.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-publish"
+    },
+    {
+      "id": "S008",
+      "type": "seam",
+      "title": "Open the publish dialog from the studio",
+      "phase": 12,
+      "file": "cards/S008-open-the-publish-dialog-from-the-studio.md",
+      "depends_on": [
+        "T081"
+      ],
+      "requirements": [
+        "R17"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/studio/StudioPage.tsx",
+          "apps/web/src/studio/StudioPage.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/publish/PublishDialog.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/studio/StudioPage.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  8 passed (8)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/studio/StudioPage.tsx apps/web/src/studio/StudioPage.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "seam": "S008"
+    },
+    {
+      "id": "T082",
+      "type": "build",
+      "title": "Redesign the dashboard navigation",
+      "phase": 12,
+      "file": "cards/T082-redesign-the-dashboard-navigation.md",
+      "depends_on": [
+        "S008"
+      ],
+      "requirements": [
+        "R18"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/app/dashboard-shell.css"
+        ],
+        "modify": [
+          "apps/web/src/app/DashboardShell.tsx",
+          "apps/web/src/app/DashboardShell.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/design/samples.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/app/DashboardShell.test.tsx",
+          "timeout_sec": 400,
+          "expect_not_contains": [
+            " failed"
+          ],
+          "expect_contains": [
+            " passed"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/app/DashboardShell.tsx apps/web/src/app/dashboard-shell.css apps/web/src/app/DashboardShell.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-dashboard"
+    },
+    {
+      "id": "T083",
+      "type": "build",
+      "title": "Build the charts library page",
+      "phase": 12,
+      "file": "cards/T083-build-the-charts-library-page.md",
+      "depends_on": [
+        "T082"
+      ],
+      "requirements": [
+        "R18"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/library/LibraryPage.tsx",
+          "apps/web/src/library/library.css",
+          "apps/web/src/library/LibraryPage.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [
+          "apps/web/src/app/AccountPages.tsx",
+          "apps/web/src/config/runtime.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/library/LibraryPage.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  3 passed (3)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/library/LibraryPage.tsx apps/web/src/library/library.css apps/web/src/library/LibraryPage.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-library"
+    },
+    {
+      "id": "S009",
+      "type": "seam",
+      "title": "Route the charts library",
+      "phase": 12,
+      "file": "cards/S009-route-the-charts-library.md",
+      "depends_on": [
+        "T083"
+      ],
+      "requirements": [
+        "R18"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.tsx",
+          "apps/web/src/App.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/library/LibraryPage.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/App.test.tsx",
+          "timeout_sec": 400,
+          "expect_not_contains": [
+            " failed"
+          ],
+          "expect_contains": [
+            " passed"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/App.tsx apps/web/src/App.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "seam": "S009"
+    },
+    {
+      "id": "C12",
+      "type": "checkpoint",
+      "title": "Phase 12 checkpoint: publishing and the library work",
+      "phase": 12,
+      "file": "cards/C12-checkpoint.md",
+      "depends_on": [
+        "S009"
+      ],
+      "requirements": [
+        "R17",
+        "R18",
+        "R13"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.test.tsx",
+          "apps/web/src/App.tsx",
+          "apps/web/src/app/DashboardShell.test.tsx",
+          "apps/web/src/app/DashboardShell.tsx",
+          "apps/web/src/app/dashboard-shell.css",
+          "apps/web/src/library/LibraryPage.test.tsx",
+          "apps/web/src/library/LibraryPage.tsx",
+          "apps/web/src/library/library.css",
+          "apps/web/src/publish/PublishDialog.test.tsx",
+          "apps/web/src/publish/PublishDialog.tsx",
+          "apps/web/src/publish/exports.test.ts",
+          "apps/web/src/publish/exports.ts",
+          "apps/web/src/publish/publish-dialog.css",
+          "apps/web/src/studio/StudioPage.test.tsx",
+          "apps/web/src/studio/StudioPage.tsx"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm typecheck",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 1500
+        },
+        {
+          "cmd": "pnpm test:prerender",
+          "expect_contains": [
+            "Validated 52 prerendered public routes."
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T084",
+      "type": "build",
+      "title": "Build the Action runs page",
+      "phase": 13,
+      "file": "cards/T084-build-the-action-runs-page.md",
+      "depends_on": [
+        "C12"
+      ],
+      "requirements": [
+        "R19"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/distribution/ActionRunsPage.tsx",
+          "apps/web/src/distribution/action-runs.css",
+          "apps/web/src/distribution/ActionRunsPage.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/distribution/ActionRunsPage.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/distribution/ActionRunsPage.tsx apps/web/src/distribution/action-runs.css apps/web/src/distribution/ActionRunsPage.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-distribution"
+    },
+    {
+      "id": "T085",
+      "type": "build",
+      "title": "Build the agents page",
+      "phase": 13,
+      "file": "cards/T085-build-the-agents-page.md",
+      "depends_on": [
+        "T084"
+      ],
+      "requirements": [
+        "R19"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/distribution/AgentsPage.tsx",
+          "apps/web/src/distribution/agents-page.css",
+          "apps/web/src/distribution/AgentsPage.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [
+          "apps/web/src/distribution/action-runs.css"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/distribution/AgentsPage.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/distribution/AgentsPage.tsx apps/web/src/distribution/agents-page.css apps/web/src/distribution/AgentsPage.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-distribution"
+    },
+    {
+      "id": "T086",
+      "type": "build",
+      "title": "Build the data sources page",
+      "phase": 13,
+      "file": "cards/T086-build-the-data-sources-page.md",
+      "depends_on": [
+        "T085"
+      ],
+      "requirements": [
+        "R19"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/distribution/DataSourcesPage.tsx",
+          "apps/web/src/distribution/data-sources.css",
+          "apps/web/src/distribution/DataSourcesPage.test.tsx"
+        ],
+        "modify": [],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/distribution/DataSourcesPage.test.tsx",
+          "timeout_sec": 400,
+          "expect_contains": [
+            "Tests  1 passed (1)"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/distribution/DataSourcesPage.tsx apps/web/src/distribution/data-sources.css apps/web/src/distribution/DataSourcesPage.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-distribution"
+    },
+    {
+      "id": "T087",
+      "type": "build",
+      "title": "Redesign the hosted embed",
+      "phase": 13,
+      "file": "cards/T087-redesign-the-hosted-embed.md",
+      "depends_on": [
+        "T086"
+      ],
+      "requirements": [
+        "R20"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "apps/web/src/embed/embed-page.css"
+        ],
+        "modify": [
+          "apps/web/src/embed/EmbedPage.tsx",
+          "apps/web/src/embed/EmbedPage.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/components/PortableChart.tsx",
+          "apps/web/src/theme/themeTokens.ts"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/embed/EmbedPage.test.tsx",
+          "timeout_sec": 400,
+          "expect_not_contains": [
+            " failed"
+          ],
+          "expect_contains": [
+            " passed"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/embed/EmbedPage.tsx apps/web/src/embed/embed-page.css apps/web/src/embed/EmbedPage.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "web-embed"
+    },
+    {
+      "id": "S010",
+      "type": "seam",
+      "title": "Route the distribution pages",
+      "phase": 13,
+      "file": "cards/S010-route-the-distribution-pages.md",
+      "depends_on": [
+        "T087"
+      ],
+      "requirements": [
+        "R19"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.tsx",
+          "apps/web/src/App.test.tsx"
+        ],
+        "read_only": [
+          "apps/web/src/distribution/ActionRunsPage.tsx",
+          "apps/web/src/distribution/AgentsPage.tsx",
+          "apps/web/src/distribution/DataSourcesPage.tsx"
+        ],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm --filter @plotlume/web test src/App.test.tsx",
+          "timeout_sec": 400,
+          "expect_not_contains": [
+            " failed"
+          ],
+          "expect_contains": [
+            " passed"
+          ]
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm --filter @plotlume/web typecheck",
+          "timeout_sec": 400
+        },
+        {
+          "cmd": "pnpm exec prettier --check apps/web/src/App.tsx apps/web/src/App.test.tsx",
+          "timeout_sec": 120
+        }
+      ],
+      "seam": "S010"
+    },
+    {
+      "id": "C13",
+      "type": "checkpoint",
+      "title": "Phase 13 checkpoint: distribution pages and the embed are redesigned",
+      "phase": 13,
+      "file": "cards/C13-checkpoint.md",
+      "depends_on": [
+        "S010"
+      ],
+      "requirements": [
+        "R19",
+        "R20",
+        "R13"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/App.test.tsx",
+          "apps/web/src/App.tsx",
+          "apps/web/src/distribution/ActionRunsPage.test.tsx",
+          "apps/web/src/distribution/ActionRunsPage.tsx",
+          "apps/web/src/distribution/AgentsPage.test.tsx",
+          "apps/web/src/distribution/AgentsPage.tsx",
+          "apps/web/src/distribution/DataSourcesPage.test.tsx",
+          "apps/web/src/distribution/DataSourcesPage.tsx",
+          "apps/web/src/distribution/action-runs.css",
+          "apps/web/src/distribution/agents-page.css",
+          "apps/web/src/distribution/data-sources.css",
+          "apps/web/src/embed/EmbedPage.test.tsx",
+          "apps/web/src/embed/EmbedPage.tsx",
+          "apps/web/src/embed/embed-page.css"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm typecheck",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 1500
+        },
+        {
+          "cmd": "pnpm test:prerender",
+          "expect_contains": [
+            "Validated 52 prerendered public routes."
+          ],
+          "timeout_sec": 900
+        }
+      ]
+    },
+    {
+      "id": "T088",
+      "type": "build",
+      "title": "Rewrite the end-to-end fixture tests",
+      "phase": 14,
+      "file": "cards/T088-rewrite-the-end-to-end-fixture-tests.md",
+      "depends_on": [
+        "C13"
+      ],
+      "requirements": [
+        "R21"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "e2e/fixture-preview.spec.ts"
+        ],
+        "read_only": [],
+        "forbidden": []
+      },
+      "verify": [
+        {
+          "cmd": "pnpm test:e2e:list",
+          "expect_contains": [
+            "Total: 11 tests in 1 file"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm exec prettier --check e2e/fixture-preview.spec.ts",
+          "timeout_sec": 120
+        }
+      ],
+      "module": "e2e"
+    },
+    {
+      "id": "C14",
+      "type": "checkpoint",
+      "title": "Final checkpoint: the redesigned app is green and builds",
+      "phase": 14,
+      "file": "cards/C14-checkpoint.md",
+      "depends_on": [
+        "T088"
+      ],
+      "requirements": [
+        "R13",
+        "R21"
+      ],
+      "effort": "high",
+      "scope": "phase",
+      "files": {
+        "create": [],
+        "modify": [
+          "e2e/fixture-preview.spec.ts"
+        ]
+      },
+      "verify": [
+        {
+          "cmd": "pnpm lint",
+          "expect_contains": [
+            "All matched files use Prettier code style!"
+          ],
+          "timeout_sec": 300
+        },
+        {
+          "cmd": "pnpm typecheck",
+          "timeout_sec": 600
+        },
+        {
+          "cmd": "pnpm test --maxWorkers=2",
+          "expect_not_contains": [
+            " failed"
+          ],
+          "timeout_sec": 1500
+        },
+        {
+          "cmd": "pnpm test:prerender",
+          "expect_contains": [
+            "Validated 52 prerendered public routes."
+          ],
+          "timeout_sec": 900
+        },
+        {
+          "cmd": "pnpm build",
+          "expect_contains": [
+            "Verified 17 compiled public package imports."
+          ],
+          "timeout_sec": 1200
+        },
+        {
+          "cmd": "pnpm test:e2e:list",
+          "expect_contains": [
+            "Total: 11 tests in 1 file"
           ],
           "timeout_sec": 300
         }

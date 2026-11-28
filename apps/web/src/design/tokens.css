@@ -1,0 +1,310 @@
+/*
+ * Plotlume design tokens. Values mirror the Figma "Plotlume / Color" variables and type ramp.
+ * Planner-owned: pages use these variables and the .pl-* type classes; never hard-code colors.
+ * The legacy variables (--background, --primary, ...) are remapped so older pages adopt the palette.
+ */
+:root {
+  --pl-font: 'Geist Variable', Geist, ui-sans-serif, system-ui, sans-serif;
+  --pl-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pl-radius-xs: 4px;
+  --pl-radius-sm: 6px;
+  --pl-radius-md: 8px;
+  --pl-radius-lg: 12px;
+  --pl-radius-xl: 16px;
+  --pl-container: 1200px;
+  font-family: var(--pl-font);
+}
+
+:root,
+[data-theme='light'] {
+  --pl-canvas: #f6f6f3;
+  --pl-surface: #ffffff;
+  --pl-sunken: #eeeeea;
+  --pl-code: #f0f0eb;
+  --pl-highlight: #fff1d1;
+  --pl-overlay: #15181b;
+  --pl-text: #15181b;
+  --pl-text-2: #585e65;
+  --pl-text-3: #878d93;
+  --pl-border: #e1e1db;
+  --pl-border-strong: #c8c9c1;
+  --pl-brand: #087f8c;
+  --pl-brand-hover: #066973;
+  --pl-on-brand: #ffffff;
+  --pl-brand-soft: #e2f1f1;
+  --pl-positive: #2f8a4b;
+  --pl-warning: #b7791f;
+  --pl-danger: #c2413b;
+  --pl-positive-soft: #e4f2e8;
+  --pl-warning-soft: #fbf0dc;
+  --pl-danger-soft: #f8e3e1;
+  --pl-code-key: #4f5bd5;
+  --pl-code-string: #0b7480;
+  --pl-code-number: #a86a12;
+  --pl-chart-grid: #edede9;
+  --pl-chart-1: #134e5a;
+  --pl-chart-2: #d9a84e;
+  --pl-chart-3: #8ccfcc;
+  --pl-chart-4: #b07487;
+  --pl-chart-5: #6c7a8d;
+  --pl-chart-6: #6e5a45;
+  --pl-chart-area: #e3edec;
+  --pl-chart-muted: #d8d8d3;
+  --pl-shadow: 0 1px 2px rgb(21 24 27 / 4%), 0 12px 32px rgb(21 24 27 / 6%);
+  color: var(--pl-text);
+  background: var(--pl-canvas);
+  --background: var(--pl-canvas);
+  --foreground: var(--pl-text);
+  --card: var(--pl-surface);
+  --muted: var(--pl-sunken);
+  --muted-foreground: var(--pl-text-2);
+  --primary: var(--pl-brand);
+  --primary-strong: var(--pl-brand-hover);
+  --border: var(--pl-border);
+  --border-strong: var(--pl-border-strong);
+  --chart-grid: var(--pl-chart-grid);
+  --chart-axis: var(--pl-border-strong);
+  --chart-1: var(--pl-chart-1);
+  --chart-2: var(--pl-chart-2);
+  --chart-3: var(--pl-chart-3);
+  --chart-4: var(--pl-chart-4);
+  --chart-5: var(--pl-chart-5);
+  --chart-6: var(--pl-chart-6);
+  --chart-7: var(--pl-chart-1);
+  --chart-8: var(--pl-chart-2);
+}
+
+[data-theme='dark'] {
+  --pl-canvas: #111315;
+  --pl-surface: #181b1e;
+  --pl-sunken: #0c0e10;
+  --pl-code: #0c0e10;
+  --pl-highlight: #3a2e12;
+  --pl-overlay: #000000;
+  --pl-text: #f1f1ee;
+  --pl-text-2: #a6acb2;
+  --pl-text-3: #70777e;
+  --pl-border: #2a2f34;
+  --pl-border-strong: #3e454c;
+  --pl-brand: #2bb3bf;
+  --pl-brand-hover: #4cc6d0;
+  --pl-on-brand: #04272b;
+  --pl-brand-soft: #0e2d31;
+  --pl-positive: #5cc27a;
+  --pl-warning: #e3a548;
+  --pl-danger: #ea716b;
+  --pl-positive-soft: #132a1a;
+  --pl-warning-soft: #33270f;
+  --pl-danger-soft: #341614;
+  --pl-code-key: #8b94f0;
+  --pl-code-string: #4cc6d0;
+  --pl-code-number: #e3a548;
+  --pl-chart-grid: #24292d;
+  --pl-chart-1: #7ccbd0;
+  --pl-chart-2: #e3b866;
+  --pl-chart-3: #3e828b;
+  --pl-chart-4: #d095a7;
+  --pl-chart-5: #8e9aab;
+  --pl-chart-6: #b39a7e;
+  --pl-chart-area: #172a2d;
+  --pl-chart-muted: #3a4045;
+  --pl-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px rgb(0 0 0 / 24%);
+  color: var(--pl-text);
+  background: var(--pl-canvas);
+  --background: var(--pl-canvas);
+  --foreground: var(--pl-text);
+  --card: var(--pl-surface);
+  --muted: var(--pl-sunken);
+  --muted-foreground: var(--pl-text-2);
+  --primary: var(--pl-brand);
+  --primary-strong: var(--pl-brand-hover);
+  --border: var(--pl-border);
+  --border-strong: var(--pl-border-strong);
+  --chart-grid: var(--pl-chart-grid);
+  --chart-axis: var(--pl-border-strong);
+  --chart-1: var(--pl-chart-1);
+  --chart-2: var(--pl-chart-2);
+  --chart-3: var(--pl-chart-3);
+  --chart-4: var(--pl-chart-4);
+  --chart-5: var(--pl-chart-5);
+  --chart-6: var(--pl-chart-6);
+  --chart-7: var(--pl-chart-1);
+  --chart-8: var(--pl-chart-2);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    --pl-canvas: #111315;
+    --pl-surface: #181b1e;
+    --pl-sunken: #0c0e10;
+    --pl-code: #0c0e10;
+    --pl-highlight: #3a2e12;
+    --pl-overlay: #000000;
+    --pl-text: #f1f1ee;
+    --pl-text-2: #a6acb2;
+    --pl-text-3: #70777e;
+    --pl-border: #2a2f34;
+    --pl-border-strong: #3e454c;
+    --pl-brand: #2bb3bf;
+    --pl-brand-hover: #4cc6d0;
+    --pl-on-brand: #04272b;
+    --pl-brand-soft: #0e2d31;
+    --pl-positive: #5cc27a;
+    --pl-warning: #e3a548;
+    --pl-danger: #ea716b;
+    --pl-positive-soft: #132a1a;
+    --pl-warning-soft: #33270f;
+    --pl-danger-soft: #341614;
+    --pl-code-key: #8b94f0;
+    --pl-code-string: #4cc6d0;
+    --pl-code-number: #e3a548;
+    --pl-chart-grid: #24292d;
+    --pl-chart-1: #7ccbd0;
+    --pl-chart-2: #e3b866;
+    --pl-chart-3: #3e828b;
+    --pl-chart-4: #d095a7;
+    --pl-chart-5: #8e9aab;
+    --pl-chart-6: #b39a7e;
+    --pl-chart-area: #172a2d;
+    --pl-chart-muted: #3a4045;
+    --pl-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px rgb(0 0 0 / 24%);
+    color: var(--pl-text);
+    background: var(--pl-canvas);
+    --background: var(--pl-canvas);
+    --foreground: var(--pl-text);
+    --card: var(--pl-surface);
+    --muted: var(--pl-sunken);
+    --muted-foreground: var(--pl-text-2);
+    --primary: var(--pl-brand);
+    --primary-strong: var(--pl-brand-hover);
+    --border: var(--pl-border);
+    --border-strong: var(--pl-border-strong);
+    --chart-grid: var(--pl-chart-grid);
+    --chart-axis: var(--pl-border-strong);
+    --chart-1: var(--pl-chart-1);
+    --chart-2: var(--pl-chart-2);
+    --chart-3: var(--pl-chart-3);
+    --chart-4: var(--pl-chart-4);
+    --chart-5: var(--pl-chart-5);
+    --chart-6: var(--pl-chart-6);
+    --chart-7: var(--pl-chart-1);
+    --chart-8: var(--pl-chart-2);
+  }
+}
+
+/* Type ramp (Figma text styles). Display sizes scale down on narrow screens. */
+.pl-display-xl,
+.pl-display-l,
+.pl-display-m,
+.pl-h1,
+.pl-h2,
+.pl-h3,
+.pl-h4 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--pl-text);
+}
+.pl-display-xl {
+  font-size: clamp(44px, 7vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.pl-display-l {
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.07;
+  letter-spacing: -0.025em;
+}
+.pl-display-m {
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.pl-h1 {
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.pl-h2 {
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.015em;
+}
+.pl-h3 {
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+}
+.pl-h4 {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.005em;
+}
+.pl-body-l {
+  margin: 0;
+  font-size: 19px;
+  line-height: 30px;
+  letter-spacing: -0.005em;
+  color: var(--pl-text-2);
+}
+.pl-body-m {
+  margin: 0;
+  font-size: 15px;
+  line-height: 24px;
+  letter-spacing: -0.002em;
+}
+.pl-body-s {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+.pl-label-m {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.002em;
+}
+.pl-label-s {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.pl-data-l {
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.pl-mono-label {
+  font-family: var(--pl-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.pl-mono-m {
+  font-family: var(--pl-mono);
+  font-size: 13px;
+  line-height: 21px;
+}
+.pl-mono-s {
+  font-family: var(--pl-mono);
+  font-size: 11px;
+  line-height: 16px;
+}
+.pl-muted {
+  color: var(--pl-text-2);
+}
+.pl-faint {
+  color: var(--pl-text-3);
+}
+
+@media (max-width: 760px) {
+  .pl-h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .pl-body-l {
+    font-size: 17px;
+    line-height: 27px;
+  }
+}
