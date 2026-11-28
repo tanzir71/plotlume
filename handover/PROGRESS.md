@@ -676,3 +676,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T077` -> `GATE PASS T077`
 - Deviations: none
 - Learnings: none
+
+### T078: Build the studio state screens
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/StudioStates.tsx`, `apps/web/src/studio/studio-states.css`, `apps/web/src/studio/StudioStates.test.tsx`
+- Commands run: `verify.ps1 -Card T078` -> `GATE PASS T078`
+- Deviations: none
+- Learnings: none
