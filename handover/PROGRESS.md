@@ -480,3 +480,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T053` -> `GATE PASS T053`
 - Deviations: none
 - Learnings: none
+
+### T054: Build the landing hero
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/Hero.tsx`, `apps/web/src/landing/hero.css`, `apps/web/src/landing/Hero.test.tsx`
+- Commands run: `verify.ps1 -Card T054` -> `GATE PASS T054`
+- Deviations: none
+- Learnings: none
