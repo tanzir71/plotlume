@@ -284,3 +284,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T034` -> `GATE PASS T034`
 - Deviations: none
 - Learnings: none
+
+### T035: Render the KPI + sparkline chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/numbers/kpi-sparkline.ts`, `packages/render/src/charts/numbers/kpi-sparkline.test.ts`, `packages/render/src/charts/numbers/index.ts`
+- Commands run: `verify.ps1 -Card T035` -> `GATE PASS T035`
+- Deviations: none
+- Learnings: none
