@@ -445,3 +445,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T050` -> `GATE PASS T050`
 - Deviations: none
 - Learnings: none
+
+### T051: Build the chart gallery page
+- Result: GATE PASS
+- Files changed: `apps/web/src/pages/GalleryPage.tsx`, `apps/web/src/pages/GalleryPage.test.tsx`, `apps/web/src/styles.css`
+- Commands run: `verify.ps1 -Card T051` -> `GATE PASS T051`
+- Deviations: none
+- Learnings: none
