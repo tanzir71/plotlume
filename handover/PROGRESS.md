@@ -361,3 +361,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T044` -> `GATE PASS T044`
 - Deviations: none
 - Learnings: none
+
+### T045: Build the static chart gallery
+- Result: GATE PASS
+- Files changed: `packages/render/scripts/build-gallery.ts`
+- Commands run: `verify.ps1 -Card T045` -> `GATE PASS T045`
+- Deviations: none
+- Learnings: none
