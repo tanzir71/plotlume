@@ -67,3 +67,10 @@ checkpoint.
 - Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T006` -> `GATE PASS T006`
 - Deviations: none
 - Learnings: none
+
+### T007: Render the Small multiples chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/time/small-multiples.ts`, `packages/render/src/charts/time/small-multiples.test.ts`, `packages/render/src/charts/time/index.ts`
+- Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T007` -> `GATE PASS T007`
+- Deviations: none
+- Learnings: none

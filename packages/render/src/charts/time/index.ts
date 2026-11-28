@@ -4,6 +4,7 @@ import { renderBump } from './bump.js';
 import { renderLine } from './line.js';
 import { renderMultiLine } from './multi-line.js';
 import { renderSlope } from './slope.js';
+import { renderSmallMultiples } from './small-multiples.js';
 import { renderStackedArea } from './stacked-area.js';
 import { renderStepLine } from './step-line.js';
 // @seam:time-imports
@@ -17,5 +18,6 @@ export const timeRenderers: RendererMap = {
   'step-line': renderStepLine,
   slope: renderSlope,
   bump: renderBump,
+  'small-multiples': renderSmallMultiples,
   // @seam:time-renderers
 };
