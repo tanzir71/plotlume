@@ -536,3 +536,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T061` -> `GATE PASS T061`
 - Deviations: none
 - Learnings: none
+
+### T062: Build the pricing section
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/Pricing.tsx`, `apps/web/src/landing/pricing.css`, `apps/web/src/landing/Pricing.test.tsx`
+- Commands run: `verify.ps1 -Card T062` -> `GATE PASS T062`
+- Deviations: none
+- Learnings: none
