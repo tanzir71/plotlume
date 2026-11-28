@@ -634,3 +634,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T071` -> `GATE PASS T071`
 - Deviations: none
 - Learnings: none
+
+### T072: Build the studio top bar
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/StudioTopBar.tsx`, `apps/web/src/studio/studio-top-bar.css`, `apps/web/src/studio/StudioTopBar.test.tsx`
+- Commands run: `verify.ps1 -Card T072` -> `GATE PASS T072`
+- Deviations: none
+- Learnings: none
