@@ -795,3 +795,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C13` -> `GATE PASS C13`
 - Deviations: none
 - Learnings: none
+
+### T088: Rewrite the end-to-end fixture tests
+- Result: GATE PASS
+- Files changed: `e2e/fixture-preview.spec.ts`
+- Commands run: `verify.ps1 -Card T088` -> `GATE PASS T088`
+- Deviations: none
+- Learnings: none

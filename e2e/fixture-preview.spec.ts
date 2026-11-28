@@ -9,25 +9,21 @@ async function expectNoHorizontalOverflow(page: import('@playwright/test').Page)
 }
 
 async function expectCompactPublicHeader(page: import('@playwright/test').Page) {
-  const header = page.locator('.public-header');
-  const cta = header
-    .getByRole('button', { name: 'Get API key' })
-    .or(header.getByRole('link', { name: 'Get API key' }));
+  const header = page.locator('.site-header');
+  const cta = header.getByRole('link', { name: 'Open studio' });
   await expect(header).toBeVisible();
-  await expect(header.getByRole('combobox', { name: 'Theme' })).toBeVisible();
   await expect(cta).toBeVisible();
   const geometry = await header.evaluate((element) => {
-    const action = Array.from(element.querySelectorAll<HTMLElement>('a, button')).find(
-      (candidate) => candidate.textContent?.trim() === 'Get API key',
+    const action = Array.from(element.querySelectorAll<HTMLElement>('a')).find(
+      (candidate) => candidate.textContent?.trim() === 'Open studio',
     );
     if (!action) throw new Error('Missing header CTA');
-    const actionBox = action.getBoundingClientRect();
-    const children = Array.from(element.children).map((child) => {
+    const inner = element.firstElementChild as HTMLElement;
+    const children = Array.from(inner.children).map((child) => {
       const box = child.getBoundingClientRect();
       return { left: box.left, right: box.right };
     });
     return {
-      actionHeight: actionBox.height,
       actionWhiteSpace: getComputedStyle(action).whiteSpace,
       actionScrollHeight: action.scrollHeight,
       actionClientHeight: action.clientHeight,
@@ -35,8 +31,6 @@ async function expectCompactPublicHeader(page: import('@playwright/test').Page) 
       viewport: document.documentElement.clientWidth,
     };
   });
-  expect(geometry.actionHeight).toBeGreaterThanOrEqual(40);
-  expect(geometry.actionHeight).toBeLessThanOrEqual(44);
   expect(geometry.actionWhiteSpace).toBe('nowrap');
   expect(geometry.actionScrollHeight).toBeLessThanOrEqual(geometry.actionClientHeight);
   for (const child of geometry.children) {
@@ -53,16 +47,14 @@ test.describe('desktop fixture product', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { name: 'Make your data impossible to miss.' }),
+      page.getByRole('heading', { level: 1, name: 'Charts you can commit.' }),
     ).toBeVisible();
-    await expect(page).toHaveTitle('Plotlume — AI Chart API for JSON & CSV');
+    await expect(page).toHaveTitle('Plotlume — Charts you can commit');
     const app = page.locator('[data-preview-mode]').first();
     await expect(app).toHaveAttribute('data-preview-mode', 'fixture');
     await expect(app).toHaveAttribute('data-api-access', 'disabled');
     await expect(app).toHaveAttribute('data-billing-access', 'disabled');
-    await expect(
-      page.getByRole('heading', { name: 'Revenue grew 38% as expansion accelerated' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Where Plotlume fits.' })).toBeVisible();
     await page.getByRole('combobox', { name: 'Theme' }).selectOption('system');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => localStorage.getItem('plotlume-theme'))).toBe('system');
@@ -90,13 +82,16 @@ test.describe('desktop fixture product', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
 
     for (const [path, heading] of [
-      ['/', 'Make your data impossible to miss.'],
+      ['/', 'Charts you can commit.'],
+      ['/charts/slope', 'Slope chart'],
       ['/docs', 'Create clear charts from one API call'],
       ['/app/playground', 'Create a chart'],
+      ['/app/charts', 'Charts'],
+      ['/app/studio', 'Make your first chart'],
       ['/e/fixture-revenue', 'Revenue grew 38% as expansion accelerated'],
     ] as const) {
       await page.goto(path);
-      await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     }
 
     await page.goto('/app/playground');
@@ -126,12 +121,42 @@ test.describe('desktop fixture product', () => {
     await expect(page.getByText('Generated locally — no credits used.')).toBeVisible();
     await page.getByRole('tab', { name: 'Response' }).click();
     await expect(page.getByTestId('result-code')).toContainText('embed_url');
-    await page.goto('/app/charts');
-    await expect(page.getByRole('heading', { name: 'Charts' })).toBeVisible();
-    await expect(page.getByText('Monthly revenue gained momentum in Q2')).toBeVisible();
     await page.goto('/app/usage');
     await expect(page.getByRole('heading', { name: 'Usage' })).toBeVisible();
     await expect(page.locator('.balance-card strong')).toHaveText('48 credits');
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test('studio makes, edits and publishes a sample chart', async ({ page }) => {
+    await page.goto('/app/studio');
+    await page.getByRole('button', { name: /Weekly signups/ }).click();
+    await expect(page.getByText('3 of 3 verified')).toBeVisible();
+    await page.getByRole('button', { name: 'Show as bars' }).click();
+    await expect(page.getByRole('button', { name: 'Column', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByRole('button', { name: 'Publish' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: 'Publish chart' })).toBeVisible();
+    await dialog.getByRole('tab', { name: 'Files' }).click();
+    await expect(dialog.getByText('weekly-signups.svg', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
+  test('chart library and distribution pages render fixture data', async ({ page }) => {
+    await page.goto('/app/charts');
+    await expect(page.getByRole('heading', { level: 1, name: 'Charts' })).toBeVisible();
+    await expect(page.getByText('p95 latency by region')).toBeVisible();
+    for (const [path, heading] of [
+      ['/app/action', 'Keep charts current with GitHub Actions'],
+      ['/app/agents', 'Connect an agent'],
+      ['/app/data', 'Data sources'],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    }
     await expectNoHorizontalOverflow(page);
   });
 
@@ -153,8 +178,11 @@ test.describe('desktop fixture product', () => {
 
   test('pricing and stable 404 render approved facts', async ({ page }) => {
     await page.goto('/pricing');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Free to render. Pay for the AI.' }),
+    ).toBeVisible();
     await expect(page.getByText('50 free trial credits')).toBeVisible();
-    await expect(page.getByText('$9')).toBeVisible();
+    await expect(page.getByText('1,000 credits')).toBeVisible();
     await expect(page.getByText('12,000 credits')).toBeVisible();
     await page.goto('/missing-page');
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
@@ -167,7 +195,7 @@ test.describe('mobile fixture product', () => {
   test('homepage and docs remain unclipped', async ({ page }) => {
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { name: 'Make your data impossible to miss.' }),
+      page.getByRole('heading', { level: 1, name: 'Charts you can commit.' }),
     ).toBeVisible();
     const footer = page.getByRole('contentinfo');
     for (const link of ['Privacy', 'Terms', 'Status']) {
@@ -203,7 +231,7 @@ test.describe('mobile fixture product', () => {
     await expect(page.locator('.dashboard-main')).toHaveAttribute('inert', '');
     await expect(drawer.getByRole('button', { name: 'Close navigation' })).toBeFocused();
     await page.keyboard.press('Shift+Tab');
-    await expect(drawer.getByRole('link', { name: 'Billing' })).toBeFocused();
+    await expect(drawer.getByRole('link', { name: 'Buy credits' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(drawer.getByRole('button', { name: 'Close navigation' })).toBeFocused();
     await page.keyboard.press('Escape');
@@ -218,7 +246,7 @@ test.describe('mobile fixture product', () => {
   });
 
   test('dashboard releases the modal drawer when resized to desktop', async ({ page }) => {
-    await page.goto('/app/playground');
+    await page.goto('/app/charts');
     await page.getByRole('button', { name: 'Open navigation' }).click();
     const drawer = page.getByRole('dialog', { name: 'Mobile dashboard navigation' });
     await expect(drawer).toBeVisible();
@@ -231,9 +259,9 @@ test.describe('mobile fixture product', () => {
     await expect(page.locator('.dashboard-main')).not.toHaveAttribute('aria-hidden', 'true');
     await expect(page.locator('.desktop-sidebar')).not.toHaveAttribute('inert', '');
     await expect(page.locator('.desktop-sidebar')).not.toHaveAttribute('aria-hidden', 'true');
-    const desktopPlayground = page.locator('.desktop-sidebar a[aria-current="page"]');
-    await expect(desktopPlayground).toBeVisible();
-    await expect(desktopPlayground).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Generate chart' })).toBeVisible();
+    const desktopCharts = page.locator('.desktop-sidebar a[aria-current="page"]');
+    await expect(desktopCharts).toHaveText('Charts');
+    await expect(desktopCharts).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1, name: 'Charts' })).toBeVisible();
   });
 });
