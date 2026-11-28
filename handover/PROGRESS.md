@@ -123,3 +123,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T014` -> `GATE PASS T014`
 - Deviations: none
 - Learnings: none
+
+### T015: Render the Lollipop chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/compare/lollipop.ts`, `packages/render/src/charts/compare/lollipop.test.ts`, `packages/render/src/charts/compare/index.ts`
+- Commands run: `verify.ps1 -Card T015` -> `GATE PASS T015`
+- Deviations: none
+- Learnings: none

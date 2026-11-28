@@ -6,6 +6,7 @@ import { renderStackedColumn } from './stacked-column.js';
 import { renderStackedBar100 } from './stacked-bar-100.js';
 import { renderDivergingBar } from './diverging-bar.js';
 import { renderDotPlot } from './dot-plot.js';
+import { renderLollipop } from './lollipop.js';
 // @seam:compare-imports
 
 /** Renderers of the 'compare' family. Each chart card adds one import above and one entry below. */
@@ -17,5 +18,6 @@ export const compareRenderers: RendererMap = {
   'stacked-bar-100': renderStackedBar100,
   'diverging-bar': renderDivergingBar,
   'dot-plot': renderDotPlot,
+  lollipop: renderLollipop,
   // @seam:compare-renderers
 };
