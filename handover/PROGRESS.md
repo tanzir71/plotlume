@@ -221,3 +221,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T026` -> `GATE PASS T026`
 - Deviations: none
 - Learnings: none
+
+### T027: Render the Heatmap chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/relationship/heatmap.ts`, `packages/render/src/charts/relationship/heatmap.test.ts`, `packages/render/src/charts/relationship/index.ts`
+- Commands run: `verify.ps1 -Card T027` -> `GATE PASS T027`
+- Deviations: none
+- Learnings: none
