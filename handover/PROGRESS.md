@@ -256,3 +256,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T031` -> `GATE PASS T031`
 - Deviations: none
 - Learnings: none
+
+### C3: Phase 3 checkpoint: relationship and flow charts render and conform
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C3` -> `GATE PASS C3`
+- Deviations: none
+- Learnings: none
