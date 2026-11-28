@@ -228,3 +228,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T027` -> `GATE PASS T027`
 - Deviations: none
 - Learnings: none
+
+### T028: Render the Scatter + trend chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/relationship/scatter-trend.ts`, `packages/render/src/charts/relationship/scatter-trend.test.ts`, `packages/render/src/charts/relationship/index.ts`
+- Commands run: `verify.ps1 -Card T028` -> `GATE PASS T028`
+- Deviations: none
+- Learnings: none
