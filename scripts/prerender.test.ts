@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { PUBLIC_ROUTES, inspectPrerenderedSite } from './prerender';
+import { PRERENDER_ROUTES, PUBLIC_ROUTES, inspectPrerenderedSite } from './prerender';
 
 const REQUIRED_PUBLIC_ROUTES = [
   { path: '/', contentNeedle: 'Charts you can commit' },
@@ -45,9 +45,17 @@ describe('prerender inspection', () => {
     );
   });
 
+  it('prerenders one page per chart type after the public routes', () => {
+    expect(PRERENDER_ROUTES).toHaveLength(PUBLIC_ROUTES.length + 46);
+    expect(PRERENDER_ROUTES.slice(0, PUBLIC_ROUTES.length)).toEqual(PUBLIC_ROUTES);
+    expect(PRERENDER_ROUTES.find((route) => route.path === '/charts/slope')?.contentNeedle).toBe(
+      'Slope chart',
+    );
+  });
+
   it('rejects route shells without route content or complete metadata', () => {
     const root = temporarySite();
-    for (const route of PUBLIC_ROUTES) {
+    for (const route of PRERENDER_ROUTES) {
       const file = outputFile(root, route.path);
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(
@@ -61,7 +69,7 @@ describe('prerender inspection', () => {
 
   it('accepts route-specific HTML, metadata, JSON-LD, assets, robots, and sitemap', () => {
     const root = temporarySite();
-    for (const route of PUBLIC_ROUTES) {
+    for (const route of PRERENDER_ROUTES) {
       const title = route.title.replaceAll('&', '&amp;');
       const description = route.description.replaceAll('&', '&amp;');
       const file = outputFile(root, route.path);
@@ -83,10 +91,10 @@ describe('prerender inspection', () => {
     );
     writeFileSync(
       path.join(root, 'sitemap.xml'),
-      `<urlset>${PUBLIC_ROUTES.map((route) => `<url><loc>https://plotlume.com${route.path}</loc></url>`).join('')}</urlset>`,
+      `<urlset>${PRERENDER_ROUTES.map((route) => `<url><loc>https://plotlume.com${route.path}</loc></url>`).join('')}</urlset>`,
     );
 
-    expect(inspectPrerenderedSite(root)).toEqual({ routes: 6, errors: [] });
+    expect(inspectPrerenderedSite(root)).toEqual({ routes: 52, errors: [] });
 
     const homepage = outputFile(root, '/');
     const validHomepage = readFileSync(homepage, 'utf8');

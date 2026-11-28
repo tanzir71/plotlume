@@ -5,6 +5,12 @@ export interface RouteSeo {
   structuredData: readonly Record<string, unknown>[];
 }
 
+import {
+  CHART_CATALOG,
+  CHART_FAMILY_LABELS,
+  CHART_TYPES_V2,
+} from '@plotlume/contracts/chart-catalog';
+
 export interface PublicRouteSeo extends RouteSeo {
   contentNeedle: string;
 }
@@ -100,6 +106,37 @@ export const PUBLIC_ROUTES: readonly PublicRouteSeo[] = [
   },
 ] as const;
 
+/** One prerendered page per chart type at /charts/:type. */
+export const CHART_TYPE_ROUTES: readonly PublicRouteSeo[] = CHART_TYPES_V2.map((type) => {
+  const info = CHART_CATALOG[type];
+  return {
+    path: `/charts/${type}`,
+    title: `${info.label} chart — Plotlume`,
+    description: `${info.useWhen}. Make a ${info.label.toLowerCase()} chart from your data, then publish it as SVG, HTML or a web component.`,
+    contentNeedle: `${info.label} chart`,
+    structuredData: [
+      softwareApplication,
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Chart types',
+            item: 'https://plotlume.com/gallery',
+          },
+          { '@type': 'ListItem', position: 2, name: CHART_FAMILY_LABELS[info.family] },
+          { '@type': 'ListItem', position: 3, name: `${info.label} chart` },
+        ],
+      },
+    ],
+  };
+});
+
+/** Every route the build prerenders: the public pages plus one page per chart type. */
+export const PRERENDER_ROUTES: readonly PublicRouteSeo[] = [...PUBLIC_ROUTES, ...CHART_TYPE_ROUTES];
+
 const SPA_ONLY_ROUTES: readonly RouteSeo[] = [
   {
     path: '/privacy',
@@ -143,7 +180,9 @@ const SPA_ONLY_ROUTES: readonly RouteSeo[] = [
 ] as const;
 
 export function publicRouteSeo(path: string): RouteSeo {
-  const route = [...PUBLIC_ROUTES, ...SPA_ONLY_ROUTES].find((candidate) => candidate.path === path);
+  const route = [...PUBLIC_ROUTES, ...CHART_TYPE_ROUTES, ...SPA_ONLY_ROUTES].find(
+    (candidate) => candidate.path === path,
+  );
   if (!route) throw new Error(`Missing public SEO configuration for ${path}`);
   return route;
 }

@@ -2,9 +2,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { PUBLIC_ROUTES } from '../apps/web/src/seo/routes.ts';
+import { PRERENDER_ROUTES, PUBLIC_ROUTES } from '../apps/web/src/seo/routes.ts';
 
-export { PUBLIC_ROUTES };
+export { PRERENDER_ROUTES, PUBLIC_ROUTES };
 
 const workspaceRoot = fileURLToPath(new URL('../', import.meta.url));
 const webRoot = path.join(workspaceRoot, 'apps', 'web');
@@ -31,7 +31,7 @@ export function inspectPrerenderedSite(root = defaultOutputRoot): {
   errors: string[];
 } {
   const errors: string[] = [];
-  for (const route of PUBLIC_ROUTES) {
+  for (const route of PRERENDER_ROUTES) {
     const file = outputFile(root, route.path);
     if (!existsSync(file)) {
       errors.push(`${route.path}: missing HTML output`);
@@ -79,14 +79,14 @@ export function inspectPrerenderedSite(root = defaultOutputRoot): {
   }
   if (existsSync(path.join(root, 'sitemap.xml'))) {
     const sitemap = readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
-    for (const route of PUBLIC_ROUTES) {
+    for (const route of PRERENDER_ROUTES) {
       if (!sitemap.includes(`<loc>${origin}${route.path}</loc>`)) {
         errors.push(`sitemap missing ${route.path}`);
       }
     }
   }
   if (errors.length > 0) throw new Error(`Prerender validation failed:\n${errors.join('\n')}`);
-  return { routes: PUBLIC_ROUTES.length, errors };
+  return { routes: PRERENDER_ROUTES.length, errors };
 }
 
 export async function prerenderSite(outputRoot = defaultOutputRoot): Promise<void> {
@@ -97,7 +97,7 @@ export async function prerenderSite(outputRoot = defaultOutputRoot): Promise<voi
   };
   const fixtureMode = process.env['VITE_PREVIEW_MODE'] === 'fixture';
 
-  for (const route of PUBLIC_ROUTES) {
+  for (const route of PRERENDER_ROUTES) {
     const rendered = await serverModule.render(route.path);
     const appStart = rendered.indexOf('<div class="app-root"');
     if (appStart < 0) throw new Error(`Server render for ${route.path} did not contain AppContent`);
@@ -119,7 +119,7 @@ export async function prerenderSite(outputRoot = defaultOutputRoot): Promise<voi
     writeFileSync(file, html);
   }
 
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PUBLIC_ROUTES.map((route) => `  <url><loc>${origin}${route.path}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PRERENDER_ROUTES.map((route) => `  <url><loc>${origin}${route.path}</loc></url>`).join('\n')}\n</urlset>\n`;
   writeFileSync(path.join(outputRoot, 'sitemap.xml'), sitemap);
   writeFileSync(
     path.join(outputRoot, 'robots.txt'),

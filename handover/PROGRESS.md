@@ -592,3 +592,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T067` -> `GATE PASS T067`
 - Deviations: none
 - Learnings: none
+
+### T068: Prerender one SEO page per chart type
+- Result: GATE PASS
+- Files changed: `apps/web/src/seo/routes.ts`, `scripts/prerender.ts`, `scripts/prerender.test.ts`
+- Commands run: `verify.ps1 -Card T068` -> `GATE PASS T068`
+- Deviations: none
+- Learnings: none
