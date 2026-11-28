@@ -788,3 +788,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card S010` -> `GATE PASS S010`
 - Deviations: none
 - Learnings: none
+
+### C13: Phase 13 checkpoint: distribution pages and the embed are redesigned
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C13` -> `GATE PASS C13`
+- Deviations: none
+- Learnings: none
