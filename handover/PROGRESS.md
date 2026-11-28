@@ -543,3 +543,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T062` -> `GATE PASS T062`
 - Deviations: none
 - Learnings: none
+
+### T063: Build the questions section
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/Questions.tsx`, `apps/web/src/landing/questions.css`, `apps/web/src/landing/Questions.test.tsx`
+- Commands run: `verify.ps1 -Card T063` -> `GATE PASS T063`
+- Deviations: none
+- Learnings: none
