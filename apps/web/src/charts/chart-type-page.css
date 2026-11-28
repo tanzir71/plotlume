@@ -1,0 +1,130 @@
+.ct-page {
+  padding: 48px 0 96px;
+}
+.ct-crumbs {
+  color: var(--pl-text-3);
+}
+.ct-crumbs a {
+  color: inherit;
+}
+.ct-crumbs [aria-current] {
+  color: var(--pl-text);
+}
+.ct-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin: 20px 0 40px;
+}
+.ct-head h1 {
+  margin: 0 0 16px;
+}
+.ct-head p {
+  max-width: 680px;
+  margin: 0;
+}
+.ct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ct-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 48px;
+  align-items: start;
+}
+.ct-chart {
+  margin: 0;
+  padding: 24px;
+  background: var(--pl-surface);
+  box-shadow: var(--pl-shadow);
+}
+.ct-chart .portable-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ct-chart-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pl-border);
+}
+.ct-chart-foot .pl-mono-s {
+  margin-left: auto;
+}
+.ct-table-wrap {
+  max-height: 280px;
+  margin-top: 16px;
+  overflow: auto;
+}
+.ct-table,
+.ct-shape {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--pl-mono);
+  font-size: 12px;
+}
+.ct-table th,
+.ct-table td,
+.ct-shape th,
+.ct-shape td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--pl-border);
+  text-align: left;
+}
+.ct-table th,
+.ct-shape th {
+  color: var(--pl-text-3);
+  font-weight: 400;
+}
+.ct-guide h2 {
+  margin: 0 0 12px;
+}
+.ct-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.ct-list li {
+  display: flex;
+  gap: 10px;
+}
+.ct-list svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--pl-brand);
+}
+.ct-list.is-avoid svg {
+  color: var(--pl-text-3);
+}
+.ct-list a {
+  color: var(--pl-text);
+}
+.ct-shape {
+  overflow: hidden;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface);
+}
+.ct-guide > p {
+  margin: 12px 0 0;
+}
+
+@media (max-width: 960px) {
+  .ct-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ct-body {
+    grid-template-columns: 1fr;
+  }
+}

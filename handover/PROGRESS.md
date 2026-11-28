@@ -599,3 +599,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T068` -> `GATE PASS T068`
 - Deviations: none
 - Learnings: none
+
+### T069: Build the chart type page
+- Result: GATE PASS
+- Files changed: `apps/web/src/charts/ChartTypePage.tsx`, `apps/web/src/charts/chart-type-page.css`, `apps/web/src/charts/ChartTypePage.test.tsx`
+- Commands run: `verify.ps1 -Card T069` -> `GATE PASS T069`
+- Deviations: none
+- Learnings: none
