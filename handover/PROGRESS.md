@@ -368,3 +368,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T045` -> `GATE PASS T045`
 - Deviations: none
 - Learnings: none
+
+### S001: Re-export the render exports and adapters from @plotlume/render
+- Result: GATE PASS
+- Files changed: `packages/render/src/index.ts`, `packages/render/src/public-api.test.ts`
+- Commands run: `verify.ps1 -Card S001` -> `GATE PASS S001`
+- Deviations: none
+- Learnings: none
