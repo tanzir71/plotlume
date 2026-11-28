@@ -774,3 +774,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T086` -> `GATE PASS T086`
 - Deviations: none
 - Learnings: none
+
+### T087: Redesign the hosted embed
+- Result: GATE PASS
+- Files changed: `apps/web/src/embed/embed-page.css`, `apps/web/src/embed/EmbedPage.tsx`, `apps/web/src/embed/EmbedPage.test.tsx`
+- Commands run: `verify.ps1 -Card T087` -> `GATE PASS T087`
+- Deviations: none
+- Learnings: none

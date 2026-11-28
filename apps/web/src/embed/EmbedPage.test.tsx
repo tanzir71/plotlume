@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -112,5 +112,23 @@ describe('live public embed', () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(new Response('{}', { status })));
     renderEmbed();
     expect(await screen.findByRole('heading', { name: heading })).toBeTruthy();
+  });
+
+  it('folds findings into the footer and shows the data table on demand', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(JSON.stringify(payload), { status: 200 })),
+    );
+    const { container } = renderEmbed();
+    await screen.findByRole('heading', { name: 'Public card title' });
+    expect(screen.getByText('2 verified findings')).toBeTruthy();
+    expect(container.querySelector('.em-card svg')).toBeTruthy();
+    expect(screen.queryByRole('table')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Data' }));
+    expect(screen.getByRole('table')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'SVG' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
   });
 });

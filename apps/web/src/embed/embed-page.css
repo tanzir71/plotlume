@@ -1,0 +1,132 @@
+.em-page {
+  min-height: 100vh;
+  padding: 16px;
+  background: transparent;
+}
+.em-card {
+  max-width: 820px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-lg);
+  background: var(--pl-surface);
+  color: var(--pl-text);
+}
+.em-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 8px;
+}
+.em-head h1,
+.em-head p {
+  margin: 0 0 4px;
+}
+.em-tools {
+  display: flex;
+  gap: 4px;
+}
+.em-card .portable-chart {
+  padding: 0 16px;
+}
+.em-card .portable-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.em-data {
+  max-height: 240px;
+  margin: 0 24px;
+  overflow: auto;
+  border-top: 1px solid var(--pl-border);
+}
+.em-data table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--pl-mono);
+  font-size: 12px;
+}
+.em-data th,
+.em-data td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--pl-border);
+  text-align: left;
+}
+.em-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--pl-border);
+}
+.em-findings summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  list-style: none;
+  cursor: pointer;
+}
+.em-findings summary svg:first-child {
+  color: var(--pl-positive);
+}
+.em-findings ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+.em-foot-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.em-foot-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  color: var(--pl-text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.em-foot-tools button[aria-pressed='true'] {
+  color: var(--pl-text);
+}
+.em-credit {
+  color: var(--pl-text-3);
+  text-decoration: none;
+}
+.em-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+}
+.em-state h1,
+.em-state p {
+  margin: 0;
+}
+.em-skeleton {
+  display: grid;
+  gap: 10px;
+  padding: 20px 24px;
+}
+.em-skeleton-line {
+  width: 60%;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--pl-sunken);
+}
+.em-skeleton-line.is-short {
+  width: 35%;
+}
+.em-skeleton-plot {
+  height: 260px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-sunken);
+}
