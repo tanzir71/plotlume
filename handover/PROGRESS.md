@@ -95,3 +95,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T010` -> `GATE PASS T010`
 - Deviations: none
 - Learnings: none
+
+### T011: Render the Stacked column chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/compare/stacked-column.ts`, `packages/render/src/charts/compare/stacked-column.test.ts`, `packages/render/src/charts/compare/index.ts`
+- Commands run: `verify.ps1 -Card T011` -> `GATE PASS T011`
+- Deviations: none
+- Learnings: none
