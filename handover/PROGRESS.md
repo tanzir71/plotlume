@@ -410,3 +410,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card S002` -> `GATE PASS S002`
 - Deviations: none
 - Learnings: none
+
+### C6: Phase 6 checkpoint: the embed element renders real charts and bundles
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C6` -> `GATE PASS C6`
+- Deviations: none
+- Learnings: none
