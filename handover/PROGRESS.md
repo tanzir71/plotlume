@@ -193,3 +193,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T023` -> `GATE PASS T023`
 - Deviations: none
 - Learnings: none
+
+### T024: Render the Violin chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/distribution/violin.ts`, `packages/render/src/charts/distribution/violin.test.ts`, `packages/render/src/charts/distribution/index.ts`
+- Commands run: `verify.ps1 -Card T024` -> `GATE PASS T024`
+- Deviations: none
+- Learnings: none
