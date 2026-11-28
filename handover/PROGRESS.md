@@ -515,3 +515,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T058` -> `GATE PASS T058`
 - Deviations: none
 - Learnings: none
+
+### T059: Build the agents section
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/AgentsSection.tsx`, `apps/web/src/landing/agents-section.css`, `apps/web/src/landing/AgentsSection.test.tsx`
+- Commands run: `verify.ps1 -Card T059` -> `GATE PASS T059`
+- Deviations: none
+- Learnings: none
