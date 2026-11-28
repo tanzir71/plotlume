@@ -403,3 +403,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T048` -> `GATE PASS T048`
 - Deviations: none
 - Learnings: none
+
+### S002: Register plotlume-chart with the real renderer in the embed entry
+- Result: GATE PASS
+- Files changed: `packages/embed/src/index.ts`, `packages/embed/src/index.test.ts`
+- Commands run: `verify.ps1 -Card S002` -> `GATE PASS S002`
+- Deviations: none
+- Learnings: none
