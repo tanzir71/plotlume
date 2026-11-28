@@ -1,0 +1,395 @@
+{
+  "schema": "deepseek-handover/state-v1",
+  "cards": {
+    "C0": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "C1": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "C2": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "C3": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "C4": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "C5": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "C6": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "C7": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "C8": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "S001": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "S002": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "S003": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "S004": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T001": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T002": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T003": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T004": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T005": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T006": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T007": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T008": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T009": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T010": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T011": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T012": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T013": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T014": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T015": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T016": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T017": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T018": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T019": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T020": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T021": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T022": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T023": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T024": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T025": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T026": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T027": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T028": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T029": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T030": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T031": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T032": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T033": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T034": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T035": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T036": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T037": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T038": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T039": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T040": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T041": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T042": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T043": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T044": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T045": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T046": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T047": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T048": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T049": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T050": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T051": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    },
+    "T052": {
+      "status": "passed",
+      "sessions": 1,
+      "updated": "2026-11-28 05:10:58",
+      "note": ""
+    }
+  }
+}
