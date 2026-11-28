@@ -333,3 +333,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T040` -> `GATE PASS T040`
 - Deviations: none
 - Learnings: none
+
+### T041: Export a chart as canonical JSON
+- Result: GATE PASS
+- Files changed: `packages/render/src/exports/json.ts`, `packages/render/src/exports/json.test.ts`
+- Commands run: `verify.ps1 -Card T041` -> `GATE PASS T041`
+- Deviations: none
+- Learnings: none
