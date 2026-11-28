@@ -72,4 +72,10 @@ describe('StudioPage', () => {
     );
     expect(container.querySelector('.st-canvas svg')).toBeTruthy();
   });
+
+  it('opens the publish dialog from the top bar', () => {
+    renderPage(<StudioPage stepMs={0} />, '/app/studio?sample=signups');
+    fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(screen.getByRole('dialog').textContent).toContain('Publish chart');
+  });
 });

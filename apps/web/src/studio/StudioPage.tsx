@@ -29,6 +29,7 @@ import {
 } from './StudioStates';
 import { StudioTopBar } from './StudioTopBar';
 import { TypeBrowser } from './TypeBrowser';
+import { PublishDialog } from '../publish/PublishDialog';
 // @seam:studio-publish-import
 import './studio-page.css';
 
@@ -316,6 +317,16 @@ export function StudioPage({
             dispatch({ type: 'setChartType', chartType });
             setBrowsing(false);
           }}
+        />
+      ) : null}
+      {publishing && ready ? (
+        <PublishDialog
+          spec={ready.spec}
+          title={state.title}
+          version={state.version}
+          findings={state.findings}
+          chartId={null}
+          onClose={() => setPublishing(false)}
         />
       ) : null}
       {/* @seam:studio-publish */}

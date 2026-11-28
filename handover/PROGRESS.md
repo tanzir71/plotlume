@@ -718,3 +718,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T081` -> `GATE PASS T081`
 - Deviations: none
 - Learnings: none
+
+### S008: Open the publish dialog from the studio
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/StudioPage.tsx`, `apps/web/src/studio/StudioPage.test.tsx`
+- Commands run: `verify.ps1 -Card S008` -> `GATE PASS S008`
+- Deviations: none
+- Learnings: none
