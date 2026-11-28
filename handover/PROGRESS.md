@@ -375,3 +375,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card S001` -> `GATE PASS S001`
 - Deviations: none
 - Learnings: none
+
+### C5: Phase 5 checkpoint: exports, adapters and gallery work together
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C5` -> `GATE PASS C5`
+- Deviations: none
+- Learnings: none
