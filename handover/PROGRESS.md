@@ -207,3 +207,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C2` -> `GATE PASS C2`
 - Deviations: none
 - Learnings: none
+
+### T025: Render the Bubble chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/relationship/bubble.ts`, `packages/render/src/charts/relationship/bubble.test.ts`, `packages/render/src/charts/relationship/index.ts`
+- Commands run: `verify.ps1 -Card T025` -> `GATE PASS T025`
+- Deviations: none
+- Learnings: none
