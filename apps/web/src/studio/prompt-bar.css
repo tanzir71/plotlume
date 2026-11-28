@@ -1,0 +1,87 @@
+.st-prompt {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.st-prompt-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-warning-soft);
+  font-size: 13px;
+}
+.st-prompt-empty svg {
+  color: var(--pl-warning);
+}
+.st-prompt-empty a {
+  margin-left: auto;
+  color: var(--pl-brand);
+}
+.st-prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.st-prompt-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 8px 0 16px;
+  border: 1px solid var(--pl-border-strong);
+  border-radius: var(--pl-radius-lg);
+  background: var(--pl-surface);
+  box-shadow: var(--pl-shadow);
+}
+.st-prompt-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--pl-text);
+  font: inherit;
+  font-size: 15px;
+}
+.st-prompt-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-brand);
+  color: var(--pl-on-brand);
+  cursor: pointer;
+}
+.st-prompt-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.st-prompt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.st-prompt-chips button {
+  padding: 6px 12px;
+  border: 1px solid var(--pl-border);
+  border-radius: 999px;
+  background: var(--pl-surface);
+  color: var(--pl-text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.st-prompt-chips button:hover {
+  color: var(--pl-text);
+}

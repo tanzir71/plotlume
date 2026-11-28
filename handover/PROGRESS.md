@@ -662,3 +662,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T075` -> `GATE PASS T075`
 - Deviations: none
 - Learnings: none
+
+### T076: Build the studio prompt bar
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/PromptBar.tsx`, `apps/web/src/studio/prompt-bar.css`, `apps/web/src/studio/PromptBar.test.tsx`
+- Commands run: `verify.ps1 -Card T076` -> `GATE PASS T076`
+- Deviations: none
+- Learnings: none
