@@ -494,3 +494,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T055` -> `GATE PASS T055`
 - Deviations: none
 - Learnings: none
+
+### T056: Build the destinations section
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/Destinations.tsx`, `apps/web/src/landing/destinations.css`, `apps/web/src/landing/Destinations.test.tsx`
+- Commands run: `verify.ps1 -Card T056` -> `GATE PASS T056`
+- Deviations: none
+- Learnings: none
