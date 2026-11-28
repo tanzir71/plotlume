@@ -312,3 +312,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T038` -> `GATE PASS T038`
 - Deviations: none
 - Learnings: none
+
+### C4: Phase 4 checkpoint: maps and number charts render and conform
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C4` -> `GATE PASS C4`
+- Deviations: none
+- Learnings: none
