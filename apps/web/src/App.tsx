@@ -18,6 +18,9 @@ import { LandingPage } from './landing/LandingPage';
 import { ChartTypePage } from './charts/ChartTypePage';
 import { StudioPage } from './studio/StudioPage';
 import { LibraryPage } from './library/LibraryPage';
+import { ActionRunsPage } from './distribution/ActionRunsPage';
+import { AgentsPage } from './distribution/AgentsPage';
+import { DataSourcesPage } from './distribution/DataSourcesPage';
 // @seam:web-imports
 import { ThemeProvider } from './theme/ThemeProvider';
 
@@ -145,6 +148,15 @@ export function AppRoutes({ config }: { config: RuntimeConfig }) {
           </>
         }
       />
+      <Route
+        path="/app/data"
+        element={dashboard('/app/data', 'Data sources', <DataSourcesPage />)}
+      />
+      <Route
+        path="/app/action"
+        element={dashboard('/app/action', 'Action runs', <ActionRunsPage />)}
+      />
+      <Route path="/app/agents" element={dashboard('/app/agents', 'Agents', <AgentsPage />)} />
       {/* @seam:web-routes */}
       <Route path="/404" element={<NotFoundPage />} />
       <Route path="*" element={<NotFoundPage />} />

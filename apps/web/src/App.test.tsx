@@ -160,6 +160,16 @@ describe('dashboard product', () => {
     expect(root.getAttribute('data-billing-access')).toBe('disabled');
   });
 
+  it.each([
+    ['/app/data', 'Data sources'],
+    ['/app/action', 'Keep charts current with GitHub Actions'],
+    ['/app/agents', 'Connect an agent'],
+  ])('renders %s inside the dashboard', async (path, heading) => {
+    renderRoute(path);
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Dashboard navigation' })).toBeTruthy();
+  });
+
   it('opens the studio without the dashboard shell', async () => {
     renderRoute('/app/studio');
     expect(await screen.findByRole('heading', { name: 'Make your first chart' })).toBeTruthy();

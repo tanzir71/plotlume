@@ -781,3 +781,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T087` -> `GATE PASS T087`
 - Deviations: none
 - Learnings: none
+
+### S010: Route the distribution pages
+- Result: GATE PASS
+- Files changed: `apps/web/src/App.tsx`, `apps/web/src/App.test.tsx`
+- Commands run: `verify.ps1 -Card S010` -> `GATE PASS S010`
+- Deviations: none
+- Learnings: none
