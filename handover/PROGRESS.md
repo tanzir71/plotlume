@@ -739,3 +739,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T083` -> `GATE PASS T083`
 - Deviations: none
 - Learnings: none
+
+### S009: Route the charts library
+- Result: GATE PASS
+- Files changed: `apps/web/src/App.tsx`, `apps/web/src/App.test.tsx`
+- Commands run: `verify.ps1 -Card S009` -> `GATE PASS S009`
+- Deviations: none
+- Learnings: none

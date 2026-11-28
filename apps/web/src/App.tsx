@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
-import { ApiKeysPage, BillingPage, ChartsPage, UsagePage } from './app/AccountPages';
+import { ApiKeysPage, BillingPage, UsagePage } from './app/AccountPages';
 import { DashboardShell } from './app/DashboardShell';
 import { PlaygroundPage } from './app/PlaygroundPage';
 import { AuthRuntimeProvider, ProtectedApp } from './auth/AuthRuntime';
@@ -17,6 +17,7 @@ import { GalleryPage } from './pages/GalleryPage';
 import { LandingPage } from './landing/LandingPage';
 import { ChartTypePage } from './charts/ChartTypePage';
 import { StudioPage } from './studio/StudioPage';
+import { LibraryPage } from './library/LibraryPage';
 // @seam:web-imports
 import { ThemeProvider } from './theme/ThemeProvider';
 
@@ -90,14 +91,14 @@ export function AppRoutes({ config }: { config: RuntimeConfig }) {
       <Route path="/terms" element={<InformationPage path="/terms" />} />
       <Route path="/status" element={<InformationPage path="/status" />} />
       <Route path="/e/:opaqueId" element={<EmbedPage config={config} />} />
-      <Route path="/app" element={<Navigate to="/app/playground" replace />} />
+      <Route path="/app" element={<Navigate to="/app/charts" replace />} />
       <Route
         path="/app/playground"
         element={dashboard('/app/playground', 'Playground', <PlaygroundPage config={config} />)}
       />
       <Route
         path="/app/charts"
-        element={dashboard('/app/charts', 'Charts', <ChartsPage config={config} />)}
+        element={dashboard('/app/charts', 'Charts', <LibraryPage config={config} />)}
       />
       <Route
         path="/app/api-keys"

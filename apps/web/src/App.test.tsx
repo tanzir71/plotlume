@@ -151,9 +151,9 @@ describe('dashboard product', () => {
     expect(screen.queryByRole('heading', { name: 'Create a chart' })).toBeNull();
   });
 
-  it('redirects /app to the fixture-safe playground', async () => {
+  it('redirects /app to the fixture charts library', async () => {
     renderRoute('/app');
-    expect(await screen.findByRole('heading', { name: 'Create a chart' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Charts' })).toBeTruthy();
     const root = screen.getByTestId('application-root');
     expect(root.getAttribute('data-preview-mode')).toBe('fixture');
     expect(root.getAttribute('data-api-access')).toBe('disabled');
