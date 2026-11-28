@@ -102,3 +102,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T011` -> `GATE PASS T011`
 - Deviations: none
 - Learnings: none
+
+### T012: Render the 100% stacked bar chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/compare/stacked-bar-100.ts`, `packages/render/src/charts/compare/stacked-bar-100.test.ts`, `packages/render/src/charts/compare/index.ts`
+- Commands run: `verify.ps1 -Card T012` -> `GATE PASS T012`
+- Deviations: none
+- Learnings: none
