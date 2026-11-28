@@ -627,3 +627,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T070` -> `GATE PASS T070`
 - Deviations: none
 - Learnings: none
+
+### T071: Write the studio state model
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/model.ts`, `apps/web/src/studio/model.test.ts`
+- Commands run: `verify.ps1 -Card T071` -> `GATE PASS T071`
+- Deviations: none
+- Learnings: none
