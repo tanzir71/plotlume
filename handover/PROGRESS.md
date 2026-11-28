@@ -137,3 +137,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T016` -> `GATE PASS T016`
 - Deviations: none
 - Learnings: none
+
+### C1: Phase 1 checkpoint: time and compare charts render and conform
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C1` -> `GATE PASS C1` (render tests, render typecheck, `pnpm lint`)
+- Deviations: none
+- Learnings: none
