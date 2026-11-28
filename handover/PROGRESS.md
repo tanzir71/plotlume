@@ -585,3 +585,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C9` -> `GATE PASS C9`
 - Deviations: none
 - Learnings: none
+
+### T067: Write the chart type page content
+- Result: GATE PASS
+- Files changed: `apps/web/src/charts/content.ts`, `apps/web/src/charts/content.test.ts`
+- Commands run: `verify.ps1 -Card T067` -> `GATE PASS T067`
+- Deviations: none
+- Learnings: none
