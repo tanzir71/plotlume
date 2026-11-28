@@ -39,3 +39,10 @@ checkpoint.
 - Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T002` -> `GATE PASS T002`
 - Deviations: none
 - Learnings: none
+
+### T003: Render the Stacked area chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/time/stacked-area.ts`, `packages/render/src/charts/time/stacked-area.test.ts`, `packages/render/src/charts/time/index.ts`
+- Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T003` -> `GATE PASS T003`
+- Deviations: none
+- Learnings: none
