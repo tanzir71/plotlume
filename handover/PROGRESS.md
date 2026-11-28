@@ -165,3 +165,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T019` -> `GATE PASS T019`
 - Deviations: none
 - Learnings: none
+
+### T020: Render the Sunburst chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/part/sunburst.ts`, `packages/render/src/charts/part/sunburst.test.ts`, `packages/render/src/charts/part/index.ts`
+- Commands run: `verify.ps1 -Card T020` -> `GATE PASS T020`
+- Deviations: none
+- Learnings: none
