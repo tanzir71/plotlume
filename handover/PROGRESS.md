@@ -452,3 +452,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T051` -> `GATE PASS T051`
 - Deviations: none
 - Learnings: none
+
+### T052: Document the render and embed packages
+- Result: GATE PASS
+- Files changed: `packages/render/README.md`, `packages/embed/README.md`, `packages/render/src/readme.test.ts`, `packages/embed/src/readme.test.ts`
+- Commands run: `verify.ps1 -Card T052` -> `GATE PASS T052`
+- Deviations: none
+- Learnings: none
