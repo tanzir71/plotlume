@@ -697,3 +697,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card S007` -> `GATE PASS S007`
 - Deviations: none
 - Learnings: none
+
+### C11: Phase 11 checkpoint: the studio works end to end
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C11` -> `GATE PASS C11`
+- Deviations: none
+- Learnings: none
