@@ -648,3 +648,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T073` -> `GATE PASS T073`
 - Deviations: none
 - Learnings: none
+
+### T074: Build the studio chart canvas
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/ChartCanvas.tsx`, `apps/web/src/studio/chart-canvas.css`, `apps/web/src/studio/ChartCanvas.test.tsx`
+- Commands run: `verify.ps1 -Card T074` -> `GATE PASS T074`
+- Deviations: none
+- Learnings: none
