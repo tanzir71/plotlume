@@ -732,3 +732,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T082` -> `GATE PASS T082`
 - Deviations: none
 - Learnings: none
+
+### T083: Build the charts library page
+- Result: GATE PASS
+- Files changed: `apps/web/src/library/LibraryPage.tsx`, `apps/web/src/library/library.css`, `apps/web/src/library/LibraryPage.test.tsx`
+- Commands run: `verify.ps1 -Card T083` -> `GATE PASS T083`
+- Deviations: none
+- Learnings: none
