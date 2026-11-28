@@ -438,3 +438,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C7` -> `GATE PASS C7`
 - Deviations: none
 - Learnings: none
+
+### T050: Add the PortableChart React component
+- Result: GATE PASS
+- Files changed: `apps/web/src/components/PortableChart.tsx`, `apps/web/src/components/PortableChart.test.tsx`
+- Commands run: `verify.ps1 -Card T050` -> `GATE PASS T050`
+- Deviations: none
+- Learnings: none
