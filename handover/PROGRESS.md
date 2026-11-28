@@ -683,3 +683,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T078` -> `GATE PASS T078`
 - Deviations: none
 - Learnings: none
+
+### T079: Assemble the studio page
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/StudioPage.tsx`, `apps/web/src/studio/studio-page.css`, `apps/web/src/studio/StudioPage.test.tsx`
+- Commands run: `verify.ps1 -Card T079` -> `GATE PASS T079`
+- Deviations: none
+- Learnings: none
