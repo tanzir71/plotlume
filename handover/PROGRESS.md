@@ -711,3 +711,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T080` -> `GATE PASS T080`
 - Deviations: none
 - Learnings: none
+
+### T081: Build the publish dialog
+- Result: GATE PASS
+- Files changed: `apps/web/src/publish/PublishDialog.tsx`, `apps/web/src/publish/publish-dialog.css`, `apps/web/src/publish/PublishDialog.test.tsx`
+- Commands run: `verify.ps1 -Card T081` -> `GATE PASS T081`
+- Deviations: none
+- Learnings: none
