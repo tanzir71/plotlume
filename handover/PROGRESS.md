@@ -354,3 +354,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T043` -> `GATE PASS T043`
 - Deviations: none
 - Learnings: none
+
+### T044: Recommend chart types for a dataset
+- Result: GATE PASS
+- Files changed: `packages/render/src/recommend.ts`, `packages/render/src/recommend.test.ts`
+- Commands run: `verify.ps1 -Card T044` -> `GATE PASS T044`
+- Deviations: none
+- Learnings: none
