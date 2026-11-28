@@ -753,3 +753,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C12` -> `GATE PASS C12`
 - Deviations: none
 - Learnings: none
+
+### T084: Build the Action runs page
+- Result: GATE PASS
+- Files changed: `apps/web/src/distribution/ActionRunsPage.tsx`, `apps/web/src/distribution/action-runs.css`, `apps/web/src/distribution/ActionRunsPage.test.tsx`
+- Commands run: `verify.ps1 -Card T084` -> `GATE PASS T084`
+- Deviations: none
+- Learnings: none

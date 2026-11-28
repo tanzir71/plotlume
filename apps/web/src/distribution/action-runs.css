@@ -1,0 +1,125 @@
+.dist-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
+  align-items: start;
+  padding: 32px 40px 48px;
+}
+.dist-main h1 {
+  margin: 12px 0 8px;
+}
+.dist-main > p {
+  max-width: 600px;
+  margin: 0;
+}
+.dist-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.dist-steps {
+  display: grid;
+  gap: 28px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dist-steps > li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+}
+.dist-steps h2 {
+  margin: 2px 0 6px;
+}
+.dist-steps p {
+  margin: 0 0 12px;
+}
+.dist-step-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--pl-text);
+  color: var(--pl-canvas);
+  font-size: 12px;
+}
+.dist-steps li[data-done='true'] .dist-step-mark {
+  background: var(--pl-positive-soft);
+  color: var(--pl-positive);
+}
+.dist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dist-side {
+  display: grid;
+  gap: 12px;
+}
+.dist-side > .pl-label-s {
+  margin: 0;
+}
+.dist-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px;
+}
+.dist-runs header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--pl-border);
+}
+.dist-runs h2 {
+  margin: 0;
+}
+.dist-runs ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dist-runs li {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pl-border);
+}
+.dist-runs li:last-child {
+  border-bottom: 0;
+}
+.dist-runs li > svg {
+  margin-top: 3px;
+  color: var(--pl-positive);
+}
+.dist-runs li[data-status='failed'] > svg,
+.dist-runs li[data-status='failed'] .dist-run-summary {
+  color: var(--pl-danger);
+}
+.dist-runs p {
+  margin: 0;
+}
+.dist-cache {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+}
+.dist-cache svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+@media (max-width: 1100px) {
+  .dist-page {
+    grid-template-columns: 1fr;
+    padding: 20px 16px;
+  }
+}
