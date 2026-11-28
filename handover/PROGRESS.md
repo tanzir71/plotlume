@@ -130,3 +130,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T015` -> `GATE PASS T015`
 - Deviations: none
 - Learnings: none
+
+### T016: Render the Dumbbell chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/compare/dumbbell.ts`, `packages/render/src/charts/compare/dumbbell.test.ts`, `packages/render/src/charts/compare/index.ts`
+- Commands run: `verify.ps1 -Card T016` -> `GATE PASS T016`
+- Deviations: none
+- Learnings: none
