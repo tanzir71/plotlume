@@ -529,3 +529,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T060` -> `GATE PASS T060`
 - Deviations: none
 - Learnings: none
+
+### T061: Build the comparison section
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/Comparison.tsx`, `apps/web/src/landing/comparison.css`, `apps/web/src/landing/Comparison.test.tsx`
+- Commands run: `verify.ps1 -Card T061` -> `GATE PASS T061`
+- Deviations: none
+- Learnings: none
