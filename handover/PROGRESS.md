@@ -802,3 +802,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T088` -> `GATE PASS T088`
 - Deviations: none
 - Learnings: none
+
+### C14: Final checkpoint: the redesigned app is green and builds
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C14` -> `GATE PASS C14`
+- Deviations: none
+- Learnings: none
