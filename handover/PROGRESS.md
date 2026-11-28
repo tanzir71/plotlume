@@ -501,3 +501,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T056` -> `GATE PASS T056`
 - Deviations: none
 - Learnings: none
+
+### T057: Build the receipts section
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/Receipts.tsx`, `apps/web/src/landing/receipts.css`, `apps/web/src/landing/Receipts.test.tsx`
+- Commands run: `verify.ps1 -Card T057` -> `GATE PASS T057`
+- Deviations: none
+- Learnings: none
