@@ -459,3 +459,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T052` -> `GATE PASS T052`
 - Deviations: none
 - Learnings: none
+
+### S004: Route /gallery to the chart gallery page
+- Result: GATE PASS
+- Files changed: `apps/web/src/App.tsx`, `apps/web/src/gallery-route.test.tsx`
+- Commands run: `verify.ps1 -Card S004` -> `GATE PASS S004`
+- Deviations: none
+- Learnings: heavy web render tests need `VITEST_MAX_WORKERS=2`; with the default worker count the full web suite hits 5 s timeouts from CPU contention.

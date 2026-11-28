@@ -14,6 +14,7 @@ import { InformationPage } from './pages/InformationPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PricingPage } from './pages/PricingPage';
 import { SeoLandingPage } from './pages/SeoLandingPage';
+import { GalleryPage } from './pages/GalleryPage';
 // @seam:web-imports
 import { ThemeProvider } from './theme/ThemeProvider';
 
@@ -107,6 +108,21 @@ export function AppRoutes({ config }: { config: RuntimeConfig }) {
       <Route
         path="/app/billing"
         element={dashboard('/app/billing', 'Billing', <BillingPage config={config} />)}
+      />
+      <Route
+        path="/gallery"
+        element={
+          <>
+            <Seo
+              title="Chart gallery — Plotlume"
+              description="46 portable chart types rendered from one JSON spec."
+              path="/gallery"
+              noindex
+              structuredData={[]}
+            />
+            <GalleryPage />
+          </>
+        }
       />
       {/* @seam:web-routes */}
       <Route path="/404" element={<NotFoundPage />} />
