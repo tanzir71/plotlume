@@ -74,3 +74,10 @@ checkpoint.
 - Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T007` -> `GATE PASS T007`
 - Deviations: none
 - Learnings: none
+
+### T008: Render the Column + line chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/time/column-line.ts`, `packages/render/src/charts/time/column-line.test.ts`, `packages/render/src/charts/time/index.ts`
+- Commands run: `verify.ps1 -Card T008` -> `GATE PASS T008`; prettier check passed as part of the gate
+- Deviations: removed one duplicate import that a local helper inserted while validating it
+- Learnings: none

@@ -7,6 +7,7 @@ import { renderSlope } from './slope.js';
 import { renderSmallMultiples } from './small-multiples.js';
 import { renderStackedArea } from './stacked-area.js';
 import { renderStepLine } from './step-line.js';
+import { renderColumnLine } from './column-line.js';
 // @seam:time-imports
 
 /** Renderers of the 'time' family. Each chart card adds one import above and one entry below. */
@@ -19,5 +20,6 @@ export const timeRenderers: RendererMap = {
   slope: renderSlope,
   bump: renderBump,
   'small-multiples': renderSmallMultiples,
+  'column-line': renderColumnLine,
   // @seam:time-renderers
 };
