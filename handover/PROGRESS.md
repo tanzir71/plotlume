@@ -18,3 +18,10 @@ checkpoint.
 - (none yet)
 
 ## Log
+
+### C0: Baseline checkpoint: the planner baseline is green
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `pnpm --filter @plotlume/contracts build` -> exit 0 (prerequisite: tools typecheck resolves `@plotlume/contracts` from `dist`); `powershell ... verify.ps1 -Card C0` with `NODE_ENV=test` -> `GATE PASS C0`
+- Deviations: none to source files. The host shell exports `NODE_ENV=production`, so the gate must run with `NODE_ENV=test`; otherwise React loads its production build and `React.act` is missing in web tests.
+- Learnings: Build `@plotlume/contracts` before typechecking; run gates with `NODE_ENV=test` on this machine.
