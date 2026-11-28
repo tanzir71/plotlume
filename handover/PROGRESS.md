@@ -606,3 +606,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T069` -> `GATE PASS T069`
 - Deviations: none
 - Learnings: none
+
+### S006: Route chart type pages
+- Result: GATE PASS
+- Files changed: `apps/web/src/App.tsx`, `apps/web/src/App.test.tsx`
+- Commands run: `verify.ps1 -Card S006` -> `GATE PASS S006`
+- Deviations: none
+- Learnings: none

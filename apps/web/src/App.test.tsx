@@ -40,6 +40,15 @@ describe('public routes', () => {
     );
   });
 
+  it('renders a chart type page and a 404 for unknown types', async () => {
+    const { unmount } = renderRoute('/charts/sankey');
+    expect(screen.getByRole('heading', { level: 1, name: 'Sankey chart' })).toBeTruthy();
+    await waitFor(() => expect(document.title).toBe('Sankey chart — Plotlume'));
+    unmount();
+    renderRoute('/charts/not-a-type');
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeTruthy();
+  });
+
   it.each([
     ['/ai-chart-api', 'AI Chart API'],
     ['/json-to-chart', 'JSON to chart'],

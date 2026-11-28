@@ -15,6 +15,7 @@ import { PricingPage } from './pages/PricingPage';
 import { SeoLandingPage } from './pages/SeoLandingPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { LandingPage } from './landing/LandingPage';
+import { ChartTypePage } from './charts/ChartTypePage';
 // @seam:web-imports
 import { ThemeProvider } from './theme/ThemeProvider';
 
@@ -124,6 +125,7 @@ export function AppRoutes({ config }: { config: RuntimeConfig }) {
           </>
         }
       />
+      <Route path="/charts/:type" element={<ChartTypePage />} />
       {/* @seam:web-routes */}
       <Route path="/404" element={<NotFoundPage />} />
       <Route path="*" element={<NotFoundPage />} />
