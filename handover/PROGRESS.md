@@ -431,3 +431,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card S003` -> `GATE PASS S003`
 - Deviations: none
 - Learnings: none
+
+### C7: Phase 7 checkpoint: the API serves v2 specs and SVG
+- Result: GATE PASS
+- Files changed: none (`handover/PROGRESS.md` only)
+- Commands run: `verify.ps1 -Card C7` -> `GATE PASS C7`
+- Deviations: none
+- Learnings: none
