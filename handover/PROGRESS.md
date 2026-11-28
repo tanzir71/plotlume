@@ -319,3 +319,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C4` -> `GATE PASS C4`
 - Deviations: none
 - Learnings: none
+
+### T039: Export a chart as a standalone HTML page
+- Result: GATE PASS
+- Files changed: `packages/render/src/exports/html.ts`, `packages/render/src/exports/html.test.ts`
+- Commands run: `verify.ps1 -Card T039` -> `GATE PASS T039`
+- Deviations: none
+- Learnings: none
