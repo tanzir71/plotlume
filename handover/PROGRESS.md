@@ -298,3 +298,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T036` -> `GATE PASS T036`
 - Deviations: none
 - Learnings: none
+
+### T037: Render the Table chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/numbers/table.ts`, `packages/render/src/charts/numbers/table.test.ts`, `packages/render/src/charts/numbers/index.ts`
+- Commands run: `verify.ps1 -Card T037` -> `GATE PASS T037`
+- Deviations: none
+- Learnings: none
