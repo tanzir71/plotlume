@@ -116,3 +116,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T013` -> `GATE PASS T013`
 - Deviations: none
 - Learnings: none
+
+### T014: Render the Dot plot chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/compare/dot-plot.ts`, `packages/render/src/charts/compare/dot-plot.test.ts`, `packages/render/src/charts/compare/index.ts`
+- Commands run: `verify.ps1 -Card T014` -> `GATE PASS T014`
+- Deviations: none
+- Learnings: none
