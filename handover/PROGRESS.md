@@ -32,3 +32,10 @@ checkpoint.
 - Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T001` (with `NODE_ENV=test`, `NO_COLOR=1`) -> `GATE PASS T001`
 - Deviations: none
 - Learnings: Gate string checks need `NO_COLOR=1`, otherwise Vitest ANSI codes break literal matches like `Tests  2 passed (2)`.
+
+### T002: Render the Area chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/time/area.ts`, `packages/render/src/charts/time/area.test.ts`, `packages/render/src/charts/time/index.ts`
+- Commands run: `pnpm exec prettier --write ...` -> unchanged; `verify.ps1 -Card T002` -> `GATE PASS T002`
+- Deviations: none
+- Learnings: none
