@@ -760,3 +760,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T084` -> `GATE PASS T084`
 - Deviations: none
 - Learnings: none
+
+### T085: Build the agents page
+- Result: GATE PASS
+- Files changed: `apps/web/src/distribution/AgentsPage.tsx`, `apps/web/src/distribution/agents-page.css`, `apps/web/src/distribution/AgentsPage.test.tsx`
+- Commands run: `verify.ps1 -Card T085` -> `GATE PASS T085`
+- Deviations: none
+- Learnings: none
