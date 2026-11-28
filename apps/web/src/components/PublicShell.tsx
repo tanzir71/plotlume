@@ -11,7 +11,7 @@ import './public-shell.css';
 export const GITHUB_URL = 'https://github.com/plotlume/plotlume';
 
 const productLinks = [
-  { label: 'Product', href: '/#product' },
+  { label: 'Product', to: '/#product' },
   { label: 'Docs', to: '/docs' },
   { label: 'Gallery', to: '/gallery' },
   { label: 'Pricing', to: '/pricing' },
@@ -112,17 +112,17 @@ const footerColumns = [
   {
     title: 'Product',
     links: [
-      { label: 'Studio', href: '/app/studio' },
-      { label: 'Gallery', href: '/gallery' },
-      { label: 'Pricing', href: '/pricing' },
+      { label: 'Studio', to: '/app/studio' },
+      { label: 'Gallery', to: '/gallery' },
+      { label: 'Pricing', to: '/pricing' },
       { label: 'Changelog', href: `${GITHUB_URL}/releases` },
     ],
   },
   {
     title: 'Developers',
     links: [
-      { label: 'Docs', href: '/docs' },
-      { label: 'Chart spec', href: '/charts/line' },
+      { label: 'Docs', to: '/docs' },
+      { label: 'Chart spec', to: '/charts/line' },
       { label: 'GitHub', href: GITHUB_URL },
       { label: 'Embed component', href: `${GITHUB_URL}/tree/main/packages/embed` },
     ],
@@ -130,17 +130,17 @@ const footerColumns = [
   {
     title: 'Compare',
     links: [
-      { label: 'vs Datawrapper', href: '/#compare' },
-      { label: 'vs Flourish', href: '/#compare' },
-      { label: 'vs Tako', href: '/#compare' },
+      { label: 'vs Datawrapper', to: '/#compare' },
+      { label: 'vs Flourish', to: '/#compare' },
+      { label: 'vs Tako', to: '/#compare' },
     ],
   },
   {
     title: 'Company',
     links: [
-      { label: 'Privacy', href: '/privacy' },
-      { label: 'Terms', href: '/terms' },
-      { label: 'Status', href: '/status' },
+      { label: 'Privacy', to: '/privacy' },
+      { label: 'Terms', to: '/terms' },
+      { label: 'Status', to: '/status' },
     ],
   },
 ] as const;
@@ -156,20 +156,26 @@ export function PublicFooter() {
         {footerColumns.map((column) => (
           <nav key={column.title} aria-label={`${column.title} links`}>
             <h2>{column.title}</h2>
-            {column.links.map((link) => (
-              <a key={link.label} href={link.href}>
-                {link.label}
-              </a>
-            ))}
+            {column.links.map((link) =>
+              'to' in link ? (
+                <Link key={link.label} to={link.to}>
+                  {link.label}
+                </Link>
+              ) : (
+                <a key={link.label} href={link.href}>
+                  {link.label}
+                </a>
+              ),
+            )}
           </nav>
         ))}
       </div>
       <div className="site-footer-base">
         <span>© 2026 Plotlume</span>
-        <a href="/status" className="site-status">
+        <Link to="/status" className="site-status">
           <span aria-hidden="true" />
           All systems normal
-        </a>
+        </Link>
       </div>
     </footer>
   );

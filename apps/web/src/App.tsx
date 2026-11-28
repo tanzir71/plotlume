@@ -164,9 +164,11 @@ export function AppRoutes({ config }: { config: RuntimeConfig }) {
   );
 }
 
+const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+
 export function App({ config = runtimeConfig }: AppProps = {}) {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={routerBasename}>
       <AppContent config={config} />
     </BrowserRouter>
   );

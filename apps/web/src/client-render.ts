@@ -1,5 +1,14 @@
 export type ClientRenderMode = 'hydrate' | 'render';
 
+const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function stripBasename(pathname: string): string {
+  if (!routerBasename) return pathname;
+  if (pathname === routerBasename) return '/';
+  if (pathname.startsWith(`${routerBasename}/`)) return pathname.slice(routerBasename.length);
+  return pathname;
+}
+
 function normalizePathname(pathname: string): string {
   const withLeadingSlash = pathname.startsWith('/') ? pathname : `/${pathname}`;
   const normalized = withLeadingSlash.replace(/\/+$/u, '');
@@ -15,7 +24,7 @@ export function prepareClientRender(
   if (
     stampedRoute !== null &&
     root.hasChildNodes() &&
-    normalizePathname(stampedRoute) === normalizePathname(pathname)
+    normalizePathname(stampedRoute) === normalizePathname(stripBasename(pathname))
   ) {
     return 'hydrate';
   }

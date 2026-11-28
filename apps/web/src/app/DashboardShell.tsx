@@ -262,9 +262,9 @@ export function DashboardShell({
               New chart
             </ButtonLink>
             <ThemeControl />
-            <a href="/docs">
+            <Link to="/docs">
               Docs <BookOpen />
-            </a>
+            </Link>
           </div>
         </header>
         {children}
