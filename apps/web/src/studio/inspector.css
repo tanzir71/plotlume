@@ -1,0 +1,109 @@
+.st-inspector {
+  overflow-y: auto;
+  border-left: 1px solid var(--pl-border);
+  background: var(--pl-surface);
+}
+.st-inspector > .pl-tabs {
+  padding: 0 20px;
+}
+.st-inspector-section {
+  padding: 20px;
+  border-bottom: 1px solid var(--pl-border);
+}
+.st-inspector-section h2 {
+  margin: 0 0 12px;
+}
+.st-inspector-types {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.st-inspector-types button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 4px;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface);
+  color: var(--pl-text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.st-inspector-types button[aria-pressed='true'] {
+  border-color: var(--pl-brand);
+  background: var(--pl-brand-soft);
+  color: var(--pl-brand);
+}
+.st-inspector-browse {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-surface);
+  color: var(--pl-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.st-inspector-browse .pl-mono-s {
+  margin-left: auto;
+}
+.st-inspector-note {
+  margin: 12px 0 0;
+  padding: 12px;
+  border-radius: var(--pl-radius-md);
+  background: var(--pl-sunken);
+}
+.st-inspector-fields {
+  display: grid;
+  gap: 10px;
+}
+.st-inspector-fields label {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  font-size: 13px;
+}
+.st-inspector-fields select {
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--pl-border-strong);
+  border-radius: var(--pl-radius-sm);
+  background: var(--pl-surface);
+  color: var(--pl-text);
+  font-family: var(--pl-mono);
+  font-size: 12px;
+}
+.st-inspector-notes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-inspector-notes li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-sm);
+  font-size: 13px;
+}
+.st-inspector-notes li .pl-mono-s {
+  margin-left: auto;
+}
+.st-inspector-style {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.st-inspector-style p {
+  margin: 0;
+}

@@ -655,3 +655,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T074` -> `GATE PASS T074`
 - Deviations: none
 - Learnings: none
+
+### T075: Build the studio inspector
+- Result: GATE PASS
+- Files changed: `apps/web/src/studio/Inspector.tsx`, `apps/web/src/studio/inspector.css`, `apps/web/src/studio/Inspector.test.tsx`
+- Commands run: `verify.ps1 -Card T075` -> `GATE PASS T075`
+- Deviations: none
+- Learnings: none
