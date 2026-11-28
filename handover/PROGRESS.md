@@ -214,3 +214,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T025` -> `GATE PASS T025`
 - Deviations: none
 - Learnings: none
+
+### T026: Render the Connected scatter chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/relationship/connected-scatter.ts`, `packages/render/src/charts/relationship/connected-scatter.test.ts`, `packages/render/src/charts/relationship/index.ts`
+- Commands run: `verify.ps1 -Card T026` -> `GATE PASS T026`
+- Deviations: none
+- Learnings: none
