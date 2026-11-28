@@ -11,7 +11,7 @@ const REQUIRED_PUBLIC_ROUTES = [
   { path: '/ai-chart-api', contentNeedle: 'AI Chart API' },
   { path: '/json-to-chart', contentNeedle: 'JSON to chart' },
   { path: '/csv-to-chart', contentNeedle: 'CSV to chart' },
-  { path: '/pricing', contentNeedle: 'Pay for charts' },
+  { path: '/pricing', contentNeedle: 'Free to render' },
   { path: '/docs', contentNeedle: 'Create clear charts' },
 ] as const;
 

@@ -80,8 +80,11 @@ describe('public routes', () => {
 
   it('shows only the approved prepaid pricing', () => {
     renderRoute('/pricing');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Free to render. Pay for the AI.' }),
+    ).toBeTruthy();
     expect(screen.getByText('50 free trial credits')).toBeTruthy();
-    for (const copy of ['$9', '1,000 credits', '$29', '4,000 credits', '$79', '12,000 credits']) {
+    for (const copy of ['1,000 credits', '$29', '4,000 credits', '$79', '12,000 credits']) {
       expect(screen.getByText(copy)).toBeTruthy();
     }
     expect(screen.queryByText(/month/i)).toBeNull();

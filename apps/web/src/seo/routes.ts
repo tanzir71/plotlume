@@ -62,8 +62,9 @@ export const PUBLIC_ROUTES: readonly PublicRouteSeo[] = [
   {
     path: '/pricing',
     title: 'Pricing — Plotlume',
-    description: 'Simple prepaid Plotlume credits with no subscription.',
-    contentNeedle: 'Pay for charts',
+    description:
+      'Free to render. Prepaid Plotlume credit packs for AI generation, with no subscription.',
+    contentNeedle: 'Free to render',
     structuredData: [softwareApplication],
   },
   {

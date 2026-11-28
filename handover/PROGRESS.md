@@ -564,3 +564,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T065` -> `GATE PASS T065`
 - Deviations: none
 - Learnings: none
+
+### T066: Rebuild the pricing page from the landing sections
+- Result: GATE PASS
+- Files changed: `apps/web/src/pages/PricingPage.test.tsx`, `apps/web/src/pages/PricingPage.tsx`, `apps/web/src/seo/routes.ts`, `scripts/prerender.test.ts`, `apps/web/src/App.test.tsx`
+- Commands run: `verify.ps1 -Card T066` -> `GATE PASS T066`
+- Deviations: none
+- Learnings: none
