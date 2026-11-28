@@ -340,3 +340,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T041` -> `GATE PASS T041`
 - Deviations: none
 - Learnings: none
+
+### T042: Export a chart as an embed snippet for static pages
+- Result: GATE PASS
+- Files changed: `packages/render/src/exports/embed-snippet.ts`, `packages/render/src/exports/embed-snippet.test.ts`
+- Commands run: `verify.ps1 -Card T042` -> `GATE PASS T042`
+- Deviations: none
+- Learnings: none
