@@ -172,3 +172,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T020` -> `GATE PASS T020`
 - Deviations: none
 - Learnings: none
+
+### T021: Render the Box plot chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/distribution/box-plot.ts`, `packages/render/src/charts/distribution/box-plot.test.ts`, `packages/render/src/charts/distribution/index.ts`
+- Commands run: `verify.ps1 -Card T021` -> `GATE PASS T021`
+- Deviations: none
+- Learnings: none
