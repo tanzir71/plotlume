@@ -263,3 +263,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card C3` -> `GATE PASS C3`
 - Deviations: none
 - Learnings: none
+
+### T032: Render the Symbol map chart
+- Result: GATE PASS
+- Files changed: `packages/render/src/charts/maps/symbol-map.ts`, `packages/render/src/charts/maps/symbol-map.test.ts`, `packages/render/src/charts/maps/index.ts`
+- Commands run: `verify.ps1 -Card T032` -> `GATE PASS T032`
+- Deviations: none
+- Learnings: none
