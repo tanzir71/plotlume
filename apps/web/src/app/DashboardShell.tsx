@@ -1,27 +1,75 @@
-import { BarChart3, BookOpen, CreditCard, KeyRound, Menu, PlaySquare, X } from 'lucide-react';
+import {
+  BookOpen,
+  Bot,
+  Database,
+  GitBranch,
+  LineChart,
+  Lock,
+  Menu,
+  Plus,
+  Receipt,
+  X,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 
 import { useAuthRuntime } from '../auth/AuthRuntime';
 import { Wordmark } from '../components/Brand';
 import type { RuntimeConfig } from '../config/runtime';
+import { FIXTURE_CREDITS } from '../design/samples';
+import { ButtonLink } from '../design/ui';
 import { ThemeControl, useTheme } from '../theme/ThemeProvider';
+import './dashboard-shell.css';
 
 const navigation = [
-  { to: '/app/playground', label: 'Playground', icon: PlaySquare },
-  { to: '/app/charts', label: 'Charts', icon: BarChart3 },
-  { to: '/app/api-keys', label: 'API keys', icon: KeyRound },
-  { to: '/app/usage', label: 'Usage', icon: BarChart3 },
-  { to: '/app/billing', label: 'Billing', icon: CreditCard },
+  { to: '/app/charts', label: 'Charts', icon: LineChart },
+  { to: '/app/data', label: 'Data sources', icon: Database },
+  { to: '/app/action', label: 'Action runs', icon: GitBranch },
+  { to: '/app/agents', label: 'Agents (MCP)', icon: Bot },
+  { to: '/app/api-keys', label: 'API keys', icon: Lock },
+  { to: '/app/billing', label: 'Usage & billing', icon: Receipt },
 ];
 
 const titles: Record<string, string> = {
   '/app/playground': 'Playground',
   '/app/charts': 'Charts',
+  '/app/data': 'Data sources',
+  '/app/action': 'Action runs',
+  '/app/agents': 'Agents',
   '/app/api-keys': 'API keys',
   '/app/usage': 'Usage',
-  '/app/billing': 'Billing',
+  '/app/billing': 'Usage & billing',
 };
+
+/** Sidebar credits card. Fixture mode shows the fixture balance; live mode links to the billing page. */
+function CreditsCard({ fixture }: { fixture: boolean }) {
+  const share = Math.round((FIXTURE_CREDITS.left / FIXTURE_CREDITS.granted) * 100);
+  return (
+    <div className="shell-credits">
+      <div className="shell-credits-head">
+        <span>Credits</span>
+        <Link to="/app/billing">Buy credits</Link>
+      </div>
+      {fixture ? (
+        <>
+          <div
+            className="shell-credits-bar"
+            role="meter"
+            aria-label="Credits left"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={share}
+          >
+            <span style={{ width: `${share}%` }} />
+          </div>
+          <small className="pl-mono-s">{`${FIXTURE_CREDITS.left.toLocaleString('en-US')} of ${FIXTURE_CREDITS.granted.toLocaleString('en-US')} left`}</small>
+        </>
+      ) : (
+        <small className="pl-body-s pl-muted">Prepaid packs, no subscription.</small>
+      )}
+    </div>
+  );
+}
 const mobileNavigationQuery = '(max-width: 760px)';
 
 function SidebarContent({
@@ -59,6 +107,7 @@ function SidebarContent({
           </NavLink>
         ))}
       </nav>
+      <CreditsCard fixture={fixture} />
       <div className="user-footer">
         {fixture ? <span>{user?.initials ?? 'AR'}</span> : auth.userButton}
         <div>
@@ -208,7 +257,10 @@ export function DashboardShell({
           </button>
           <strong>{titles[location.pathname] ?? 'Plotlume'}</strong>
           <div>
-            {auth.status === 'fixture' ? <span>48 credits</span> : null}
+            {auth.status === 'fixture' ? <span>{`${FIXTURE_CREDITS.left} credits`}</span> : null}
+            <ButtonLink to="/app/studio" size="s" icon={<Plus size={14} aria-hidden="true" />}>
+              New chart
+            </ButtonLink>
             <ThemeControl />
             <a href="/docs">
               Docs <BookOpen />

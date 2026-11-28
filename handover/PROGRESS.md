@@ -725,3 +725,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card S008` -> `GATE PASS S008`
 - Deviations: none
 - Learnings: none
+
+### T082: Redesign the dashboard navigation
+- Result: GATE PASS
+- Files changed: `apps/web/src/app/dashboard-shell.css`, `apps/web/src/app/DashboardShell.tsx`, `apps/web/src/app/DashboardShell.test.tsx`
+- Commands run: `verify.ps1 -Card T082` -> `GATE PASS T082`
+- Deviations: none
+- Learnings: none

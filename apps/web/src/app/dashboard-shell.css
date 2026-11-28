@@ -1,0 +1,68 @@
+.dashboard {
+  background: var(--pl-canvas);
+}
+.dashboard-sidebar {
+  border-right: 1px solid var(--pl-border);
+  background: var(--pl-surface);
+}
+.dashboard-sidebar nav a {
+  border-radius: var(--pl-radius-md);
+  color: var(--pl-text-2);
+  font-size: 14px;
+}
+.dashboard-sidebar nav a.active {
+  background: var(--pl-sunken);
+  color: var(--pl-text);
+}
+.dashboard-sidebar nav svg {
+  width: 16px;
+  height: 16px;
+}
+.shell-credits {
+  display: grid;
+  gap: 8px;
+  margin: auto 12px 12px;
+  padding: 12px;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-lg);
+  background: var(--pl-surface);
+  font-size: 13px;
+}
+.shell-credits-head {
+  display: flex;
+  justify-content: space-between;
+}
+.shell-credits-head a {
+  color: var(--pl-brand);
+  text-decoration: none;
+}
+.shell-credits-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--pl-sunken);
+}
+.shell-credits-bar span {
+  display: block;
+  height: 100%;
+  background: var(--pl-brand);
+}
+.shell-credits small {
+  color: var(--pl-text-2);
+}
+.dashboard-topbar {
+  border-bottom: 1px solid var(--pl-border);
+  background: var(--pl-canvas);
+}
+.dashboard-topbar > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .dashboard-topbar > div > span,
+  .dashboard-topbar > div > a[href='/docs'] {
+    display: none;
+  }
+}

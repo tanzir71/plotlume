@@ -19,7 +19,7 @@ const config: RuntimeConfig = {
 function renderShell() {
   return render(
     <ThemeProvider>
-      <MemoryRouter initialEntries={['/app/playground']}>
+      <MemoryRouter initialEntries={['/app/charts']}>
         <AuthRuntimeProvider
           value={{
             status: 'fixture',
@@ -80,6 +80,32 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+describe('DashboardShell navigation', () => {
+  it('lists the six app sections, the credits card and the new chart button', () => {
+    renderShell();
+    const nav = screen.getByRole('navigation', { name: 'Dashboard navigation' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual([
+      'Charts',
+      'Data sources',
+      'Action runs',
+      'Agents (MCP)',
+      'API keys',
+      'Usage & billing',
+    ]);
+    expect(screen.getByText('842 of 1,000 left')).toBeTruthy();
+    expect(screen.getByRole('meter', { name: 'Credits left' }).getAttribute('aria-valuenow')).toBe(
+      '84',
+    );
+    expect(screen.getByRole('link', { name: /New chart/ }).getAttribute('href')).toBe(
+      '/app/studio',
+    );
+  });
+});
+
 describe('DashboardShell mobile navigation', () => {
   it('mounts an isolated modal drawer and manages focus and Escape', async () => {
     const user = userEvent.setup();
@@ -103,7 +129,7 @@ describe('DashboardShell mobile navigation', () => {
     );
 
     await user.keyboard('{Shift>}{Tab}{/Shift}');
-    expect(document.activeElement).toBe(within(drawer).getByRole('link', { name: 'Billing' }));
+    expect(document.activeElement).toBe(within(drawer).getByRole('link', { name: 'Buy credits' }));
     await user.keyboard('{Tab}');
     expect(document.activeElement).toBe(
       within(drawer).getByRole('button', { name: 'Close navigation' }),
@@ -163,7 +189,7 @@ describe('DashboardShell mobile navigation', () => {
     expect(desktopSidebar.hasAttribute('inert')).toBe(false);
     expect(desktopSidebar.hasAttribute('aria-hidden')).toBe(false);
     expect(document.activeElement).toBe(
-      within(desktopSidebar).getByRole('link', { name: 'Playground' }),
+      within(desktopSidebar).getByRole('link', { name: 'Charts' }),
     );
   });
 });
