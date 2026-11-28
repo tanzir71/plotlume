@@ -487,3 +487,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T054` -> `GATE PASS T054`
 - Deviations: none
 - Learnings: none
+
+### T055: Build the chart types section
+- Result: GATE PASS
+- Files changed: `apps/web/src/landing/families.ts`, `apps/web/src/landing/ChartTypes.tsx`, `apps/web/src/landing/chart-types.css`, `apps/web/src/landing/ChartTypes.test.tsx`
+- Commands run: `verify.ps1 -Card T055` -> `GATE PASS T055`
+- Deviations: none
+- Learnings: none
