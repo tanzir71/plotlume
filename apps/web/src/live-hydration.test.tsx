@@ -48,7 +48,7 @@ describe('live prerender hydration', () => {
     });
 
     expect(recoverableErrors).toEqual([]);
-    expect(container.textContent).toContain('Make your data impossible to miss.');
+    expect(container.textContent).toContain('Charts you can commit.');
 
     await act(async () => root?.unmount());
     container.remove();

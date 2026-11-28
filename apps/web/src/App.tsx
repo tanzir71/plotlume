@@ -9,12 +9,12 @@ import { runtimeConfig, type RuntimeConfig } from './config/runtime';
 import { EmbedPage } from './embed/EmbedPage';
 import { Seo } from './components/Seo';
 import { DocsPage } from './pages/DocsPage';
-import { HomePage } from './pages/HomePage';
 import { InformationPage } from './pages/InformationPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PricingPage } from './pages/PricingPage';
 import { SeoLandingPage } from './pages/SeoLandingPage';
 import { GalleryPage } from './pages/GalleryPage';
+import { LandingPage } from './landing/LandingPage';
 // @seam:web-imports
 import { ThemeProvider } from './theme/ThemeProvider';
 
@@ -78,7 +78,7 @@ export function AppRoutes({ config }: { config: RuntimeConfig }) {
   );
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={<LandingPage />} />
       <Route path="/ai-chart-api" element={<SeoLandingPage path="/ai-chart-api" />} />
       <Route path="/json-to-chart" element={<SeoLandingPage path="/json-to-chart" />} />
       <Route path="/csv-to-chart" element={<SeoLandingPage path="/csv-to-chart" />} />

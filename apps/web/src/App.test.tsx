@@ -27,45 +27,17 @@ describe('public routes', () => {
     localStorage.clear();
   });
 
-  it('renders the exact homepage promise and deterministic metadata', async () => {
+  it('renders the landing page promise and deterministic metadata', async () => {
     renderRoute('/');
-
-    expect(
-      screen.getByRole('heading', { name: 'Make your data impossible to miss.' }),
-    ).toBeTruthy();
-    expect(screen.getByText('The AI chart API for JSON and CSV.', { exact: false })).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Revenue increased from 50 in 2022 to 93 in 2026, a 38% total growth. Growth accelerated after 2024, with the largest gain in the final year.',
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText('Revenue reached a new high in 2026 at 93, up 20% year over year.'),
-    ).toBeTruthy();
-    expect(
-      screen.getByText('Growth accelerated after 2024, adding 29 units across the last two years.'),
-    ).toBeTruthy();
-    expect(screen.getAllByRole('link', { name: 'Get API key' })[0]?.getAttribute('href')).toBe(
-      '/app/api-keys',
+    expect(screen.getByRole('heading', { level: 1, name: 'Charts you can commit.' })).toBeTruthy();
+    expect(screen.getAllByRole('link', { name: /Open the studio/ })[0]?.getAttribute('href')).toBe(
+      '/app/studio',
     );
-    await waitFor(() => expect(document.title).toBe('Plotlume — AI Chart API for JSON & CSV'));
-    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toContain('/');
-    const examples = screen.getByTestId('home-api-examples').textContent ?? '';
-    expect(examples).toContain('"mode": "flash"');
-    expect(examples).toContain('"format": "json"');
-    expect(examples).toContain('"rows": [{');
-    expect(examples).toContain('"card": {');
-    expect(examples).toContain('Status  201');
-    expect(examples).not.toContain('"type": "json"');
-    const response = JSON.parse(
-      screen.getByTestId('home-response-example').textContent ?? '{}',
-    ) as {
-      card?: { findings?: string[] };
-      findings?: string[];
-    };
-    expect(response.findings).toBeUndefined();
-    expect(response.card?.findings).toEqual(['Revenue reached a new high in 2026.']);
-    expect(createChartResponseSchema.safeParse(response).success).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Where Plotlume fits.' })).toBeTruthy();
+    await waitFor(() => expect(document.title).toBe('Plotlume — Charts you can commit'));
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://plotlume.com/',
+    );
   });
 
   it.each([

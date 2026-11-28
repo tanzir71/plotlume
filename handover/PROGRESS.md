@@ -571,3 +571,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T066` -> `GATE PASS T066`
 - Deviations: none
 - Learnings: none
+
+### S005: Route the home page to the landing page
+- Result: GATE PASS
+- Files changed: `apps/web/src/App.tsx`, `apps/web/src/App.test.tsx`, `apps/web/src/live-hydration.test.tsx`
+- Commands run: `verify.ps1 -Card S005` -> `GATE PASS S005`
+- Deviations: none
+- Learnings: none
