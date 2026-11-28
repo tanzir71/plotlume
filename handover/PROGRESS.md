@@ -326,3 +326,10 @@ checkpoint.
 - Commands run: `verify.ps1 -Card T039` -> `GATE PASS T039`
 - Deviations: none
 - Learnings: none
+
+### T040: Export a chart as Mermaid source
+- Result: GATE PASS
+- Files changed: `packages/render/src/exports/mermaid.ts`, `packages/render/src/exports/mermaid.test.ts`
+- Commands run: `verify.ps1 -Card T040` -> `GATE PASS T040`
+- Deviations: none
+- Learnings: none
